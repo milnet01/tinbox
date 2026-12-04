@@ -125,7 +125,7 @@ APP_ID = "io.github.milnet01.Tinbox"
 # CHANGELOG heading and the git tag, and an updater cannot compare against a version the process
 # cannot read. .claude/bump.json rewrites this line and its post_check asserts it matches the
 # topmost dated CHANGELOG heading, so the two cannot drift.
-__version__ = "2.2.0"
+__version__ = "2.3.0"
 
 if getattr(sys, "frozen", False) or os.environ.get("FLATPAK_ID"):
     # Packaged (PyInstaller) build: __file__ lives in a temp extraction dir that is deleted on

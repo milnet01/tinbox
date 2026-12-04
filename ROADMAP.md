@@ -776,7 +776,7 @@ Wanted work not yet promised to any release.
   Kind: investigate.
   Source: user-decision-2026-11-18.
 
-- 📋 [ROLO-0106] **Rename Rolodex to Tinbox and change its app ID to io.github.milnet01.Tinbox in one release.**
+- ✅ [ROLO-0106] **Rename Rolodex to Tinbox and change its app ID to io.github.milnet01.Tinbox in one release.**
   Plan: docs/name-and-app-id.md § What a change touches and
   § Recommendation step 3. Keep the internal names that section lists, so
   no user data moves. Publish each binary and its .sig under both old
@@ -799,6 +799,9 @@ Wanted work not yet promised to any release.
   milnet01/tinbox when the code is ready; release as 2.3.0. Migration
   plan for Rolodex users (user request 2026-12-04) goes into the
   ROLO-0037 spec amendment.
+  Shipped in 2.3.0 (2026-12-04). Repository renamed to milnet01/tinbox;
+  live redirect checked with the v2.2.0 updater code; Windows e2e PASS
+  both cycles.
   **Layman:** Give the app its new name and a proper ID, without anyone losing their vault or their updates.
   Kind: implement.
   Source: user-decision-2026-11-18.
