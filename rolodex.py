@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rolodex - Encrypted credential manager with GTK4/Adwaita GUI."""
+"""Tinbox - Encrypted credential manager with GTK4/Adwaita GUI."""
 
 import base64
 import csv
@@ -119,7 +119,7 @@ ngettext = _translations.ngettext
 # Constants
 # ---------------------------------------------------------------------------
 
-APP_ID = "com.rolodex.Contacts"
+APP_ID = "io.github.milnet01.Tinbox"
 
 # The running app's own version (ROLO-0037). Before this existed the version lived only in the
 # CHANGELOG heading and the git tag, and an updater cannot compare against a version the process
@@ -272,7 +272,7 @@ class VaultTooNewError(ValueError):
 
     def __init__(self) -> None:
         super().__init__(
-            _("This vault was made by a newer version of Rolodex. Update Rolodex to open it."))
+            _("This vault was made by a newer version of Tinbox. Update Tinbox to open it."))
 
 
 def vault_fingerprint(path: str) -> tuple[int, int, int] | None:
@@ -314,7 +314,7 @@ class VaultLock:
             _lock_fd(fd)
         except OSError:
             os.close(fd)
-            raise VaultBusyError(_("This vault is already open in another Rolodex window.")) from None
+            raise VaultBusyError(_("This vault is already open in another Tinbox window.")) from None
         self._fd = fd
 
     def release(self) -> None:
@@ -472,7 +472,7 @@ def create_vault_with_key(password: str, path: str) -> tuple[dict, bytes, bytes]
     -- restored by hand, synced down -- was destroyed (ROLO-0044).
     """
     if os.path.exists(path):
-        raise FileExistsError(_("A vault already exists here. Restart Rolodex to unlock it."))
+        raise FileExistsError(_("A vault already exists here. Restart Tinbox to unlock it."))
     salt = os.urandom(16)
     key = derive_key(password, salt)
     vault_data = {"version": 2, "categories": [], "entries": {}}
@@ -510,16 +510,16 @@ def adopt_vault_file(source: str, path: str) -> str | None:
     with open(source, "rb") as fp:
         data = fp.read(MAX_IMPORT_BYTES * 10 + 1)
     if len(data) > MAX_IMPORT_BYTES * 10:
-        raise ValueError(_("That file is too large to be a Rolodex vault."))
+        raise ValueError(_("That file is too large to be a Tinbox vault."))
     header = io.BytesIO(data)
     try:
         read_vault_header(header)
     except VaultTooNewError:
         raise
     except ValueError:
-        raise ValueError(_("That file is not a Rolodex vault.")) from None
+        raise ValueError(_("That file is not a Tinbox vault.")) from None
     if header.tell() == len(data):  # a header and no ciphertext
-        raise ValueError(_("That file is not a Rolodex vault."))
+        raise ValueError(_("That file is not a Tinbox vault."))
     aside = set_aside_vault(path)
     write_private_file(path, data)
     return aside
@@ -538,8 +538,8 @@ def migrate_vault(vault: dict) -> dict:
     version = vault.get("version", 1)
     if isinstance(version, int) and version > 2:
         raise ValueError(
-            _("This vault was written by a newer version of Rolodex (format v{version}). "
-              "Upgrade Rolodex to open it.").format(version=version)
+            _("This vault was written by a newer version of Tinbox (format v{version}). "
+              "Upgrade Tinbox to open it.").format(version=version)
         )
     if "categories" not in vault:
         vault["categories"] = []
@@ -1909,7 +1909,7 @@ def theme_css(palette_name: str, accent: str, css_vars: bool = True) -> str:
 RELEASE_PUBLIC_KEY_B64 = "h+yKUqu8jdoVicBBMHbIjcZxRmjsW2VCg+QgAQw7khM="
 
 GITHUB_OWNER = "milnet01"
-GITHUB_REPO = "rolodex"
+GITHUB_REPO = "tinbox"
 
 # The asset each build downloads, keyed by (sys.platform, platform.machine()) -- D2. The names
 # are build.yml's matrix, not invented here. Matching is EQUALITY, never prefix or substring:
@@ -1920,9 +1920,9 @@ GITHUB_REPO = "rolodex"
 # and gets the x64 asset, which is what it is running; native ARM64 gets no row. Windows
 # installs through a PowerShell helper after exit (_apply_update_windows), not os.replace.
 PLATFORM_ASSETS = {
-    ("linux", "x86_64"): "rolodex-linux-x86_64",
-    ("darwin", "arm64"): "rolodex-macos-arm64",
-    ("win32", "AMD64"): "rolodex-windows-x86_64.exe",
+    ("linux", "x86_64"): "tinbox-linux-x86_64",
+    ("darwin", "arm64"): "tinbox-macos-arm64",
+    ("win32", "AMD64"): "tinbox-windows-x86_64.exe",
 }
 
 # Resource bounds (INV-9). The asset cap has headroom over what build.yml currently produces;
@@ -2687,7 +2687,7 @@ class UnlockDialog(Gtk.Window):
     """Initial password dialog - unlock existing vault or create new one."""
 
     def __init__(self, app, vault_path, is_new, notice=""):
-        super().__init__(title="Rolodex", application=app)
+        super().__init__(title="Tinbox", application=app)
         self.app = app
         self.vault_path = vault_path
         self.is_new = is_new
@@ -2714,7 +2714,7 @@ class UnlockDialog(Gtk.Window):
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
 
         # Icon / title
-        title = Gtk.Label(label="Rolodex")
+        title = Gtk.Label(label="Tinbox")
         title.add_css_class("unlock-title")
         vbox.append(title)
 
@@ -2933,7 +2933,7 @@ class UnlockDialog(Gtk.Window):
         self.close()
 
     def _on_restore_backup(self, *_args):
-        chooser = make_file_dialog(_("Choose a Rolodex vault or backup"), _("Rolodex vaults"),
+        chooser = make_file_dialog(_("Choose a Tinbox vault or backup"), _("Tinbox vaults"),
                                    pattern="*.vault")
         backups = os.path.join(os.path.dirname(os.path.abspath(self.vault_path)), "Backups")
         start = backups if os.path.isdir(backups) else GLib.get_home_dir()
@@ -3130,7 +3130,7 @@ class CategoryHeaderRow(Gtk.ListBoxRow):
 class MainWindow(Adw.ApplicationWindow):
     def __init__(self, app, vault, salt, password, vault_path, key=None, lock=None,
                  fingerprint=None):
-        super().__init__(application=app, title="Rolodex")
+        super().__init__(application=app, title="Tinbox")
         self.app_ref = app
         # ROLO-0044: the lock the unlock screen took, held until this window closes, and what
         # this session last saw of the vault file. _write_vault compares against the
@@ -3380,7 +3380,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.split_view.set_min_sidebar_width(240)
         self.split_view.set_max_sidebar_width(320)
         self.split_view.set_sidebar_width_fraction(0.3)
-        self.split_view.set_sidebar(Adw.NavigationPage(title="Rolodex", child=sidebar_view))
+        self.split_view.set_sidebar(Adw.NavigationPage(title="Tinbox", child=sidebar_view))
         self.split_view.set_content(Adw.NavigationPage(title=_("Entry"), child=detail_view))
         # Collapsed, a blank detail page is a dead end: whatever blanked it (a delete, a
         # filter, a lock) also returns to the list. Wide, show-content changes nothing.
@@ -3496,9 +3496,9 @@ class MainWindow(Adw.ApplicationWindow):
             heading=_("Vault Changed Elsewhere"),
             body=(
                 _("The vault file was changed by something else since you unlocked it — another "
-                "copy of Rolodex, a sync tool, or a file copied over it. Your latest change was "
+                "copy of Tinbox, a sync tool, or a file copied over it. Your latest change was "
                 "NOT saved.\n\n"
-                "Reload locks Rolodex so you can unlock the version on disk; your unsaved change "
+                "Reload locks Tinbox so you can unlock the version on disk; your unsaved change "
                 "is discarded. Overwrite replaces the version on disk with everything open here, "
                 "which discards the other change instead.")
             ),
@@ -4112,7 +4112,7 @@ class MainWindow(Adw.ApplicationWindow):
             return
         action.set_state(value)
         self._toast(
-            _("Rolodex will check for updates on startup")
+            _("Tinbox will check for updates on startup")
             if enabled
             else _("Automatic update checks turned off")
         )
@@ -4155,7 +4155,7 @@ class MainWindow(Adw.ApplicationWindow):
         if not is_update_supported():
             self._show_message(
                 _("Updates not available"),
-                _("In-app updates work only in the packaged Rolodex build. Running from source "
+                _("In-app updates work only in the packaged Tinbox build. Running from source "
                 "or from a distribution package, updating is handled outside the app."),
             )
             return
@@ -4181,14 +4181,14 @@ class MainWindow(Adw.ApplicationWindow):
     def _finish_check_updates(self, info):
         if info is None:
             self._set_update_busy(False)
-            self._toast(_("Rolodex {version} is up to date").format(version=__version__))
+            self._toast(_("Tinbox {version} is up to date").format(version=__version__))
             return
         self._offer_update(info)
 
     def _start_update_download(self, info):
         """Download and verify on a background thread, then install (INV-8/INV-15)."""
 
-        self._toast(_("Downloading Rolodex {version}...").format(version=info.version))
+        self._toast(_("Downloading Tinbox {version}...").format(version=info.version))
         threading.Thread(target=self._update_worker, args=(info,), daemon=True).start()
 
     def _update_worker(self, info):
@@ -4198,7 +4198,7 @@ class MainWindow(Adw.ApplicationWindow):
             GLib.idle_add(
                 self._show_message,
                 _("Update rejected"),
-                _("The downloaded update was not signed by the Rolodex release key, so it was "
+                _("The downloaded update was not signed by the Tinbox release key, so it was "
                 "discarded and nothing was installed. Your current version is untouched."),
             )
             GLib.idle_add(self._set_update_busy, False)
@@ -4679,7 +4679,7 @@ class MainWindow(Adw.ApplicationWindow):
         if csv_export_exceeds_import_limits(self.vault):
             body = _("This will export all entries to an unencrypted CSV file. Anyone who can "
                      "read the file can read every password. The file will be too large for "
-                     "Rolodex to import in one go (the limits are {limit} entries and 10 MB). "
+                     "Tinbox to import in one go (the limits are {limit} entries and 10 MB). "
                      "Continue?").format(limit=MAX_IMPORT_ENTRIES)
         else:
             body = _("This will export all entries to an unencrypted CSV file. Anyone who can "
@@ -5480,7 +5480,7 @@ class CsvMappingDialog(Adw.Dialog):
         header_bar.pack_end(self.continue_btn)
 
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        info = Gtk.Label(label=_("Rolodex does not recognise this file's columns. Say what each "
+        info = Gtk.Label(label=_("Tinbox does not recognise this file's columns. Say what each "
                                "one holds."), xalign=0, wrap=True)
         vbox.append(info)
         self.status = Gtk.Label(xalign=0, wrap=True)
@@ -5974,7 +5974,7 @@ class UpdateDialog(Adw.AlertDialog):
         if len(notes) > 1500:
             notes = notes[:1500].rstrip() + "\n\n(...)"
         super().__init__(
-            heading=_("Rolodex {version} is available").format(version=info.version),
+            heading=_("Tinbox {version} is available").format(version=info.version),
             body=(_("You have {version}.").format(version=__version__)
                   + (f"\n\n{notes}" if notes else "")),
         )
@@ -5995,7 +5995,7 @@ class UpdateDialog(Adw.AlertDialog):
             return
         if response == "skip":
             skip_update_version(self.info.version)
-            self.main_win._toast(_("Skipping Rolodex {version}").format(version=self.info.version))
+            self.main_win._toast(_("Skipping Tinbox {version}").format(version=self.info.version))
         self.main_win._set_update_busy(False)
 
 
@@ -6535,7 +6535,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
     def _saved(self, ok: bool) -> None:
         if not ok:
             self.add_toast(Adw.Toast(
-                title=_("Could not save this setting. It applies until Rolodex closes.")))
+                title=_("Could not save this setting. It applies until Tinbox closes.")))
 
 
 class RolodexApp(Adw.Application):
@@ -6555,7 +6555,7 @@ class RolodexApp(Adw.Application):
         if display is None:
             # No display to style. Passing None on raised a TypeError that said nothing about
             # the cause (ROLO-0073); GTK itself reports the missing display when a window opens.
-            print("Rolodex: no display available", file=sys.stderr)
+            print("Tinbox: no display available", file=sys.stderr)
             return
         self.themes = ThemeManager(display)
 
@@ -6600,7 +6600,7 @@ def toolkit_too_old() -> str | None:
         problems.append(f"libadwaita {'.'.join(map(str, MIN_ADW))} (found {adw[0]}.{adw[1]})")
     if not problems:
         return None
-    return "Rolodex needs " + " and ".join(problems) + " or newer."
+    return "Tinbox needs " + " and ".join(problems) + " or newer."
 
 
 def main():
@@ -6636,6 +6636,10 @@ def main():
                 sys.exit(1)
         print("rolodex selftest: OK (GTK/Adw/cryptography loaded)")
         return
+    # Before any window maps: on Wayland the compositor keys the window (taskbar icon, saved size)
+    # by this name, and without it every Python app shares "python3.13" (ROLO-0106).
+    GLib.set_prgname(APP_ID)
+    GLib.set_application_name("Tinbox")
     app = RolodexApp()
     # Propagate the exit status: discarding it meant a GApplication startup failure still exited
     # 0, so a wrapper script or a CI step could not tell that the app never started.

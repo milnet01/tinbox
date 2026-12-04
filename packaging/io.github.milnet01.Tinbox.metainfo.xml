@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- AppStream metainfo (ROLO-0027): what a software centre shows for Rolodex.
+<!-- AppStream metainfo (ROLO-0027): what a software centre shows for Tinbox.
      The <releases> block mirrors CHANGELOG.md; add a <release> for every new version. -->
 <component type="desktop-application">
-  <id>com.rolodex.Contacts</id>
+  <id>io.github.milnet01.Tinbox</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
-  <name>Rolodex</name>
+  <name>Tinbox</name>
   <summary>Keep passwords, keys and private notes in one encrypted file</summary>
   <developer id="io.github.milnet01">
     <name>milnet01</name>
   </developer>
   <description>
-    <p>Rolodex keeps your logins, API keys and secret notes inside a single encrypted file
+    <p>Tinbox keeps your logins, API keys and secret notes inside a single encrypted file
       on your own computer. One master password unlocks it. There is no cloud, no account
       and no tracking.</p>
     <ul>
@@ -24,9 +24,9 @@
       <li>Encrypted backup and restore, automatic locking, and themes including high contrast</li>
     </ul>
   </description>
-  <launchable type="desktop-id">com.rolodex.Contacts.desktop</launchable>
+  <launchable type="desktop-id">io.github.milnet01.Tinbox.desktop</launchable>
   <provides>
-    <binary>rolodex</binary>
+    <binary>tinbox</binary>
   </provides>
   <categories>
     <category>Utility</category>
@@ -38,9 +38,9 @@
     <keyword>vault</keyword>
     <keyword>2FA</keyword>
   </keywords>
-  <url type="homepage">https://github.com/milnet01/rolodex</url>
-  <url type="bugtracker">https://github.com/milnet01/rolodex/issues</url>
-  <url type="vcs-browser">https://github.com/milnet01/rolodex</url>
+  <url type="homepage">https://github.com/milnet01/tinbox</url>
+  <url type="bugtracker">https://github.com/milnet01/tinbox/issues</url>
+  <url type="vcs-browser">https://github.com/milnet01/tinbox</url>
   <content_rating type="oars-1.1"/>
   <requires>
     <display_length compare="ge">360</display_length>
@@ -52,23 +52,23 @@
   <screenshots>
     <screenshot type="default">
       <caption>An entry and its fields</caption>
-      <image>https://raw.githubusercontent.com/milnet01/rolodex/main/docs/screenshots/detail.png</image>
+      <image>https://raw.githubusercontent.com/milnet01/tinbox/main/docs/screenshots/detail.png</image>
     </screenshot>
     <screenshot>
       <caption>Editing an entry</caption>
-      <image>https://raw.githubusercontent.com/milnet01/rolodex/main/docs/screenshots/edit.png</image>
+      <image>https://raw.githubusercontent.com/milnet01/tinbox/main/docs/screenshots/edit.png</image>
     </screenshot>
     <screenshot>
       <caption>The password health report</caption>
-      <image>https://raw.githubusercontent.com/milnet01/rolodex/main/docs/screenshots/health.png</image>
+      <image>https://raw.githubusercontent.com/milnet01/tinbox/main/docs/screenshots/health.png</image>
     </screenshot>
     <screenshot>
       <caption>The light theme</caption>
-      <image>https://raw.githubusercontent.com/milnet01/rolodex/main/docs/screenshots/theme-light.png</image>
+      <image>https://raw.githubusercontent.com/milnet01/tinbox/main/docs/screenshots/theme-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The high-contrast theme</caption>
-      <image>https://raw.githubusercontent.com/milnet01/rolodex/main/docs/screenshots/theme-high-contrast.png</image>
+      <image>https://raw.githubusercontent.com/milnet01/tinbox/main/docs/screenshots/theme-high-contrast.png</image>
     </screenshot>
   </screenshots>
   <releases>

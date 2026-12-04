@@ -3,7 +3,7 @@
 Genre: standard
 Status: active
 
-Most of these are **retroactive** specifications: they document how Rolodex *already* behaves,
+Most of these are **retroactive** specifications: they document how Tinbox *already* behaves,
 feature by feature, extracted from the shipped code. They exist so that future changes have a
 written contract to check against, and so a reviewer can tell intended behaviour from an
 accident.
@@ -13,7 +13,7 @@ code, as the contract an implementer builds to, and gated by a cold read before 
 Every spec here carries the `Genre:` / `Status:` / `Describes:` header; what the id-carrying
 ones additionally record is the gate that ran and what it found.
 
-Rolodex is a small app, so this set is small.
+Tinbox is a small app, so this set is small.
 
 | Spec | Covers |
 |------|--------|

@@ -18,8 +18,8 @@
     {
       "path": "CHANGELOG.md",
       "$comment": "Advance the Unreleased compare range to the new tag and add the new release's tag link.",
-      "pattern": "[Unreleased]: https://github.com/milnet01/rolodex/compare/v{OLD}...HEAD\n",
-      "replace": "[Unreleased]: https://github.com/milnet01/rolodex/compare/v{NEW}...HEAD\n[{NEW}]: https://github.com/milnet01/rolodex/releases/tag/v{NEW}\n"
+      "pattern": "[Unreleased]: https://github.com/milnet01/tinbox/compare/v{OLD}...HEAD\n",
+      "replace": "[Unreleased]: https://github.com/milnet01/tinbox/compare/v{NEW}...HEAD\n[{NEW}]: https://github.com/milnet01/tinbox/releases/tag/v{NEW}\n"
     }
   ],
   "post_check": "V=$(sed -n 's/^## \\[\\([0-9.]*\\)\\] - .*/\\1/p' CHANGELOG.md | head -1); test -n \"$V\" && grep -q \"^## \\[$V\\] - \" CHANGELOG.md && grep -qF \"compare/v$V...HEAD\" CHANGELOG.md && grep -qE \"^\\[$V\\]: .*releases/tag/v$V\" CHANGELOG.md && grep -qF '__version__ = \"'\"$V\"'\"' rolodex.py && echo \"version lockstep OK: $V\" || { echo \"VERSION DRIFT: expected a dated ## [$V] section, matching compare + tag footer links in CHANGELOG.md, and __version__ = \\\"$V\\\" in rolodex.py\"; exit 1; }",

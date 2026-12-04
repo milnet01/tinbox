@@ -51,7 +51,7 @@ Turning the key on is not enough:
 
 ### 4.1 Platform row and build gate
 
-`PLATFORM_ASSETS` gains `("win32", "AMD64"): "rolodex-windows-x86_64.exe"`, the asset name in
+`PLATFORM_ASSETS` gains `("win32", "AMD64"): "tinbox-windows-x86_64.exe"`, the asset name in
 `build.yml`'s matrix. Matching stays equality (ROLO-0037 INV-5). An x64 build running under
 emulation on ARM64 Windows reports `AMD64` and gets the x64 asset, which is what it is running.
 
@@ -177,7 +177,7 @@ any of these holds:
 
 - one of the four assignment lines (`NAME = "…"` at module scope) does not occur exactly once;
 - `--key` equals the committed key;
-- `--feed` is `milnet01/rolodex`;
+- `--feed` is the release feed `milnet01/tinbox`, or `milnet01/rolodex`, which redirects to it;
 - `--version` fails `parse_version`.
 
 `.github/workflows/update-test-build.yml` runs on `workflow_dispatch` only. It has
@@ -198,7 +198,7 @@ token, and ROLO-0037 INV-3 forbids sending one.
 
 This is the same tension ROLO-0037 D4 settled for releases: a key baked in at build time is
 trusted by whatever binary the workflow built. That is harmless here because these binaries
-never reach a release of `milnet01/rolodex`. They report a `0.0.x` version and trust only a
+never reach a release of `milnet01/tinbox`. They report a `0.0.x` version and trust only a
 key that is deleted after the run. The update path they exercise is the shipped code; the four
 literals are all that differ.
 
@@ -240,7 +240,7 @@ BLOCKED, meaning a precondition failed and nothing was tested.
    uses the real data folder (step 3).
 1. Make the test key; dispatch `update-test-build.yml` for versions `0.0.1`, `0.0.2` and
    `0.0.3` (A, B, C); `gh run watch`; `gh run download`. Sign B and C locally.
-2. Copy A to `C:\Users\aants\rolodex-e2e\app\rolodex-windows-x86_64.exe`.
+2. Copy A to `C:\Users\aants\rolodex-e2e\app\tinbox-windows-x86_64.exe`.
 3. Run `A --selftest` over ssh. A frozen build creates `APP_DIR` on import, so whichever
    data folder now exists is `APP_DIR`; record it. Write into it a vault made on Linux with
    `create_vault()`, holding made-up entries and a random alphanumeric password, plus
@@ -268,10 +268,10 @@ BLOCKED, meaning a precondition failed and nothing was tested.
 
 ## 5. Invariants
 
-- **INV-1** — `platform_asset_name()` is `"rolodex-windows-x86_64.exe"` for exactly
+- **INV-1** — `platform_asset_name()` is `"tinbox-windows-x86_64.exe"` for exactly
   `("win32", "AMD64")`. For `("win32", "ARM64")` and any other Windows machine it is `None`, and
   `check_for_update()` makes no request. A release carrying the asset, its `.sig` and a
-  `rolodex-windows-x86_64.exe.zip` is offered. *Test:* `tests/test_update_windows.py::test_win32_asset_row`
+  `tinbox-windows-x86_64.exe.zip` is offered. *Test:* `tests/test_update_windows.py::test_win32_asset_row`
   → passes. *Breaks when:* matching becomes a prefix test (the `.sig` and `.zip` become
   second matches and the guard refuses), or an ARM64 row is added.
 - **INV-2** — A frozen `--selftest` exits non-zero when `platform_asset_name()` is `None`.
@@ -325,7 +325,7 @@ BLOCKED, meaning a precondition failed and nothing was tested.
   when:* the helper gains a path in `APP_DIR`, or an update path writes the vault.
 - **INV-10** — Production builds carry no key or feed override. `RELEASE_PUBLIC_KEY_B64`,
   `GITHUB_OWNER` and `GITHUB_REPO` are each assigned once, at module scope, to a string
-  literal. The SHA-256 of the key literal and the value `milnet01/rolodex` are pinned. The bodies of
+  literal. The SHA-256 of the key literal and the value `milnet01/tinbox` are pinned. The bodies of
   `release_public_key`, `fetch_latest_release`, `_require_update_url` and
   `download_and_verify` read no `os.environ`, `os.getenv`, `sys.argv` or `load_config`. No
   reference to `fetch_latest_release` passes an owner or repo, and no call of
@@ -398,7 +398,7 @@ deadline, the 200 ms poll, 5 × 500 ms), which the probe may change.
   it runs. It also adds a command-line route that moves files.
 - **`MoveFileEx` through `Add-Type`.** It compiles C# on every update, which is slow and an
   extra thing for antivirus to flag. Two plain renames give the same guarantee.
-- **Signed pre-releases on `milnet01/rolodex` with the real key.** `/releases/latest` skips
+- **Signed pre-releases on `milnet01/tinbox` with the real key.** `/releases/latest` skips
   pre-releases, so a shipped build would need a feed override to see them, which is the RCE
   ruled out above. Alternatively they would have to be full releases offered to every opted-in
   user. It would also put real-key signatures on throwaway builds.

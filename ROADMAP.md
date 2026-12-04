@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: ROLO=109 -->
+<!-- ants-roadmap-id-high-water: ROLO=110 -->
 
 # Rolodex Roadmap
 
@@ -794,6 +794,11 @@ Wanted work not yet promised to any release.
   User decisions 2026-12-04: publish each binary and its .sig under both
   rolodex-* and tinbox-* names for a transition period (length still to
   set), then drop the old names; no review-contract on the amendment.
+  User decisions 2026-12-04: the transition period is 3 releases, then
+  the rolodex-* names are dropped. Rename the GitHub repository to
+  milnet01/tinbox when the code is ready; release as 2.3.0. Migration
+  plan for Rolodex users (user request 2026-12-04) goes into the
+  ROLO-0037 spec amendment.
   **Layman:** Give the app its new name and a proper ID, without anyone losing their vault or their updates.
   Kind: implement.
   Source: user-decision-2026-11-18.
@@ -860,6 +865,17 @@ Wanted work not yet promised to any release.
   Kind: package.
   Source: user-request-2026-11-18.
   Blocked-by: ROLO-0106, ROLO-0107, ROLO-0108.
+
+- 📋 [ROLO-0110] **Stop publishing the old rolodex-* download names after the third Tinbox release.**
+  ROLO-0106 spec D11 (docs/specs/ROLO-0037-auto-update.md): builds up to
+  2.2.0 find their update only under rolodex-* names, so build.yml copies
+  each binary to its old name for three releases, 2.3.0 first (user,
+  2026-12-04). In the release after the third: remove the step "Publish
+  each binary under its old rolodex-* name too" from build.yml, withdraw
+  INV-16 and its test, and drop the README's note about the old names.
+  **Layman:** After three Tinbox releases, stop putting copies under the old Rolodex download names.
+  Kind: release.
+  Source: user-decision-2026-12-04.
 
 ## High priority
 

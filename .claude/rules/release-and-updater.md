@@ -18,7 +18,7 @@ paths:
   CHANGELOG heading. Both halves are needed: `post_check` is a fixed shell string, so adding a
   `files[]` entry alone does not extend it, and a `__version__` that failed to rewrite would
   pass the bump silently.
-- **Every release needs a `<release>` in `packaging/com.rolodex.Contacts.metainfo.xml`.**
+- **Every release needs a `<release>` in `packaging/io.github.milnet01.Tinbox.metainfo.xml`.**
   `tests/test_packaging.py` fails until its versions and dates match the CHANGELOG headings
   and the newest equals `__version__`, so a version bump turns it red by design.
   Build the Flatpak with `packaging/flatpak/build.sh <out dir>`; it is self-hosted, never
@@ -37,6 +37,9 @@ paths:
   `(sys.platform, platform.machine())`, not on platform alone: an Intel Mac must not be offered
   the arm64 binary. Windows has one row, `("win32", "AMD64")`; native ARM64 Windows has none
   (ROLO-0042).
+- **Until ROLO-0110, every release also carries each binary under its old `rolodex-*` name.**
+  Builds up to 2.2.0 find their update only by those names (spec ROLO-0037 D11, INV-16), so
+  `build.yml`'s copy step stays until three Tinbox releases have shipped.
 - **The Windows update helper never uses `Move-Item -Force`.** Measured on the test PC, it
   deletes the destination before moving, so a failed move leaves no `.exe`. The helper renames
   the old `.exe` aside, then the new one in, and its wait is capped by the clock, not a poll

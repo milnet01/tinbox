@@ -285,7 +285,7 @@ def test_INV21_a_vault_too_new_offers_no_recovery(app, tmp_path, monkeypatch):
     path.write_bytes(b"VLT9" + b"\x00" * 64)
     dlg = rolodex.UnlockDialog(app, str(path), is_new=False)
     _run_try_unlock(dlg, PW, monkeypatch)
-    assert "newer version of Rolodex" in dlg.status.get_text()
+    assert "newer version of Tinbox" in dlg.status.get_text()
     assert not dlg.recover_box.get_visible()
     assert not dlg.lock.held
 
@@ -1241,4 +1241,4 @@ def test_csv_export_warns_when_the_file_will_be_too_big_to_reimport(app, tmp_pat
     monkeypatch.setattr(rolodex, "MAX_IMPORT_ENTRIES", 1)
     win._on_export_csv()
     assert "unencrypted" in bodies[0] and "too large" not in bodies[0]
-    assert "too large for Rolodex to import" in bodies[1]
+    assert "too large for Tinbox to import" in bodies[1]

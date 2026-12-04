@@ -3,23 +3,23 @@
 Genre: prose
 Status: active
 
-Rolodex stores credentials. Security is the whole point of the app, so this document
+Tinbox stores credentials. Security is the whole point of the app, so this document
 describes both how it protects data and how to report a problem.
 
 ## Threat model
 
-**What Rolodex protects against**
+**What Tinbox protects against**
 
 - **Theft of the vault file at rest.** `contacts.vault` is encrypted; without the master
   password it is a blob of ciphertext. An attacker who copies the file must brute-force the
   master password against a deliberately slow key-derivation function.
 - **Casual shoulder-surfing.** Sensitive fields are masked in the UI until explicitly revealed.
 
-**What Rolodex does *not* protect against**
+**What Tinbox does *not* protect against**
 
 - **A compromised machine.** Once the vault is unlocked, the master password and decrypted
   data live in this process's memory in plaintext. Malware, a memory scraper, or a root user
-  on the same machine can read them. Rolodex is a data-at-rest tool, not an anti-malware tool.
+  on the same machine can read them. Tinbox is a data-at-rest tool, not an anti-malware tool.
 - **A weak master password.** The encryption is only as strong as the password. There is no
   server-side rate limiting — an attacker with the file can guess offline as fast as their
   hardware allows (slowed only by the KDF).
@@ -30,7 +30,7 @@ describes both how it protects data and how to report a problem.
 
 ### The update check (ROLO-0037)
 
-Rolodex has one optional network feature: a check for a newer release. It is **off by
+Tinbox has one optional network feature: a check for a newer release. It is **off by
 default** — nothing runs automatically until you enable it — with one deliberate exception:
 choosing *Check for updates...* from the menu checks once regardless of the setting, because
 an explicit request is its own consent. This is what that check does and does not do.
@@ -54,12 +54,12 @@ screen.
 
 **Checking a download yourself.** Each release binary carries build provenance: a signed
 record of the workflow run, commit and runner that produced it. With the GitHub CLI,
-`gh attestation verify <downloaded file> --repo milnet01/rolodex` confirms it came from this
+`gh attestation verify <downloaded file> --repo milnet01/tinbox` confirms it came from this
 repository's release workflow. This is separate from the Ed25519 signature the app checks.
 
 **On Windows (ROLO-0042).** Windows will not replace a running `.exe`, so the app verifies the
 download, starts a short PowerShell helper, and exits. The helper waits until no copy of
-Rolodex is running from that `.exe`, then hashes the downloaded file again and refuses it if
+Tinbox is running from that `.exe`, then hashes the downloaded file again and refuses it if
 its bytes differ from the ones whose signature was checked. Only then does it rename the old
 `.exe` aside and the new one in. All of this happens in the `.exe`'s own folder. The re-hash
 guards against accidental change, not against an attacker: a program running as you that can

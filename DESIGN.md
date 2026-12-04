@@ -1,9 +1,9 @@
-# Rolodex — Design
+# Tinbox — Design
 
 Genre: adr
 Status: active
 
-This document explains *why* Rolodex is built the way it is. For the day-to-day architecture
+This document explains *why* Tinbox is built the way it is. For the day-to-day architecture
 map aimed at code assistants see `CLAUDE.md`; for the outward security policy see `SECURITY.md`;
 for feature-level behaviour contracts see `docs/specs/`.
 
@@ -36,17 +36,17 @@ The security half of the purpose is judged against the threat model in `SECURITY
 
 ## The one network carve-out: checking for updates
 
-Rolodex has exactly one thing that talks to the network, added in ROLO-0037: an **opt-in,
+Tinbox has exactly one thing that talks to the network, added in ROLO-0037: an **opt-in,
 off-by-default** check for a newer release.
 
 This narrows the offline goal above, and the narrowing is deliberate rather than an oversight.
-The reasoning is that a security fix nobody installs protects nobody: Rolodex ships binaries
+The reasoning is that a security fix nobody installs protects nobody: Tinbox ships binaries
 that cannot tell the user a fixed version exists, so users learn about one by visiting GitHub
 or not at all.
 
 What keeps it from eroding the goal:
 
-- **Off until the user turns it on.** Rolodex never checks on its own until you enable it, from
+- **Off until the user turns it on.** Tinbox never checks on its own until you enable it, from
   *Check for updates automatically* in the app menu; absent, false or a malformed setting all
   read as off. Choosing *Check for updates...* yourself checks once whether or not that setting
   is on — an explicit click is its own consent, and it is the only route to the network without
@@ -133,7 +133,7 @@ Design choices:
 
 `contacts.vault` = `VLT2` (4-byte magic) + Argon2id parameters (12 bytes) + salt (16 bytes) +
 Fernet token. The magic lets the loader reject non-vault files with a clear error, and tell a
-vault from a newer Rolodex apart from a damaged one; an older `VLT1` vault is rewritten as
+vault from a newer Tinbox apart from a damaged one; an older `VLT1` vault is rewritten as
 `VLT2` when it is unlocked; the salt is stored in the clear (standard
 for password-based encryption); everything after is authenticated ciphertext. See
 `docs/specs/vault-format-and-crypto.md` for the full contract.

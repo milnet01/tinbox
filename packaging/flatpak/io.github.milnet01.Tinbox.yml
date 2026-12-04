@@ -1,5 +1,5 @@
-# Flatpak manifest for Rolodex (ROLO-0010). Built by packaging/flatpak/build.sh and attached to
-# each GitHub release as rolodex.flatpak. Not submitted to Flathub: Flathub does not accept
+# Flatpak manifest for Tinbox (ROLO-0010). Built by packaging/flatpak/build.sh and attached to
+# each GitHub release as tinbox.flatpak. Not submitted to Flathub: Flathub does not accept
 # AI-assisted applications.
 #
 # Sources are named file by file, plus the locale/ folder; never the repository root: a `dir`
@@ -7,13 +7,13 @@
 # build tree.
 #
 # Inside the sandbox FLATPAK_ID is set, so rolodex.py keeps its data in
-# ~/.var/app/com.rolodex.Contacts/data/Rolodex. Import, export and backup go through the
+# ~/.var/app/io.github.milnet01.Tinbox/data/Rolodex. Import, export and backup go through the
 # GTK file-chooser portal, so no filesystem permission is granted.
-app-id: com.rolodex.Contacts
+app-id: io.github.milnet01.Tinbox
 runtime: org.gnome.Platform
 runtime-version: "51"
 sdk: org.gnome.Sdk
-command: rolodex
+command: tinbox
 finish-args:
   - --share=ipc
   - --socket=wayland
@@ -75,13 +75,13 @@ modules:
       - install -Dm644 rolodex.py /app/share/rolodex/rolodex.py
       # The compiled translations (ROLO-0028). rolodex.py looks for them beside itself.
       - cp -r locale /app/share/rolodex/locale
-      - printf '#!/bin/sh\nexec python3 /app/share/rolodex/rolodex.py "$@"\n' > rolodex
-      - install -Dm755 rolodex /app/bin/rolodex
-      - install -Dm644 com.rolodex.Contacts.desktop /app/share/applications/com.rolodex.Contacts.desktop
-      - install -Dm644 com.rolodex.Contacts.metainfo.xml /app/share/metainfo/com.rolodex.Contacts.metainfo.xml
+      - printf '#!/bin/sh\nexec python3 /app/share/rolodex/rolodex.py "$@"\n' > tinbox
+      - install -Dm755 tinbox /app/bin/tinbox
+      - install -Dm644 io.github.milnet01.Tinbox.desktop /app/share/applications/io.github.milnet01.Tinbox.desktop
+      - install -Dm644 io.github.milnet01.Tinbox.metainfo.xml /app/share/metainfo/io.github.milnet01.Tinbox.metainfo.xml
       # A 256-pixel copy of rolodex.png, which is over the 512-pixel limit for an exported
       # icon. Resizing inside the build fails: the sandboxed image loader cannot start there.
-      - install -Dm644 com.rolodex.Contacts.png /app/share/icons/hicolor/256x256/apps/com.rolodex.Contacts.png
+      - install -Dm644 io.github.milnet01.Tinbox.png /app/share/icons/hicolor/256x256/apps/io.github.milnet01.Tinbox.png
     sources:
       - type: file
         path: ../../rolodex.py
@@ -89,8 +89,8 @@ modules:
         path: ../../locale
         dest: locale
       - type: file
-        path: com.rolodex.Contacts.png
+        path: io.github.milnet01.Tinbox.png
       - type: file
-        path: com.rolodex.Contacts.desktop
+        path: io.github.milnet01.Tinbox.desktop
       - type: file
-        path: ../com.rolodex.Contacts.metainfo.xml
+        path: ../io.github.milnet01.Tinbox.metainfo.xml

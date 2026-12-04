@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Rolodex
+Name=Tinbox
 Comment=Encrypted credential manager
-# Replace /path/to/rolodex with the absolute path where you cloned this repo.
-Exec=python3 /path/to/rolodex/rolodex.py
-Icon=/path/to/rolodex/rolodex.png
+# Replace /path/to/tinbox with the absolute path where you cloned this repo.
+Exec=python3 /path/to/tinbox/rolodex.py
+Icon=/path/to/tinbox/rolodex.png
 Terminal=false
-StartupWMClass=com.rolodex.Contacts
+StartupWMClass=io.github.milnet01.Tinbox
 Categories=Utility;Security;

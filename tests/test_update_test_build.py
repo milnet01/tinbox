@@ -64,7 +64,8 @@ def test_generator_refuses_the_committed_key(tmp_path):
     assert not (tmp_path / "o.py").exists()
 
 
-@pytest.mark.parametrize("feed", ["milnet01/rolodex", "MILNET01/Rolodex", "noslash", "a/b/c"])
+@pytest.mark.parametrize("feed", ["milnet01/tinbox", "MILNET01/Tinbox", "milnet01/rolodex", "MILNET01/Rolodex",
+                                  "noslash", "a/b/c"])
 def test_generator_refuses_the_release_feed_and_malformed_feeds(tmp_path, feed):
     result = _run(SOURCE, tmp_path / "o.py", feed=feed)
     assert result.returncode != 0

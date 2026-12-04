@@ -23,7 +23,7 @@
 # Usage: bash packaging/linux-build.sh [asset-name]
 set -euo pipefail
 cd "$(dirname "$0")/.."   # repo root
-ASSET="${1:-rolodex-linux-x86_64}"
+ASSET="${1:-tinbox-linux-x86_64}"
 
 python3 -m PyInstaller packaging/rolodex.spec --noconfirm
 mkdir -p out

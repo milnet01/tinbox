@@ -14,7 +14,8 @@ like a release:
 
   * any of the four assignments does not occur exactly once at module scope;
   * --key is the committed release key;
-  * --feed is milnet01/rolodex (in any case) or not OWNER/REPO;
+  * --feed is the release feed milnet01/tinbox, or milnet01/rolodex, which GitHub redirects to
+    it (in any case), or is not OWNER/REPO;
   * --version is not N(.N)*.
 
 Only .github/workflows/update-test-build.yml runs this; build.yml must never name it.
@@ -24,7 +25,8 @@ import argparse
 import re
 import sys
 
-RELEASE_FEED = "milnet01/rolodex"
+# The release feed, and its name before ROLO-0106, which GitHub redirects to it.
+RELEASE_FEEDS = ("milnet01/tinbox", "milnet01/rolodex")
 NAMES = ("__version__", "RELEASE_PUBLIC_KEY_B64", "GITHUB_OWNER", "GITHUB_REPO")
 
 
@@ -46,8 +48,8 @@ def make(source: str, key: str, feed: str, version: str) -> str:
         raise ValueError("--key is not base64")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", feed):
         raise ValueError("--feed must be OWNER/REPO")
-    if feed.lower() == RELEASE_FEED:
-        raise ValueError(f"--feed is the release feed {RELEASE_FEED}")
+    if feed.lower() in RELEASE_FEEDS:
+        raise ValueError(f"--feed is the release feed {feed}")
     if not re.fullmatch(r"[0-9]+(\.[0-9]+)*", version):
         raise ValueError("--version must be N(.N)*")
     owner, repo = feed.split("/")

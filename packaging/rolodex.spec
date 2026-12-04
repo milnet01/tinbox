@@ -1,4 +1,4 @@
-# PyInstaller build recipe for a self-contained, single-file Rolodex binary.
+# PyInstaller build recipe for a self-contained, single-file Tinbox binary.
 #
 # Bundles the Python runtime, the `cryptography` dependency, and the GTK 4 / libadwaita stack
 # (libraries + GObject-introspection typelibs, collected by the bundled `gi` hooks) into one

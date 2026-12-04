@@ -75,8 +75,8 @@ def test_INV21_a_newer_magic_raises_vault_too_new(tmp_path):
     with pytest.raises(rolodex.VaultTooNewError) as exc:
         rolodex.load_vault_with_key(PW, str(path))
     assert isinstance(exc.value, ValueError)
-    assert str(exc.value) == ("This vault was made by a newer version of Rolodex. "
-                              "Update Rolodex to open it.")
+    assert str(exc.value) == ("This vault was made by a newer version of Tinbox. "
+                              "Update Tinbox to open it.")
 
 
 @pytest.mark.parametrize("magic", [b"XXXX", b"VLT0", b"VLTx", b"vlt2"])
@@ -274,7 +274,7 @@ def test_INV26_adopt_refuses_a_damaged_vlt2_header(tmp_path):
     backup = tmp_path / "backup.vault"
     backup.write_bytes(_header(8, 1, 0))
     live = tmp_path / "contacts.vault"
-    with pytest.raises(ValueError, match="not a Rolodex vault"):
+    with pytest.raises(ValueError, match="not a Tinbox vault"):
         rolodex.adopt_vault_file(str(backup), str(live))
     assert not live.exists()
 

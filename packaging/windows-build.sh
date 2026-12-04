@@ -19,7 +19,7 @@
 # Usage (in an MSYS2 UCRT64 shell): bash packaging/windows-build.sh [asset-name]
 set -euo pipefail
 cd "$(dirname "$0")/.."   # repo root
-ASSET="${1:-rolodex-windows-x86_64.exe}"
+ASSET="${1:-tinbox-windows-x86_64.exe}"
 # certifi is NOT optional: it is the CA bundle the frozen binary's TLS trust depends on
 # (ROLO-0037 D7), and CI installs it in every job.
 

@@ -1,15 +1,15 @@
-# Rolodex
+# Tinbox
 
 Genre: instructions
 Status: active
 
 **A safe, simple place to keep your passwords, keys, and private notes — on your own computer.**
 
-Rolodex tucks all your logins, API keys, and secret notes inside a single encrypted file. One
+Tinbox tucks all your logins, API keys, and secret notes inside a single encrypted file. One
 master password unlocks it. There's no cloud, no account to sign up for, and no tracking — your
 data never leaves your machine. It runs on Linux, Windows, and macOS.
 
-![Rolodex application icon.](rolodex.png)
+![Tinbox application icon.](rolodex.png)
 
 ## What it does
 
@@ -22,21 +22,21 @@ data never leaves your machine. It runs on Linux, Windows, and macOS.
   several entries to move or delete them together.
 - **Find anything fast.** Search as you type across names, fields, and notes.
 - **Secrets stay hidden.** Passwords and keys are masked behind dots and reveal only when you
-  ask. Rolodex recognises sensitive-looking fields on its own.
+  ask. Tinbox recognises sensitive-looking fields on its own.
 - **Built-in password generator.** Create a strong random password in a click, with control
   over its length and which kinds of characters to include.
 - **Live 2FA codes.** Store an authenticator secret (a `otpauth://` link or the plain setup
-  key) and Rolodex shows the rotating 6-digit login code right on the card, with a countdown
+  key) and Tinbox shows the rotating 6-digit login code right on the card, with a countdown
   ring and one-click copy — no separate phone app needed.
-- **Safer copying.** Copy a password with one click — and Rolodex wipes it from the clipboard a
+- **Safer copying.** Copy a password with one click — and Tinbox wipes it from the clipboard a
   few seconds later, so it doesn't sit there for other apps to read.
 - **Auto-locks when you step away.** After a stretch of inactivity (or instantly with the Lock
-  button or `Ctrl+L`), Rolodex re-locks and forgets your master password until you unlock again.
+  button or `Ctrl+L`), Tinbox re-locks and forgets your master password until you unlock again.
 - **Import your existing list** from a plain text file, or from a CSV file that Bitwarden,
   KeePassXC, Chrome, Edge, Brave, Firefox or 1Password exported — with a preview and a
   skip-duplicates step.
 - **Backup & restore**, plus a plain-text or CSV export if you ever want to move your data
-  elsewhere. Rolodex reads its own CSV export back with nothing lost.
+  elsewhere. Tinbox reads its own CSV export back with nothing lost.
 - **Change your master password** whenever you like.
 - **Easy to scan.** Different kinds of fields — logins, keys, web addresses, dates — each get
   their own colour accent and icon so a card reads at a glance. The colours stay tellable apart
@@ -48,22 +48,35 @@ data never leaves your machine. It runs on Linux, Windows, and macOS.
 ## Download & run
 
 Ready-to-run downloads for **Linux, Windows, and macOS** are on the
-[**Releases page**](https://github.com/milnet01/rolodex/releases). Each is a **single file**
+[**Releases page**](https://github.com/milnet01/tinbox/releases). Each is a **single file**
 with everything bundled inside — there's nothing else to install.
 
 | Your system | Download | How to start it |
 |-------------|----------|-----------------|
-| **Linux** (x86-64) | [`rolodex-linux-x86_64`](https://github.com/milnet01/rolodex/releases/latest/download/rolodex-linux-x86_64) | Make it runnable — `chmod +x rolodex-linux-x86_64` — then run it. Works on most current Linux systems. |
-| **Windows** (64-bit) | [`rolodex-windows-x86_64.exe`](https://github.com/milnet01/rolodex/releases/latest/download/rolodex-windows-x86_64.exe) | Double-click it. It isn't signed yet, so Windows may show a blue "protected your PC" box — click **More info → Run anyway**. |
-| **macOS** (Apple Silicon) | [`rolodex-macos-arm64`](https://github.com/milnet01/rolodex/releases/latest/download/rolodex-macos-arm64) | It isn't signed yet, so the first time **right-click → Open**, then confirm. After that it opens normally. |
+| **Linux** (x86-64) | [`tinbox-linux-x86_64`](https://github.com/milnet01/tinbox/releases/latest/download/tinbox-linux-x86_64) | Make it runnable — `chmod +x tinbox-linux-x86_64` — then run it. Works on most current Linux systems. |
+| **Windows** (64-bit) | [`tinbox-windows-x86_64.exe`](https://github.com/milnet01/tinbox/releases/latest/download/tinbox-windows-x86_64.exe) | Double-click it. It isn't signed yet, so Windows may show a blue "protected your PC" box — click **More info → Run anyway**. |
+| **macOS** (Apple Silicon) | [`tinbox-macos-arm64`](https://github.com/milnet01/tinbox/releases/latest/download/tinbox-macos-arm64) | It isn't signed yet, so the first time **right-click → Open**, then confirm. After that it opens normally. |
 
 Your vault is saved in your personal data folder (`~/.local/share/Rolodex` on Linux,
 `~/Library/Application Support/Rolodex` on macOS, `%LOCALAPPDATA%\Rolodex` on Windows), not next to
-the download.
+the download. The folder keeps the app's old name, Rolodex.
+
+### Coming from Rolodex
+
+Tinbox is Rolodex under a new name, from version 2.3.0. Your vault and settings stay where they
+are.
+
+- **Update checks on:** Rolodex offers the update like any other. After it, the app is Tinbox.
+- **Update checks off,** or a version older than 1.4.0: download Tinbox from the table above.
+  The same applies if you skip the first three Tinbox releases: Rolodex stops finding updates
+  after those.
+- **Flatpak:** install `tinbox.flatpak` from the Releases page. It is a separate app, so move your
+  vault across: *Backup vault…* in Rolodex, then *Use an Existing Vault File…* when Tinbox
+  first opens.
 
 ## First launch
 
-The first time you open Rolodex, you'll create your **master password** (at least 12
+The first time you open Tinbox, you'll create your **master password** (at least 12
 characters). This one password protects everything.
 
 > ⚠️ **There is no way to recover a forgotten master password.** It is never saved anywhere —
@@ -75,8 +88,8 @@ characters). This one password protects everything.
 Prefer to run the code directly? You'll need a few things first:
 
 - Python 3.10 or newer
-- GTK 4.12 or newer and libadwaita 1.5 or newer — the desktop toolkit Rolodex is built with —
-  via PyGObject. Older releases (Debian 12's, for example) are too old; Rolodex says so and exits.
+- GTK 4.12 or newer and libadwaita 1.5 or newer — the desktop toolkit Tinbox is built with —
+  via PyGObject. Older releases (Debian 12's, for example) are too old; Tinbox says so and exits.
 - The Python [`cryptography`](https://pypi.org/project/cryptography/) package
 
 Install the toolkit from your system's package manager:
@@ -111,7 +124,7 @@ A `rolodex.desktop` launcher is included. Point it at your copy of the repo and 
 
 ```bash
 # from the folder where you cloned this repo:
-sed -i "s|/path/to/rolodex|$PWD|g" rolodex.desktop   # point it at this copy
+sed -i "s|/path/to/tinbox|$PWD|g" rolodex.desktop   # point it at this copy
 cp rolodex.desktop ~/.local/share/applications/
 ```
 
@@ -133,14 +146,14 @@ unticked, and you can file the whole import under one category. The limits are 1
 entries per file.
 
 **Import from CSV file** (in the app menu) reads the CSV export of Bitwarden, KeePassXC,
-Chrome, Edge, Brave, Firefox or 1Password, and Rolodex's own CSV export. The file must use
-commas and be saved as UTF-8. A file Rolodex does not recognise opens a step where you say
+Chrome, Edge, Brave, Firefox or 1Password, and Tinbox's own CSV export. The file must use
+commas and be saved as UTF-8. A file Tinbox does not recognise opens a step where you say
 which column is the name, the category, the notes, a field, or nothing. Entries keep the
 category the file gives them, unless you pick another in the preview.
 
 **Export as CSV (decrypted)** writes every entry, one per row, with each field's hidden
 setting and the entry's dates. The file is not encrypted: anyone who can read it can read
-every password. Rolodex warns you first, and warns again if the file will be too big to
+every password. Tinbox warns you first, and warns again if the file will be too big to
 import back in one go.
 
 ## Where your things are kept
@@ -167,13 +180,13 @@ import back in one go.
   copied password is wiped from the clipboard (`clipboard_clear_seconds`, default 20; `0` to
   turn off). The theme and accent chosen in *Preferences* are stored there too (`theme`,
   `accent`).
-- **Rolodex works offline, with one optional exception.** It can check GitHub for a newer
+- **Tinbox works offline, with one optional exception.** It can check GitHub for a newer
   version, and it **never does so on its own unless you turn it on** — tick *Check for updates
   automatically* in the app menu, or set `check_for_updates` to `true` in `.rolodex.conf`.
   You can also check once, any time, with *Check for updates...*; that contacts GitHub whether
   or not automatic checking is on, because choosing it is itself the consent. The check sends nothing about you and
   nothing from your vault, and it will only install a download that carries a valid signature
-  from the Rolodex release key. You are always shown what changed and asked first — it never
+  from the Tinbox release key. You are always shown what changed and asked first — it never
   installs on its own. In-app updating applies to the downloadable builds; if you run from
   source, use `git pull`. On Windows it works from the first release after 2.0.0, so if you
   have 2.0.0 or older, download that release by hand once.

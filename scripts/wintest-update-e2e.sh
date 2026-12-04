@@ -10,7 +10,7 @@
 #
 # Needs: `ssh wintest` with the desktop signed in and unlocked (shared know-how topics
 # windows-test-machine and wintest-drive-qt-app-ui-automation); `gh` signed in with rights to
-# dispatch workflows on milnet01/rolodex and to create releases on the public test feed
+# dispatch workflows on milnet01/tinbox and to create releases on the public test feed
 # milnet01/rolodex-update-test. Nobody needs to be at either machine.
 #
 # What it does: makes a throwaway signing key here; has update-test-build.yml build Windows
@@ -22,11 +22,11 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 REPO="$PWD"
 FEED="milnet01/rolodex-update-test"
-SOURCE_REPO="milnet01/rolodex"
+SOURCE_REPO="milnet01/tinbox"
 SCRATCH="/mnt/Emulators/.claude/Scratchpad/Rolodex/update-e2e"
 SHOT="/mnt/Emulators/.claude/Scratchpad/Rolodex/update-e2e-failure.png"
 TASK="RolodexUpdateE2E"
-ASSET="rolodex-windows-x86_64.exe"
+ASSET="tinbox-windows-x86_64.exe"
 # Settled by measurement (2026-11-11): the offer dialog opens with focus on "Later"; Tab twice
 # reaches "Update Now". Arrow keys do not move between its buttons.
 OFFER_KEYS="{TAB}{TAB}{ENTER}"

@@ -5,11 +5,11 @@ Status: active
 
 ## What this is
 
-Rolodex is a single-file GTK4/Adwaita desktop app (`rolodex.py`) that stores
+Tinbox (named Rolodex before 2.3.0) is a single-file GTK4/Adwaita desktop app (`rolodex.py`) that stores
 credentials in one AES-encrypted vault file. There is no build system; the only manifest is
 `requirements.txt` (the single pip dependency, `cryptography`). Tests are a seed suite in
 `tests/` (pytest — run `python3 -m pytest tests/`; bare `pytest` cannot import `rolodex`); broader coverage is ROLO-0001. The project is a git
-repository, published publicly at `github.com/milnet01/rolodex`.
+repository, published publicly at `github.com/milnet01/tinbox`.
 
 ## Running
 
@@ -21,7 +21,7 @@ Runtime deps: GTK 4 and libadwaita (`gi` / PyGObject) come from the system (not 
 `cryptography` is the one pip-installable dependency (`requirements.txt`), though a distro
 package works too. No virtualenv is used — deps come from the system Python.
 
-The `.desktop` launcher (`rolodex.desktop`) ships with `/path/to/rolodex` placeholders for
+The `.desktop` launcher (`rolodex.desktop`) ships with `/path/to/tinbox` placeholders for
 `Exec`/`Icon`; the user substitutes their own clone path (see the README's "Desktop launcher"
 section). Don't hardcode a machine-specific absolute path into it.
 

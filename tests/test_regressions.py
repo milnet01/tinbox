@@ -339,7 +339,7 @@ def test_download_and_verify_converts_a_non_update_error_to_update_error(tmp_pat
     become) is already covered by test_update.py's
     test_INV8_a_one_byte_tamper_raises_and_leaves_no_temp, so it is not duplicated here.
     """
-    target = str(tmp_path / "rolodex-linux-x86_64")
+    target = str(tmp_path / "tinbox-linux-x86_64")
 
     def boom(url, dest, max_bytes):
         raise OSError("network unreachable")
@@ -763,7 +763,7 @@ def test_ROLO0045_adopt_refuses_a_file_that_is_not_a_vault(tmp_path):
     junk.write_text("hello")
     live = tmp_path / "contacts.vault"
     live.write_bytes(b"keep me")
-    with pytest.raises(ValueError, match="not a Rolodex vault"):
+    with pytest.raises(ValueError, match="not a Tinbox vault"):
         rolodex.adopt_vault_file(str(junk), str(live))
     assert live.read_bytes() == b"keep me"
 
@@ -897,10 +897,31 @@ def test_ROLO0010_flatpak_keeps_data_in_the_user_data_dir(tmp_path):
     # unwritable there. Flatpak sets FLATPAK_ID in every sandboxed process; with it set, the
     # vault and config must live under the user data dir, as in a frozen build.
     repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    env = dict(os.environ, FLATPAK_ID="com.rolodex.Contacts", XDG_DATA_HOME=str(tmp_path))
+    env = dict(os.environ, FLATPAK_ID="io.github.milnet01.Tinbox", XDG_DATA_HOME=str(tmp_path))
     out = subprocess.run(
         ["python3", "-c", "import rolodex; print(rolodex.VAULT_FILE)"],
         cwd=repo, env=env, capture_output=True, text=True, check=True,
     ).stdout.strip()
     assert out == str(tmp_path / "Rolodex" / "contacts.vault")
     assert (tmp_path / "Rolodex").is_dir()
+
+
+def test_ROLO0106_prgname_is_the_app_id_before_any_window(monkeypatch):
+    """On Wayland the compositor keys a window by the program name, which was "python3.13"."""
+    from gi.repository import GLib
+
+    seen = {}
+
+    class FakeApp:
+        def __init__(self):
+            seen["prgname"] = GLib.get_prgname()
+
+        def run(self, argv):
+            return 0
+
+    monkeypatch.setattr(rolodex, "RolodexApp", FakeApp)
+    monkeypatch.setattr(rolodex, "toolkit_too_old", lambda: None)
+    monkeypatch.setattr(rolodex.sys, "argv", ["rolodex.py"])
+    with pytest.raises(SystemExit):
+        rolodex.main()
+    assert seen["prgname"] == rolodex.APP_ID == "io.github.milnet01.Tinbox"

@@ -23,7 +23,7 @@
 # Usage (on macOS): bash packaging/macos-build.sh [asset-name]
 set -euo pipefail
 cd "$(dirname "$0")/.."   # repo root
-ASSET="${1:-rolodex-macos-arm64}"
+ASSET="${1:-tinbox-macos-arm64}"
 
 # Use the Homebrew Python that pygobject3 linked `gi` into; the Homebrew `pyinstaller` on PATH
 # targets that same interpreter.

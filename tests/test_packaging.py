@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 import rolodex
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-METAINFO = os.path.join(REPO, "packaging", "com.rolodex.Contacts.metainfo.xml")
+METAINFO = os.path.join(REPO, "packaging", "io.github.milnet01.Tinbox.metainfo.xml")
 
 
 def _changelog_releases():

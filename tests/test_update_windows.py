@@ -21,7 +21,7 @@ import rolodex
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "rolodex.py")
-WIN_ASSET = "rolodex-windows-x86_64.exe"
+WIN_ASSET = "tinbox-windows-x86_64.exe"
 # Windows-form paths: _windows_helper_command joins with ntpath, so these come back with "\".
 WIN_DIR = r"C:\Users\someone\Rolodex app"
 WIN_EXE = WIN_DIR + "\\" + WIN_ASSET
@@ -303,7 +303,7 @@ def test_no_key_or_feed_override():
         values[name] = node.value.value
     key_digest = hashlib.sha256(values["RELEASE_PUBLIC_KEY_B64"].encode()).hexdigest()
     assert key_digest == PINNED_TRUST_ANCHOR_SHA256
-    assert f"{values['GITHUB_OWNER']}/{values['GITHUB_REPO']}" == "milnet01/rolodex"
+    assert f"{values['GITHUB_OWNER']}/{values['GITHUB_REPO']}" == "milnet01/tinbox"
 
     funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     for fname in ("release_public_key", "fetch_latest_release", "_require_update_url",

@@ -41,7 +41,7 @@ STAGED = ".rolodex-update-probe"
 
 def leg(name, folder_name, *, seconds=5, hold=False, digest=new_digest, expect):
     folder = ntpath.join(base, folder_name)
-    exe = ntpath.join(folder, "rolodex-windows-x86_64.exe")
+    exe = ntpath.join(folder, "tinbox-windows-x86_64.exe")
     new = ntpath.join(folder, STAGED)
     command = rolodex._windows_helper_command(exe, new, digest)
     command[0] = "powershell.exe"  # resolved on Linux; let Windows find its own

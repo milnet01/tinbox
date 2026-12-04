@@ -1,6 +1,6 @@
 name: Build binaries
 
-# Builds a self-contained, single-file Rolodex binary for Linux, Windows, and macOS with
+# Builds a self-contained, single-file Tinbox binary for Linux, Windows, and macOS with
 # PyInstaller (packaging/rolodex.spec). Run it manually from the Actions tab (workflow_dispatch)
 # to get downloadable artifacts, or push a `v*` tag to also publish them to a GitHub Release.
 #
@@ -15,7 +15,7 @@ name: Build binaries
 # so it holds no secret and only a read-scoped token. `sign-and-release` never builds anything:
 # it downloads the finished artifacts onto one clean runner, installs a pinned cryptography
 # BEFORE the signing key is in scope, and only then signs. Compromise of the release-signing key
-# is remote code execution on every Rolodex user (SECURITY.md § The update check), so it must
+# is remote code execution on every Tinbox user (SECURITY.md § The update check), so it must
 # not sit in a job that has already executed arbitrary upstream code — and it is now held on one
 # runner per release rather than three.
 
@@ -49,11 +49,11 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            asset: rolodex-linux-x86_64
+            asset: tinbox-linux-x86_64
           - os: windows-latest
-            asset: rolodex-windows-x86_64.exe
+            asset: tinbox-windows-x86_64.exe
           - os: macos-latest
-            asset: rolodex-macos-arm64
+            asset: tinbox-macos-arm64
     # Scripts read the asset name from the environment rather than a ${{ }} expansion inside
     # run: -- the value is workflow-controlled, but expanding into shell source is the pattern
     # zizmor's template-injection audit exists to catch (ROLO-0055).
@@ -124,9 +124,9 @@ jobs:
   #
   # Self-hosted on the release page, not Flathub. Same split as `build`: no secret here. The
   # bundle is signed below with everything else, which does no harm: the in-app updater matches
-  # asset names exactly (PLATFORM_ASSETS) and never offers rolodex.flatpak.
+  # asset names exactly (PLATFORM_ASSETS) and never offers tinbox.flatpak.
   flatpak:
-    name: rolodex.flatpak
+    name: tinbox.flatpak
     runs-on: ubuntu-latest
     # The GNOME SDK download dominates; a cold one takes several minutes.
     timeout-minutes: 30
@@ -147,8 +147,8 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: rolodex.flatpak
-          path: out/rolodex.flatpak
+          name: tinbox.flatpak
+          path: out/tinbox.flatpak
           if-no-files-found: error
 
   # ---- Sign the binaries so the in-app updater will install them (ROLO-0037) ----
@@ -181,6 +181,16 @@ jobs:
         with:
           path: out
           merge-multiple: true
+
+      # ROLO-0106 D11: builds up to 2.2.0 look for their update under the pre-rename names, so
+      # each binary goes out under both for three releases, starting with 2.3.0. Copied before
+      # signing, so each copy gets its own .sig. ROLO-0110 removes this step after the third.
+      - name: Publish each binary under its old rolodex-* name too
+        shell: bash
+        run: |
+          for asset in tinbox-linux-x86_64 tinbox-windows-x86_64.exe tinbox-macos-arm64; do
+            cp "out/$asset" "out/rolodex-${asset#tinbox-}"
+          done
 
       # Deliberately a SEPARATE step from the signing one, and pinned: this installs from the
       # network, and it must not run while the signing key is in the environment.
@@ -223,7 +233,7 @@ jobs:
 
       # SLSA build provenance (ROLO-0076). The Ed25519 .sig proves the release KEY signed a
       # binary; this proves WHICH workflow run, commit and runner produced it. Verify with
-      #   gh attestation verify <file> --repo milnet01/rolodex
+      #   gh attestation verify <file> --repo milnet01/tinbox
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -281,5 +291,5 @@ jobs:
             gh release edit "$TAG" --notes-file release-notes.md
           else
             gh release create "$TAG" out/* --verify-tag \
-              --title "Rolodex ${TAG#v}" --notes-file release-notes.md
+              --title "Tinbox ${TAG#v}" --notes-file release-notes.md
           fi

@@ -27,7 +27,7 @@ import rolodex
 @pytest.fixture
 def frozen(monkeypatch, tmp_path):
     """Simulate a frozen Linux build, so is_update_supported() is True."""
-    binary = tmp_path / "rolodex-linux-x86_64"
+    binary = tmp_path / "tinbox-linux-x86_64"
     binary.write_bytes(b"old binary")
     monkeypatch.setattr(rolodex.sys, "frozen", True, raising=False)
     monkeypatch.setattr(rolodex.sys, "executable", str(binary))
@@ -36,7 +36,7 @@ def frozen(monkeypatch, tmp_path):
     return binary
 
 
-def release(tag="v9.9.9", asset="rolodex-linux-x86_64", with_sig=True, extra=None, body="notes"):
+def release(tag="v9.9.9", asset="tinbox-linux-x86_64", with_sig=True, extra=None, body="notes"):
     assets = [{"name": asset, "browser_download_url": f"https://example.invalid/{asset}"}]
     if with_sig:
         assets.append(
@@ -156,7 +156,7 @@ def test_INV2_intel_mac_gets_no_asset(monkeypatch):
     assert rolodex.platform_asset_name() is None
 
     monkeypatch.setattr("platform.machine", lambda: "arm64")
-    assert rolodex.platform_asset_name() == "rolodex-macos-arm64"
+    assert rolodex.platform_asset_name() == "tinbox-macos-arm64"
 
 
 # --- INV-4: the check needs no vault -------------------------------------------------------
@@ -215,7 +215,7 @@ def test_INV5_missing_signature_asset_is_never_offered(frozen, tmp_path):
 def test_INV5_duplicate_asset_fails_safe(frozen, tmp_path):
     conf = tmp_path / ".conf"
     conf.write_text(json.dumps({"check_for_updates": True}))
-    dupe = [{"name": "rolodex-linux-x86_64", "browser_download_url": "https://example.invalid/x"}]
+    dupe = [{"name": "tinbox-linux-x86_64", "browser_download_url": "https://example.invalid/x"}]
     info = rolodex.check_for_update(
         fetcher=CountingFetcher(release(extra=dupe)),
         config_path=str(conf),
@@ -229,8 +229,8 @@ def test_INV5_matching_is_equality_not_prefix():
     used startswith, the ambiguity guard would fire on every well-formed release and no update
     would ever be offered — while a synthetic duplicate-asset test still passed."""
     assets = release()["assets"]
-    assert rolodex.select_update_assets(assets, "rolodex-linux-x86_64") is not None
-    prefix_matches = [a for a in assets if a["name"].startswith("rolodex-linux-x86_64")]
+    assert rolodex.select_update_assets(assets, "tinbox-linux-x86_64") is not None
+    prefix_matches = [a for a in assets if a["name"].startswith("tinbox-linux-x86_64")]
     assert len(prefix_matches) == 2, "the .sig is a prefix match; equality is what saves us"
 
 
@@ -726,3 +726,51 @@ def test_INV15_download_finishing_after_cancel_unlinks_and_never_schedules_insta
     rolodex.MainWindow._update_worker(win, object())
     assert not staged.exists()
     assert scheduled == [win._set_update_busy]
+
+
+# --- ROLO-0106: the rename to Tinbox (spec D11) -------------------------------------------------
+
+
+def _old_name_step():
+    """The run: body of build.yml's step that copies each binary to its old name."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, ".github", "workflows", "build.yml"), encoding="utf-8") as fh:
+        text = fh.read()
+    start = text.index("- name: Publish each binary under its old rolodex-* name too")
+    assert start < text.index("- name: Sign the binaries"), "the copies must be signed too"
+    body = text[text.index("run: |\n", start) + len("run: |\n"):]
+    lines = []
+    for line in body.splitlines():
+        if not line.startswith(" " * 10):
+            break
+        lines.append(line[10:])
+    return "\n".join(lines)
+
+
+def test_INV16_release_publishes_each_asset_under_its_old_name(tmp_path):
+    import subprocess
+
+    out = tmp_path / "out"
+    out.mkdir()
+    for name in rolodex.PLATFORM_ASSETS.values():
+        (out / name).write_bytes(name.encode() * 10)
+    subprocess.run(["bash", "-euo", "pipefail", "-c", _old_name_step()], cwd=tmp_path, check=True)
+    for name in rolodex.PLATFORM_ASSETS.values():
+        assert name.startswith("tinbox-"), name
+        old = out / ("rolodex-" + name[len("tinbox-"):])
+        assert old.read_bytes() == (out / name).read_bytes(), old.name
+
+
+def test_INV17_redirect_from_the_old_repository_is_followed():
+    proc = _run_isolated(
+        "import urllib.request, rolodex\n"
+        "op = rolodex._opener()\n"
+        "h = [x for x in op.handlers if isinstance(x, urllib.request.HTTPRedirectHandler)][0]\n"
+        "req = urllib.request.Request("
+        "'https://api.github.com/repos/milnet01/rolodex/releases/latest')\n"
+        "new = h.redirect_request(req, None, 301, 'Moved Permanently', {},\n"
+        "    'https://api.github.com/repositories/123/releases/latest')\n"
+        "print('followed', new.full_url)\n"
+    )
+    assert "followed https://api.github.com/repositories/123/releases/latest" in proc.stdout, (
+        proc.stdout + proc.stderr)

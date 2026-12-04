@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Rolodex
+Name=Tinbox
 Comment=Encrypted credential manager
-Exec=rolodex
-Icon=com.rolodex.Contacts
+Exec=tinbox
+Icon=io.github.milnet01.Tinbox
 Terminal=false
 StartupNotify=true
-StartupWMClass=com.rolodex.Contacts
+StartupWMClass=io.github.milnet01.Tinbox
 Categories=Utility;Security;
 Keywords=password;credentials;vault;secret;2fa;totp;

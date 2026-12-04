@@ -7,7 +7,7 @@ Describes: current
 **Gate:** accepted 2026-08-27 — `review-contract`, 2 loops, 18 findings verified and fixed,
 cap reached (calm). Tail empty. Predates this project's gate log, so it cites no run id.
 
-**Roadmap:** ROLO-0037
+**Roadmap:** ROLO-0037. Amended by ROLO-0106, the rename to Tinbox (D2, D11, INV-16, INV-17).
 
 **Prior art:** finbreak specs FIBR-0054 (the updater) and FIBR-0131 (the Windows plug), in that
 project at `/mnt/Games/Scripts/Linux/finbreak`. This spec is a port, not a copy — the differences
@@ -80,9 +80,12 @@ Linux path off `$APPIMAGE`; Rolodex has no AppImage. A PyInstaller one-file buil
 
 | `sys.platform` | `platform.machine()` | Asset |
 |---|---|---|
-| `linux` | `x86_64` | `rolodex-linux-x86_64` |
-| `darwin` | `arm64` | `rolodex-macos-arm64` |
-| `win32` | `AMD64` | `rolodex-windows-x86_64.exe` (ROLO-0042) |
+| `linux` | `x86_64` | `tinbox-linux-x86_64` |
+| `darwin` | `arm64` | `tinbox-macos-arm64` |
+| `win32` | `AMD64` | `tinbox-windows-x86_64.exe` (ROLO-0042) |
+
+Builds up to 2.2.0 carry the same table with `rolodex-` in place of `tinbox-`. D11 says how
+they still find an update.
 
 **The `win32` row belongs to `docs/specs/ROLO-0042-windows-auto-update.md`.** This spec's
 install, INV-10's `os.replace` and D9's `/bin/sh` relaunch, is Linux and macOS only. Windows
@@ -172,6 +175,29 @@ with `PYINSTALLER_RESET_ENVIRONMENT=1` and the loader variables restored from Py
 stripped; every remaining segment must satisfy `segment.isascii() and segment.isdigit()`.
 `int()` is **not** the guard — it silently accepts `"1_0"`, `" 1"`, `"+1"` and Unicode digits.
 Comparison zero-pads the shorter tuple, so `0.1` and `0.1.0` compare equal.
+
+**D11 — The rename to Tinbox moves installed builds across in one update (ROLO-0106).**
+The app is renamed Tinbox and the repository becomes `milnet01/tinbox`, so `GITHUB_REPO` is
+`"tinbox"`. A build up to 2.2.0 still has `"rolodex"` and the old asset names baked in. It
+reaches Tinbox like this:
+
+1. It asks `api.github.com/repos/milnet01/rolodex/releases/latest`. GitHub answers a renamed
+   repository with a redirect to the new one on `api.github.com`, a host INV-9 accepts on
+   every hop. Every shipped updater, 1.4.0 to 2.2.0, has that per-hop check.
+2. The release carries each binary under its old name as well (INV-16). The old build finds
+   `rolodex-linux-x86_64` and its `.sig`, and INV-5 holds unchanged.
+3. The signing key is unchanged, so INV-8 verifies the download.
+4. The install replaces the running file in place, keeping the user's file name. The
+   binary is now Tinbox, and every later check asks `milnet01/tinbox` for `tinbox-*` names.
+
+No user data moves: `APP_DIR` keeps the `Rolodex` folder name, and `.rolodex.conf` and
+`contacts.vault` keep theirs. The update offer shows the release notes, which say the app is
+now Tinbox.
+
+**The old names last three releases, starting with the first Tinbox release** (user,
+2026-12-04). Then `build.yml` stops publishing them and INV-16 is withdrawn. A Rolodex build
+that checks for none of those three finds no asset and stays silent (INV-5); the README tells
+those users to download Tinbox by hand.
 
 ## 5. Invariants
 
@@ -296,6 +322,20 @@ Comparison zero-pads the shorter tuple, so `0.1` and `0.1.0` compare equal.
   *Test:* `tests/test_update.py` — a second manual check while one runs starts no thread. The
   teardown half is driven through `_update_worker` and `_install_update` with the cancel flag
   set; see § 10.
+- **INV-16** During D11's three releases, the release job publishes every `PLATFORM_ASSETS`
+  binary a second time under its old name, `rolodex-` in place of `tinbox-`. The copy is
+  made before signing, so it carries its own `.sig` and passes the job's signature check.
+  *Breaks when:* `build.yml` drops the copy step or misses one asset, and that platform's
+  Rolodex builds never see another update.
+  *Test:* `tests/test_update.py::test_INV16_release_publishes_each_asset_under_its_old_name`.
+- **INV-17** A build up to 2.2.0 follows the old repository's redirect to the new one. The
+  redirect handler accepts a 301 from `api.github.com/repos/milnet01/rolodex/...` to
+  `api.github.com/repositories/<id>/...`.
+  *Breaks when:* the redirect leaves the allowed hosts, or GitHub stops redirecting.
+  *Test:* `tests/test_update.py::test_INV17_redirect_from_the_old_repository_is_followed`
+  offline. Live, before each of D11's releases:
+  `python3 -c 'import rolodex; print(rolodex.fetch_latest_release(repo="rolodex")["html_url"])'`
+  prints a `github.com/milnet01/tinbox` URL.
 
 ## 6. Failure modes
 
@@ -371,6 +411,9 @@ materially different mechanism. ROLO-0042 specifies it.
 - **Updating a source checkout** (`python3 rolodex.py`) or a distro/Flatpak package. Those are
   the packager's job; the feature stays inert there (INV-2).
 - **Delta or partial updates.** The binary is replaced whole.
+- **Moving a Flatpak bundle across the rename.** A bundle never updates itself, and the new app
+  ID gives it a new data folder. Its users install the Tinbox bundle and carry their vault over
+  with Backup, then Restore.
 - **Downgrade or rollback.** Strictly-greater only (INV-5); recovery is re-downloading a release.
 - **Background or scheduled checks.** The check runs at startup and on explicit request; there is
   no timer.
@@ -396,6 +439,8 @@ materially different mechanism. ROLO-0042 specifies it.
 | INV-13 | `tests/test_update.py` — raising fetcher yields `None`; verify failure propagates |
 | INV-14 | `tests/test_update.py` — ordering with `Popen` / `os._exit` monkeypatched |
 | INV-15 | **nothing — verified by hand** |
+| INV-16 | `tests/test_update.py` — every `PLATFORM_ASSETS` name is copied to its old name in `build.yml` |
+| INV-17 | `tests/test_update.py` — the handler follows the 301; the live command before each D11 release |
 | S2, S3 | **nothing — assumptions recorded in § 3, not put to the user** |
 | D9 relaunch, end to end | **nothing automated — empirical, needs two real signed releases** |
 
@@ -432,7 +477,4 @@ materially different mechanism. ROLO-0042 specifies it.
 
 ## 12. Cold-eyes loop log
 
-| Loop | Date | Lanes | Q1 | Q2 | Q3 | Q4 | Outcome |
-|------|------|-------|----|----|----|----|---------|
-| 1 | 2026-08-27 | 3, cold — genre pinned `spec` | 2 | 3 | 3 | 1 | **Nine verified, nine fixed, none dismissed.** Three defects were found by more than one lane. All three found the same one, and it is the worst: § 2.1 rested the whole resolution of the `DESIGN.md` conflict on the amendment landing *in this change*, while § 9 listed that amendment as out of scope — so an implementer could ship the feature with the design document still saying "no network access of any kind", which is precisely the state § 2.1 forbids. Two lanes each found the missing `certifi` build step (§ 11 told an implementer to change `build.yml` for signing only, so the frozen binary would ship without the CA bundle D7 depends on and the check would fail silently) and the `docs/specs/README.md` row (its opening sentence claims every entry is retroactive, which this spec is not). **The sharpest single-lane finding was the asset predicate**: "suffix" admits prefix matching, under which a release's own required `.sig` is a second match, so the ambiguity guard would fire on every well-formed release and no update would ever be offered — while a synthetic duplicate-asset test still passed. The same lane found that nothing mapped a running process to an asset name at all, which would have offered an Intel Mac the arm64 binary and then `os.replace`d it over a working install. **One Q1 was a false claim about this project's own tooling**: D8 said adding a `files[]` entry to `.claude/bump.json` makes `post_check` enforce `__version__` lockstep, and `post_check` is a fixed shell string that greps `CHANGELOG.md` alone. Three lane open questions were settled by running them rather than reasoning: the all-zero placeholder key loads and rejects 100 real signatures plus crafted low-order forgeries, so it fails closed as D4 claims; `PYINSTALLER_RESET_ENVIRONMENT` and `LD_LIBRARY_PATH_ORIG` are both present in the shipped bootloader binary, so D9 holds; and `import rolodex` does leave `urllib.request` absent, though `urllib`, `socket` and `ssl` all arrive transitively via GTK and `cryptography` — INV-12 was true as written but a slightly broader assertion would fail, so it now says which name to assert. None of those three is counted above. |
-| 2 | 2026-08-27 | 3, cold — identical brief, packet rebuilt from disk | 2 | 2 | 4 | 1 | **Nine verified, nine fixed, none dismissed. Cap reached (2 for a spec); the run files its tail and ships.** All three lanes independently found the same defect, and it was loop 1's own collateral: loop 1 added D2's platform table to fix an undefined mapping, and the table carried a live `win32` row while § 3 and § 9 both defer Windows — with no invariant gating on platform, since INV-2 gated only on `sys.frozen`, which a frozen Windows build sets. A Windows user would have been offered an update, downloaded it, verified it, and then hit an `os.replace` over a locked `.exe` and a `/bin/sh` relaunch on a platform with no `/bin/sh`. **The most valuable finding corrected a fact this orchestrator had asserted to all six lanes as settled**: the packet said `urllib` reaches `sys.modules` transitively, and one lane opened the source and found `import urllib.parse` at module scope, used for TOTP `otpauth://` parsing. INV-12's test as written scanned for bare `urllib`, so it would have failed on correct pre-existing code — and the cheapest way to make it pass is deleting that import, which breaks TOTP. Never assert a source fact to a lane without opening the file. **One Q4 was a test that could not fail**: INV-11 verified a throwaway-key signature against the shipped placeholder, and a throwaway key's signature fails against *any* other key, so the assertion stayed green whether the placeholder or a real production key shipped — falsifying nothing about the claim it existed to pin. It now asserts the constant decodes to 32 zero bytes, so it fails deliberately the day a real key lands. Also fixed: D6 still said `import rolodex` pulls in no network stack, which loop 1's own INV-12 fix had just contradicted; INV-8 asserted an empty temp directory that INV-10 guarantees can never be empty, since the temp is staged beside the target binary; the public key's route into the baked-in constant was never stated, so signing could be set up completely and still fail closed forever; and INV-13 collapsed "up to date" and "could not check" into one `None` while INV-6 promised a manual check button. **One finding was the orchestrator's, found while reading the source for the implementation and missed by all six lanes across both loops: the spec described an opt-in feature with no way to opt in.** Rolodex has no preferences UI at all, so as written the only route was hand-editing JSON. **Calm cap:** two of this loop's nine findings landed on text loop 1 wrote; the rest were defects the document had held from drafting. The document held more defects than the cap held loops, so shipping is right and the tail is empty — every finding was fixed. |
+[`docs/reviews/ROLO-0037-auto-update-loop-log.md`](../reviews/ROLO-0037-auto-update-loop-log.md).

@@ -3,11 +3,26 @@
 Genre: record
 Status: active
 
-All notable changes to Rolodex are documented here. The format is based on
+All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed
+
+- **Rolodex is now Tinbox.** (ROLO-0106)
+  If update checks are on, this update arrives like any other, and the app restarts as Tinbox.
+  Your vault and settings stay where they are. Downloads are now named `tinbox-*`, and the
+  project lives at github.com/milnet01/tinbox; the old address still leads there.
+- **The Flatpak is a new app, io.github.milnet01.Tinbox.** (ROLO-0106)
+  Install `tinbox.flatpak`, then move your vault across: *Backup vault…* in Rolodex, then
+  *Use an Existing Vault File…* when Tinbox first opens.
+
+### Fixed
+
+- **On Wayland, the window is now recognised as Tinbox** rather than as "python3", so its
+  taskbar icon and remembered size are its own. (ROLO-0106)
 
 ## [2.2.0] - 2026-11-18
 

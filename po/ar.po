@@ -5,11 +5,11 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Rolodex 2.1.0\n"
+"Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-18 14:19+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
-"Last-Translator: Rolodex contributors\n"
+"Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -23,12 +23,12 @@ msgstr "هذا الملف أكبر من أن يُستورد (الحد الأقص
 
 #: rolodex.py
 msgid ""
-"This vault was made by a newer version of Rolodex. Update Rolodex to open it."
-msgstr "أُنشئت هذه الخزنة بإصدار أحدث من Rolodex. حدّث Rolodex لفتحها."
+"This vault was made by a newer version of Tinbox. Update Tinbox to open it."
+msgstr "أُنشئت هذه الخزنة بإصدار أحدث من Tinbox. حدّث Tinbox لفتحها."
 
 #: rolodex.py
-msgid "This vault is already open in another Rolodex window."
-msgstr "هذه الخزنة مفتوحة بالفعل في نافذة Rolodex أخرى."
+msgid "This vault is already open in another Tinbox window."
+msgstr "هذه الخزنة مفتوحة بالفعل في نافذة Tinbox أخرى."
 
 #: rolodex.py
 msgid "Vault file is truncated or corrupt"
@@ -39,16 +39,16 @@ msgid "Not a valid vault file"
 msgstr "ليس ملف خزنة صالحًا"
 
 #: rolodex.py
-msgid "A vault already exists here. Restart Rolodex to unlock it."
-msgstr "توجد خزنة هنا بالفعل. أعد تشغيل Rolodex لفتحها."
+msgid "A vault already exists here. Restart Tinbox to unlock it."
+msgstr "توجد خزنة هنا بالفعل. أعد تشغيل Tinbox لفتحها."
 
 #: rolodex.py
-msgid "That file is too large to be a Rolodex vault."
-msgstr "هذا الملف أكبر من أن يكون خزنة Rolodex."
+msgid "That file is too large to be a Tinbox vault."
+msgstr "هذا الملف أكبر من أن يكون خزنة Tinbox."
 
 #: rolodex.py
-msgid "That file is not a Rolodex vault."
-msgstr "هذا الملف ليس خزنة Rolodex."
+msgid "That file is not a Tinbox vault."
+msgstr "هذا الملف ليس خزنة Tinbox."
 
 #: rolodex.py
 msgid "Vault contents are not a valid vault"
@@ -57,10 +57,10 @@ msgstr "محتويات الخزنة ليست خزنة صالحة"
 #: rolodex.py
 #, python-brace-format
 msgid ""
-"This vault was written by a newer version of Rolodex (format v{version}). "
-"Upgrade Rolodex to open it."
+"This vault was written by a newer version of Tinbox (format v{version}). "
+"Upgrade Tinbox to open it."
 msgstr ""
-"كُتبت هذه الخزنة بإصدار أحدث من Rolodex (التنسيق v{version}). رقِّ Rolodex "
+"كُتبت هذه الخزنة بإصدار أحدث من Tinbox (التنسيق v{version}). رقِّ Tinbox "
 "لفتحها."
 
 #: rolodex.py
@@ -295,12 +295,12 @@ msgid "The vault was created but could not be opened: {error}"
 msgstr "أُنشئت الخزنة لكن تعذّر فتحها: {error}"
 
 #: rolodex.py
-msgid "Choose a Rolodex vault or backup"
-msgstr "اختر خزنة Rolodex أو نسخة احتياطية"
+msgid "Choose a Tinbox vault or backup"
+msgstr "اختر خزنة Tinbox أو نسخة احتياطية"
 
 #: rolodex.py
-msgid "Rolodex vaults"
-msgstr "خزائن Rolodex"
+msgid "Tinbox vaults"
+msgstr "خزائن Tinbox"
 
 #: rolodex.py
 msgid "Vault file installed. Enter its master password to unlock it."
@@ -476,17 +476,17 @@ msgstr "تغيّرت الخزنة في مكان آخر"
 #: rolodex.py
 msgid ""
 "The vault file was changed by something else since you unlocked it — another "
-"copy of Rolodex, a sync tool, or a file copied over it. Your latest change "
+"copy of Tinbox, a sync tool, or a file copied over it. Your latest change "
 "was NOT saved.\n"
 "\n"
-"Reload locks Rolodex so you can unlock the version on disk; your unsaved "
+"Reload locks Tinbox so you can unlock the version on disk; your unsaved "
 "change is discarded. Overwrite replaces the version on disk with everything "
 "open here, which discards the other change instead."
 msgstr ""
-"غيّر شيء آخر ملف الخزنة منذ أن فتحته — نسخة أخرى من Rolodex، أو أداة "
+"غيّر شيء آخر ملف الخزنة منذ أن فتحته — نسخة أخرى من Tinbox، أو أداة "
 "مزامنة، أو ملف نُسخ فوقه. لم يُحفظ آخر تغيير أجريته.\n"
 "\n"
-"تؤدي إعادة التحميل إلى قفل Rolodex لتفتح النسخة الموجودة على القرص، "
+"تؤدي إعادة التحميل إلى قفل Tinbox لتفتح النسخة الموجودة على القرص، "
 "ويُتجاهل تغييرك غير المحفوظ. أما الكتابة فوقها فتستبدل النسخة الموجودة على "
 "القرص بكل ما هو مفتوح هنا، فيُتجاهل التغيير الآخر بدلًا من ذلك."
 
@@ -642,8 +642,8 @@ msgid "Couldn't save that setting — the settings file is not writable"
 msgstr "تعذّر حفظ هذا الإعداد — ملف الإعدادات غير قابل للكتابة"
 
 #: rolodex.py
-msgid "Rolodex will check for updates on startup"
-msgstr "سيتحقق Rolodex من التحديثات عند بدء التشغيل"
+msgid "Tinbox will check for updates on startup"
+msgstr "سيتحقق Tinbox من التحديثات عند بدء التشغيل"
 
 #: rolodex.py
 msgid "Automatic update checks turned off"
@@ -655,10 +655,10 @@ msgstr "التحديثات غير متاحة"
 
 #: rolodex.py
 msgid ""
-"In-app updates work only in the packaged Rolodex build. Running from source "
+"In-app updates work only in the packaged Tinbox build. Running from source "
 "or from a distribution package, updating is handled outside the app."
 msgstr ""
-"لا تعمل التحديثات من داخل التطبيق إلا في نسخة Rolodex المحزمة. عند التشغيل "
+"لا تعمل التحديثات من داخل التطبيق إلا في نسخة Tinbox المحزمة. عند التشغيل "
 "من المصدر أو من حزمة توزيعة، يجري التحديث خارج التطبيق."
 
 #: rolodex.py
@@ -672,13 +672,13 @@ msgstr "تعذّر التحقق من التحديثات: {error}"
 
 #: rolodex.py
 #, python-brace-format
-msgid "Rolodex {version} is up to date"
-msgstr "Rolodex {version} محدَّث"
+msgid "Tinbox {version} is up to date"
+msgstr "Tinbox {version} محدَّث"
 
 #: rolodex.py
 #, python-brace-format
-msgid "Downloading Rolodex {version}..."
-msgstr "جارٍ تنزيل Rolodex {version}..."
+msgid "Downloading Tinbox {version}..."
+msgstr "جارٍ تنزيل Tinbox {version}..."
 
 #: rolodex.py
 msgid "Update rejected"
@@ -686,10 +686,10 @@ msgstr "رُفض التحديث"
 
 #: rolodex.py
 msgid ""
-"The downloaded update was not signed by the Rolodex release key, so it was "
+"The downloaded update was not signed by the Tinbox release key, so it was "
 "discarded and nothing was installed. Your current version is untouched."
 msgstr ""
-"التحديث المنزَّل غير موقَّع بمفتاح إصدارات Rolodex، لذا تم تجاهله ولم يُثبَّت "
+"التحديث المنزَّل غير موقَّع بمفتاح إصدارات Tinbox، لذا تم تجاهله ولم يُثبَّت "
 "شيء. إصدارك الحالي لم يُمس."
 
 #: rolodex.py
@@ -921,11 +921,11 @@ msgstr "تصدير"
 #, python-brace-format
 msgid ""
 "This will export all entries to an unencrypted CSV file. Anyone who can read "
-"the file can read every password. The file will be too large for Rolodex to "
+"the file can read every password. The file will be too large for Tinbox to "
 "import in one go (the limits are {limit} entries and 10 MB). Continue?"
 msgstr ""
 "سيُصدّر هذا كل المدخلات إلى ملف CSV غير مشفر. أي شخص يستطيع قراءة الملف "
-"يستطيع قراءة كل كلمات المرور. سيكون الملف أكبر من أن يستورده Rolodex دفعة "
+"يستطيع قراءة كل كلمات المرور. سيكون الملف أكبر من أن يستورده Tinbox دفعة "
 "واحدة (الحدود {limit} مدخل و10 MB). أتتابع؟"
 
 #: rolodex.py
@@ -1193,8 +1193,8 @@ msgstr "متابعة"
 
 #: rolodex.py
 msgid ""
-"Rolodex does not recognise this file's columns. Say what each one holds."
-msgstr "لا يتعرّف Rolodex على أعمدة هذا الملف. حدّد ما يحتويه كل عمود."
+"Tinbox does not recognise this file's columns. Say what each one holds."
+msgstr "لا يتعرّف Tinbox على أعمدة هذا الملف. حدّد ما يحتويه كل عمود."
 
 #: rolodex.py
 #, python-brace-format
@@ -1344,8 +1344,8 @@ msgstr "حذف الفئة"
 
 #: rolodex.py
 #, python-brace-format
-msgid "Rolodex {version} is available"
-msgstr "يتوفر Rolodex {version}"
+msgid "Tinbox {version} is available"
+msgstr "يتوفر Tinbox {version}"
 
 #: rolodex.py
 #, python-brace-format
@@ -1366,8 +1366,8 @@ msgstr "التحديث الآن"
 
 #: rolodex.py
 #, python-brace-format
-msgid "Skipping Rolodex {version}"
-msgstr "تخطي Rolodex {version}"
+msgid "Skipping Tinbox {version}"
+msgstr "تخطي Tinbox {version}"
 
 #: rolodex.py
 msgid "Password Health"
@@ -1468,5 +1468,5 @@ msgid "Accent colour"
 msgstr "لون التمييز"
 
 #: rolodex.py
-msgid "Could not save this setting. It applies until Rolodex closes."
-msgstr "تعذّر حفظ هذا الإعداد. سيبقى ساريًا حتى يُغلق Rolodex."
+msgid "Could not save this setting. It applies until Tinbox closes."
+msgstr "تعذّر حفظ هذا الإعداد. سيبقى ساريًا حتى يُغلق Tinbox."
