@@ -45,8 +45,8 @@ python3 -c 'import cryptography' 2>/dev/null || blocked "needs python3 cryptogra
 wssh ver >/dev/null 2>&1 || blocked "ssh wintest does not answer"
 wssh 'tasklist /FI "IMAGENAME eq LogonUI.exe" /NH' | grep -qi logonui \
     && blocked "the Windows desktop is locked or signed out (LogonUI is running)"
-wssh 'tasklist /FI "IMAGENAME eq rolodex*" /NH' | grep -qi rolodex \
-    && blocked "a Rolodex process is already running on the PC"
+wssh 'tasklist /NH' | grep -qi -E '^(rolodex|tinbox)' \
+    && blocked "a Rolodex or Tinbox process is already running on the PC"
 existing="$(wssh "$DATA_DIRS_CMD" | tr -d '\r')"
 [ -n "$existing" ] && blocked "a Rolodex data folder exists on the PC, which may hold a real vault: $existing"
 gh repo view "$FEED" >/dev/null 2>&1 || blocked "the test feed $FEED does not exist"
