@@ -786,6 +786,14 @@ Wanted work not yet promised to any release.
   KDE Wayland the window's app_id is "python3.13" today, so Perch and
   KWin key its saved size under a name every Python app shares (Perch,
   2026-11-21).
+  write-spec (2026-12-04): no new spec. The updater contract is
+  ROLO-0037's, so its clauses (D2 asset table, the repository the check
+  calls, the redirect test) are amended in place at
+  docs/specs/ROLO-0037-auto-update.md; check ROLO-0042 for the Windows
+  asset. The rest builds from this body and docs/name-and-app-id.md.
+  User decisions 2026-12-04: publish each binary and its .sig under both
+  rolodex-* and tinbox-* names for a transition period (length still to
+  set), then drop the old names; no review-contract on the amendment.
   **Layman:** Give the app its new name and a proper ID, without anyone losing their vault or their updates.
   Kind: implement.
   Source: user-decision-2026-11-18.
