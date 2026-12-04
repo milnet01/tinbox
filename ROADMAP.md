@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: ROLO=110 -->
+<!-- ants-roadmap-id-high-water: ROLO=111 -->
 
 # Rolodex Roadmap
 
@@ -879,6 +879,14 @@ Wanted work not yet promised to any release.
   **Layman:** After three Tinbox releases, stop putting copies under the old Rolodex download names.
   Kind: release.
   Source: user-decision-2026-12-04.
+
+- 📋 [ROLO-0111] **Retake the README and metainfo screenshots so they show the Tinbox name.**
+  Found shipping ROLO-0106: docs/screenshots/*.png predate the rename, so
+  their window titles say Rolodex. Retake each with
+  scripts/demo-screenshots.py under demoreel shot (CLAUDE.md).
+  **Layman:** The pictures of the app still say Rolodex at the top.
+  Kind: doc.
+  Source: found-2026-12-04-ROLO-0106.
 
 ## High priority
 
