@@ -782,6 +782,10 @@ Wanted work not yet promised to any release.
   no user data moves. Publish each binary and its .sig under both old
   and new asset names for a transition period, and test the updater
   against the renamed repository's redirect before release.
+  Also call GLib.set_prgname(APP_ID) before the first window maps. On
+  KDE Wayland the window's app_id is "python3.13" today, so Perch and
+  KWin key its saved size under a name every Python app shares (Perch,
+  2026-11-21).
   **Layman:** Give the app its new name and a proper ID, without anyone losing their vault or their updates.
   Kind: implement.
   Source: user-decision-2026-11-18.
