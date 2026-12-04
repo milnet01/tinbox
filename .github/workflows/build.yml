@@ -109,7 +109,9 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           brew install gtk4 libadwaita pygobject3 py3cairo pyinstaller
-          "$(brew --prefix)/bin/python3" -m pip install --break-system-packages --upgrade \
+          # No --upgrade: Homebrew now installs its own cryptography and certifi, which pip cannot
+          # uninstall (no RECORD file), so an upgrade failed the job. Brew keeps them current.
+          "$(brew --prefix)/bin/python3" -m pip install --break-system-packages \
             cryptography certifi
           bash packaging/macos-build.sh "$ASSET"
 
