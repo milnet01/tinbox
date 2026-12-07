@@ -845,6 +845,10 @@ Wanted work not yet promised to any release.
   given; likely sent unsubscribed. Next: subscribe, resend a technical
   question, and ask factory-owner@lists.opensuse.org why if rejected
   again.
+  Correction 2026-12-07: the user is already subscribed, so not being
+  subscribed was not the cause. Next: ask
+  factory-owner@lists.opensuse.org why the post was rejected before
+  resending.
   **Layman:** Learn openSUSE's rules for adding a new app to its official store, before doing the work.
   Kind: investigate.
   Source: user-request-2026-11-18.
