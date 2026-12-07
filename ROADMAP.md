@@ -840,6 +840,11 @@ Wanted work not yet promised to any release.
   Waiting-on: user. 2026-12-07: the user's first ask to openSUSE was
   closed almost at once; a second ask is being drafted for the user to
   send.
+  2026-12-07: the 2026-11-18 post ("Publishing AI assisted software on
+  Discover") was rejected by the factory list moderator, no reason
+  given; likely sent unsubscribed. Next: subscribe, resend a technical
+  question, and ask factory-owner@lists.opensuse.org why if rejected
+  again.
   **Layman:** Learn openSUSE's rules for adding a new app to its official store, before doing the work.
   Kind: investigate.
   Source: user-request-2026-11-18.
