@@ -2574,6 +2574,10 @@ def sweep_stale_update_temps(target: str | None = None) -> int:
 # GTK4 / Adwaita GUI
 # ===========================================================================
 
+# Breeze (KDE's icon theme) has no list-drag-handle-symbolic, so the handle drew as a red
+# "missing icon"; GTK shows the first name the current theme has.
+DRAG_HANDLE_ICON = Gio.ThemedIcon.new_from_names(["list-drag-handle-symbolic", "drag-handle-symbolic"])
+
 
 def a11y_label(widget, text: str):
     """Give a widget with no visible name one a screen reader can speak (ROLO-0053). A tooltip
@@ -4903,7 +4907,7 @@ class FieldRow(Gtk.ListBoxRow):
         box.set_margin_end(4)
 
         # Drag handle
-        handle = Gtk.Image(icon_name="list-drag-handle-symbolic")
+        handle = Gtk.Image(gicon=DRAG_HANDLE_ICON)
         handle.add_css_class("dim-label")
         handle.set_tooltip_text(_("Drag to reorder, or Ctrl+Up / Ctrl+Down"))
         box.append(handle)
@@ -5719,7 +5723,7 @@ class CategoryRow(Gtk.ListBoxRow):
         box.set_margin_end(4)
 
         # Drag handle
-        handle = Gtk.Image(icon_name="list-drag-handle-symbolic")
+        handle = Gtk.Image(gicon=DRAG_HANDLE_ICON)
         handle.add_css_class("dim-label")
         handle.set_tooltip_text(_("Drag to reorder, or Ctrl+Up / Ctrl+Down"))
         box.append(handle)

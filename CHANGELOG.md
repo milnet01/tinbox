@@ -9,6 +9,11 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ## [Unreleased]
 
+### Fixed
+
+- **The drag handles on fields and categories show on KDE.** With KDE's Breeze icons they drew
+  as a red "missing icon" sign; they now use Breeze's own handle there.
+
 ## [2.3.0] - 2026-12-04
 
 **Theme:** Rolodex is now Tinbox
