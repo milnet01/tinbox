@@ -849,6 +849,8 @@ Wanted work not yet promised to any release.
   subscribed was not the cause. Next: ask
   factory-owner@lists.opensuse.org why the post was rejected before
   resending.
+  2026-12-07: the user asked factory-owner@lists.opensuse.org why the
+  post was rejected and where to ask instead. Waiting on their reply.
   **Layman:** Learn openSUSE's rules for adding a new app to its official store, before doing the work.
   Kind: investigate.
   Source: user-request-2026-11-18.
