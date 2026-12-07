@@ -837,6 +837,9 @@ Wanted work not yet promised to any release.
   mailing list, whether an AI-assisted app would be accepted and which
   devel project fits. ROLO-0108 and ROLO-0109 wait for the answer;
   ROLO-0106 (rename) goes ahead meanwhile.
+  Waiting-on: user. 2026-12-07: the user's first ask to openSUSE was
+  closed almost at once; a second ask is being drafted for the user to
+  send.
   **Layman:** Learn openSUSE's rules for adding a new app to its official store, before doing the work.
   Kind: investigate.
   Source: user-request-2026-11-18.
