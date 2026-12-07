@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Open Rolodex on a throwaway vault of made-up entries, for screenshots.
+"""Open Tinbox on a throwaway vault of made-up entries, for screenshots.
 
 Never touches contacts.vault or .rolodex.conf: the vault and the config both live in a fresh
 temporary directory that is removed on exit. Run it under a private display, e.g.

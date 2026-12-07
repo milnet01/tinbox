@@ -880,10 +880,14 @@ Wanted work not yet promised to any release.
   Kind: release.
   Source: user-decision-2026-12-04.
 
-- 📋 [ROLO-0111] **Retake the README and metainfo screenshots so they show the Tinbox name.**
+- ✅ [ROLO-0111] **Retake the README and metainfo screenshots so they show the Tinbox name.**
   Found shipping ROLO-0106: docs/screenshots/*.png predate the rename, so
   their window titles say Rolodex. Retake each with
   scripts/demo-screenshots.py under demoreel shot (CLAUDE.md).
+  Resolved (2026-12-07): detail, edit, health, preferences and both
+  theme shots retaken; narrow.png kept, since the phone-width entry page
+  shows no app name. Added docs/brand/tinbox-logo.svg in place of
+  rolodex-logo.svg.
   **Layman:** The pictures of the app still say Rolodex at the top.
   Kind: doc.
   Source: found-2026-12-04-ROLO-0106.
