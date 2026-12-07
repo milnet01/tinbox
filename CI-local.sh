@@ -68,10 +68,10 @@ echo "==> [2/3] pytest"
 # ci.yml runs this under xvfb-run because the runner has no display. A desktop session always
 # has one -- GTK falls back to the session's Wayland socket even with DISPLAY unset -- and
 # xvfb-run is not installed here, so the plain invocation is the local equivalent.
-# Parallel where pytest-xdist is installed: the same tests, in about 15 s instead of 25 s on
-# the maintainer's 12-core desktop (measured 2026-11-05). Without it the run is serial.
+# Parallel where pytest-xdist is installed, capped at 4 workers so the run shares the machine
+# (~/.claude/standards/coding.md § 6). Without xdist the run is serial.
 if python3 -c 'import xdist' 2>/dev/null; then
-    python3 -m pytest tests/ -q -n auto
+    python3 -m pytest tests/ -q -n 4
 else
     python3 -m pytest tests/ -q
 fi
