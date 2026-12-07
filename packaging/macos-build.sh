@@ -38,5 +38,5 @@ mv dist/rolodex "out/$ASSET"
 out=$(perl -e 'alarm shift; exec @ARGV or die "exec: $!"' 120 "out/$ASSET" --selftest) \
     || { echo "::error::binary failed to run (non-zero exit or timeout)"; exit 1; }
 echo "$out"
-echo "$out" | grep -q "selftest: OK" || { echo "::error::binary failed to load GTK"; exit 1; }
+grep -q "selftest: OK" <<< "$out" || { echo "::error::binary failed to load GTK"; exit 1; }
 echo "macOS build OK — self-contained single file: out/$ASSET"

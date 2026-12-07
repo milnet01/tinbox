@@ -43,9 +43,9 @@ DATA_DIRS_CMD='(if exist "%APPDATA%\Rolodex" echo %APPDATA%\Rolodex) & (if exist
 command -v gh >/dev/null || blocked "needs the gh CLI"
 python3 -c 'import cryptography' 2>/dev/null || blocked "needs python3 cryptography"
 wssh ver >/dev/null 2>&1 || blocked "ssh wintest does not answer"
-wssh 'tasklist /FI "IMAGENAME eq LogonUI.exe" /NH' | grep -qi logonui \
+grep -qi logonui < <(wssh 'tasklist /FI "IMAGENAME eq LogonUI.exe" /NH') \
     && blocked "the Windows desktop is locked or signed out (LogonUI is running)"
-wssh 'tasklist /NH' | grep -qi -E '^(rolodex|tinbox)' \
+grep -qi -E '^(rolodex|tinbox)' < <(wssh 'tasklist /NH') \
     && blocked "a Rolodex or Tinbox process is already running on the PC"
 existing="$(wssh "$DATA_DIRS_CMD" | tr -d '\r')"
 [ -n "$existing" ] && blocked "a Rolodex data folder exists on the PC, which may hold a real vault: $existing"
@@ -119,7 +119,7 @@ scp -q scripts/wintest/runner.ps1 scripts/wintest/e2e_check.py "$SCP_E2E/"
 
 # ---- 3. Data folder, test vault and settings ----------------------------------------------
 say "3. A --selftest, which creates the data folder"
-wssh "start /wait \"\" \"$WIN_EXE\" --selftest && echo SELFTEST-OK" | grep -q SELFTEST-OK \
+grep -q SELFTEST-OK < <(wssh "start /wait \"\" \"$WIN_EXE\" --selftest && echo SELFTEST-OK") \
     || { say "FAIL: A --selftest"; exit 1; }
 DATA_DIR="$(wssh "$DATA_DIRS_CMD" | tr -d '\r')"
 case "$DATA_DIR" in
