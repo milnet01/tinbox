@@ -947,40 +947,40 @@ Wanted work not yet promised to any release.
 
 - 📋 [ROLO-0117] **Move deleted entries to a recycle bin the user empties.**
   Seen in KeePassXC. Pairs with ROLO-0013's undo. Build step 4.
-  Blocked-by: ROLO-0116.
   **Layman:** Deleted entries wait in a bin, so a mistake found days later can still be undone.
   Kind: feature.
   Source: user-request-2026-12-09 (password-manager feature survey).
+  Blocked-by: ROLO-0116.
 
 - 📋 [ROLO-0118] **Keep earlier values of each entry's fields so a bad edit can be undone.**
   Seen in KeePassXC and Bitwarden. Needs a cap on versions and a
   clear-history action. Build step 4.
-  Blocked-by: ROLO-0116.
   **Layman:** Each entry remembers its old passwords, so you can go back after a bad change.
   Kind: feature.
   Source: user-request-2026-12-09 (password-manager feature survey).
+  Blocked-by: ROLO-0116.
 
 - 📋 [ROLO-0119] **Let an entry carry several tags, and filter by tag.**
   Seen in KeePassXC. Categories stay. Build step 4.
-  Blocked-by: ROLO-0116.
   **Layman:** An entry can be both Work and Banking, and you can list everything with one tag.
   Kind: feature.
   Source: user-request-2026-12-09 (password-manager feature survey).
+  Blocked-by: ROLO-0116.
 
 - 📋 [ROLO-0120] **Give entries an expiry date and warn before it passes.**
   Seen in KeePassXC and 1Password. Build step 4.
-  Blocked-by: ROLO-0116.
   **Layman:** Tinbox warns you before a card or password runs out.
   Kind: feature.
   Source: user-request-2026-12-09 (password-manager feature survey).
+  Blocked-by: ROLO-0116.
 
 - 📋 [ROLO-0121] **Attach files to an entry inside the encrypted vault.**
   Seen in KeePassXC, Bitwarden and Proton Pass. Needs a size cap, since
   every save re-encrypts the whole vault. Build step 4.
-  Blocked-by: ROLO-0116.
   **Layman:** Keep recovery-code files or scans with the login they belong to, encrypted.
   Kind: feature.
   Source: user-request-2026-12-09 (password-manager feature survey).
+  Blocked-by: ROLO-0116.
 
 - 📋 [ROLO-0122] **Export to a file protected by its own password.**
   Seen in Bitwarden. Same Argon2id and Fernet path as the vault. Build step 5.
@@ -2274,6 +2274,7 @@ Wanted work not yet promised to any release.
   **Layman:** Keep your most-used logins pinned at the top of the list.
   Kind: feature.
   Source: in-session-2026-07-04.
+  Blocked-by: ROLO-0116.
 
 - ✅ [ROLO-0026] **Remember and restore the last-selected entry across sessions.**
   Why: the app already persists window geometry to .rolodex.conf; restoring the last selection is a cheap continuity win.
