@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 11:53+0200\n"
+"POT-Creation-Date: 2026-12-09 11:56+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -1381,6 +1381,37 @@ msgstr[1] "{n} בשימוש חוזר"
 #: rolodex.py
 msgid "Reused"
 msgstr "בשימוש חוזר"
+
+#: rolodex.py
+msgid "Insecure web addresses"
+msgstr "כתובות אינטרנט לא מאובטחות"
+
+#: rolodex.py
+msgid ""
+"These start with http://, so what you send them is not encrypted. Use "
+"https:// where the site offers it."
+msgstr "הן מתחילות ב־http://, ולכן מה שנשלח אליהן אינו מוצפן. השתמשו ב־https:// כשהאתר מאפשר זאת."
+
+#: rolodex.py
+#, python-brace-format
+msgid "Not updated in over {n} year"
+msgid_plural "Not updated in over {n} years"
+msgstr[0] "לא עודכן במשך יותר מ־{n} שנה"
+msgstr[1] "לא עודכן במשך יותר מ־{n} שנים"
+
+#: rolodex.py
+msgid "Consider changing these passwords."
+msgstr "כדאי לשנות את הסיסמאות האלה."
+
+#: rolodex.py
+msgid "No two-step login code saved"
+msgstr "לא נשמר קוד לאימות דו־שלבי"
+
+#: rolodex.py
+msgid ""
+"If the site offers two-step login, turning it on protects the account even "
+"if the password leaks."
+msgstr "אם האתר מציע אימות דו־שלבי, הפעלתו מגינה על החשבון גם אם הסיסמה דולפת."
 
 #: rolodex.py
 msgid "Focus search"

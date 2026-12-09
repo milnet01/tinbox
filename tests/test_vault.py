@@ -8,6 +8,7 @@ Run with: pytest tests/
 """
 
 import os
+from datetime import datetime, timezone
 
 import pytest
 from cryptography.fernet import InvalidToken
@@ -283,6 +284,52 @@ def test_entries_by_category_groups_and_treats_orphans_as_uncategorised():
     assert [e["name"] for _eid, e in groups["Real"]] == ["A-entry"]
     # Uncategorised and orphaned-category entries both land under "".
     assert sorted(e["name"] for _eid, e in groups[""]) == ["B-entry", "C-entry"]
+
+
+# --- Password health: entry checks (ROLO-0114) -----------------------------------------
+
+
+def _vault_of(*entries):
+    vault = {"version": 2, "categories": [], "entries": {}}
+    for name, fields, modified in entries:
+        eid = rolodex.add_entry(vault, name, fields)
+        vault["entries"][eid]["modified"] = modified
+    return vault
+
+
+NOW = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
+RECENT = "2026-06-01T10:00:00+00:00"
+PW_FIELD = {"label": "Password", "value": "Xk#9-dragon2024!", "sensitive": True}
+
+
+def test_ROLO0114_a_plain_http_address_is_flagged():
+    vault = _vault_of(
+        ("Router", [{"label": "URL", "value": "HTTP://192.168.1.1", "sensitive": False}], RECENT),
+        ("Bank", [{"label": "Website", "value": "https://bank.example", "sensitive": False}], RECENT))
+    found = rolodex.audit_entries(vault, now=NOW)
+    assert [(f["entry_name"], f["detail"]) for f in found["insecure_url"]] == [
+        ("Router", "HTTP://192.168.1.1")]
+
+
+def test_ROLO0114_a_password_entry_untouched_for_three_years_is_flagged():
+    vault = _vault_of(
+        ("Old", [PW_FIELD], "2023-12-01T10:00:00+00:00"),
+        ("Naive old", [PW_FIELD], "2020-01-01T10:00:00"),       # written before ROLO-0048
+        ("Fresh", [PW_FIELD], RECENT),
+        ("Old note", [{"label": "Notes", "value": "x", "sensitive": False}], "2020-01-01T10:00:00"),
+        ("Garbled", [PW_FIELD], "not a date"))
+    names = [f["entry_name"] for f in rolodex.audit_entries(vault, now=NOW)["stale"]]
+    assert names == ["Naive old", "Old"]
+
+
+def test_ROLO0114_a_website_login_with_no_2fa_code_is_listed():
+    url = {"label": "URL", "value": "https://mail.example", "sensitive": False}
+    seed = {"label": "2FA seed", "value": "JBSWY3DPEHPK3PXP", "sensitive": True}
+    vault = _vault_of(("Mail", [PW_FIELD, url], RECENT),
+                      ("Mail with 2FA", [PW_FIELD, url, seed], RECENT),
+                      ("Wi-Fi", [PW_FIELD], RECENT))
+    names = [f["entry_name"] for f in rolodex.audit_entries(vault, now=NOW)["no_2fa"]]
+    assert names == ["Mail"]
 
 
 # --- Password health (ROLO-0008) ---

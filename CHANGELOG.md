@@ -18,6 +18,10 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 - **A strength meter under each password while you edit it.** (ROLO-0113)
   It shows Weak, Fair, Good or Strong as you type or generate. Keys and 2FA seeds get none:
   they are issued to you, not chosen.
+- **Password Health checks more.** (ROLO-0114)
+  It now also lists web addresses that start with `http://` (not encrypted), entries with a
+  password that have not been updated in over three years, and website logins with no 2FA code
+  saved.
 
 ### Changed
 

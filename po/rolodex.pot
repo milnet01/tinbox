@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 11:53+0200\n"
+"POT-Creation-Date: 2026-12-09 11:56+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1352,6 +1352,37 @@ msgstr[1] ""
 
 #: rolodex.py
 msgid "Reused"
+msgstr ""
+
+#: rolodex.py
+msgid "Insecure web addresses"
+msgstr ""
+
+#: rolodex.py
+msgid ""
+"These start with http://, so what you send them is not encrypted. Use "
+"https:// where the site offers it."
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Not updated in over {n} year"
+msgid_plural "Not updated in over {n} years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: rolodex.py
+msgid "Consider changing these passwords."
+msgstr ""
+
+#: rolodex.py
+msgid "No two-step login code saved"
+msgstr ""
+
+#: rolodex.py
+msgid ""
+"If the site offers two-step login, turning it on protects the account even "
+"if the password leaks."
 msgstr ""
 
 #: rolodex.py

@@ -977,6 +977,57 @@ def audit_passwords(vault: dict) -> list[dict]:
     return findings
 
 
+# An entry holding a password and not edited for this long is listed as stale (ROLO-0114).
+STALE_AFTER_DAYS = 3 * 365
+
+
+def _entry_age_days(entry: dict, now: datetime) -> float | None:
+    """Days since *entry* was last modified, or None when its stamp does not parse. A naive
+    stamp (vaults before ROLO-0048) is read as local time."""
+    try:
+        stamp = datetime.fromisoformat(entry.get("modified", ""))
+    except ValueError:
+        return None
+    if stamp.tzinfo is None:
+        stamp = stamp.astimezone()
+    return (now - stamp).total_seconds() / 86400
+
+
+def audit_entries(vault: dict, now: datetime | None = None) -> dict[str, list[dict]]:
+    """Entry-level health checks beside audit_passwords' per-secret rating (ROLO-0114).
+
+    Returns {"insecure_url", "stale", "no_2fa"}, each a list of {entry_id, entry_name, detail}
+    sorted by name:
+    - insecure_url: a field whose value is a plain http:// address (detail: the address).
+    - stale: an entry with a password, not modified for STALE_AFTER_DAYS (detail: the stamp).
+      `modified` moves on any edit, so this means the entry, not only its password.
+    - no_2fa: a website login -- a password and an http(s) address -- with no 2FA code field.
+      Whether the site offers 2FA is unknowable offline, so the UI words this as advice.
+    Pure -- nothing leaves the process."""
+    now = now or datetime.now().astimezone()
+    found: dict[str, list[dict]] = {"insecure_url": [], "stale": [], "no_2fa": []}
+    for eid, entry in vault["entries"].items():
+        who = {"entry_id": eid, "entry_name": entry["name"]}
+        fields = entry["fields"]
+        has_password = any(f.get("sensitive") and f.get("value")
+                           and field_category(f.get("label", "")) == "credential" for f in fields)
+        addresses = [f.get("value", "").strip() for f in fields
+                     if f.get("value", "").strip().lower().startswith(("http://", "https://"))]
+        for address in addresses:
+            if address.lower().startswith("http://"):
+                found["insecure_url"].append({**who, "detail": address})
+        if has_password:
+            age = _entry_age_days(entry, now)
+            if age is not None and age > STALE_AFTER_DAYS:
+                found["stale"].append({**who, "detail": entry.get("modified", "")})
+            if addresses and not any(parse_totp_field(f.get("label", ""), f.get("value", ""))
+                                     for f in fields):
+                found["no_2fa"].append({**who, "detail": ""})
+    for items in found.values():
+        items.sort(key=lambda x: x["entry_name"].lower())
+    return found
+
+
 def now_iso() -> str:
     """The current time as an ISO-8601 string WITH its UTC offset (ROLO-0048).
 
@@ -6549,7 +6600,43 @@ class PasswordHealthDialog(Adw.Dialog):
                 listbox.append(row)
             vbox.append(listbox)
 
+        self._append_entry_checks(vbox, audit_entries(main_win.vault))
         clamp.set_child(vbox)
+
+    @staticmethod
+    def _append_entry_checks(vbox, checks):
+        """One section per entry check that found something (ROLO-0114): a heading, a line on
+        what to do, and the entries. A check that found nothing adds nothing."""
+        years = STALE_AFTER_DAYS // 365
+        sections = (
+            ("insecure_url", _("Insecure web addresses"),
+             _("These start with http://, so what you send them is not encrypted. "
+               "Use https:// where the site offers it.")),
+            ("stale", ngettext("Not updated in over {n} year", "Not updated in over {n} years",
+                               years).format(n=years),
+             _("Consider changing these passwords.")),
+            ("no_2fa", _("No two-step login code saved"),
+             _("If the site offers two-step login, turning it on protects the account even if "
+               "the password leaks.")),
+        )
+        for kind, title, advice in sections:
+            items = checks[kind]
+            if not items:
+                continue
+            heading = Gtk.Label(label=title, xalign=0, wrap=True, margin_top=12)
+            heading.add_css_class("heading")
+            vbox.append(heading)
+            hint = Gtk.Label(label=advice, xalign=0, wrap=True)
+            hint.add_css_class("dim-label")
+            vbox.append(hint)
+            listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+            listbox.add_css_class("boxed-list")
+            for item in items:
+                detail = item["detail"][:10] if kind == "stale" else item["detail"]
+                row = Adw.ActionRow(title=GLib.markup_escape_text(item["entry_name"]),
+                                    subtitle=GLib.markup_escape_text(detail))
+                listbox.append(row)
+            vbox.append(listbox)
 
 
 class ShortcutsDialog(Adw.Dialog):

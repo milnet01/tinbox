@@ -1120,6 +1120,27 @@ def test_password_health_escapes_markup_in_entry_names(app, tmp_path, monkeypatc
     assert row.get_subtitle() in ("PIN & code", "PIN &amp; code")
 
 
+def test_ROLO0114_health_lists_an_insecure_address_in_its_own_section(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    rolodex.add_entry(win.vault, "Router",
+                      [{"label": "URL", "value": "http://192.168.1.1", "sensitive": False}])
+    dialog = rolodex.PasswordHealthDialog(win)
+
+    def walk(w):
+        child = w.get_first_child()
+        while child is not None:
+            yield child
+            yield from walk(child)
+            child = child.get_next_sibling()
+
+    widgets = list(walk(dialog.get_child()))
+    headings = [w.get_label() for w in widgets if isinstance(w, rolodex.Gtk.Label)]
+    assert "Insecure web addresses" in headings
+    rows = [(r.get_title(), r.get_subtitle()) for r in widgets
+            if isinstance(r, rolodex.Adw.ActionRow)]
+    assert ("Router", "http://192.168.1.1") in rows
+
+
 # --- CSV import and export (ROLO-0012) ----------------------------------------------------
 
 
