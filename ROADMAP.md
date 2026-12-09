@@ -2153,16 +2153,20 @@ Wanted work not yet promised to any release.
 
 ## Low priority / nice-to-have
 
-- 💭 [ROLO-0013] **Undo for entry and category deletion.**
+- 📋 [ROLO-0013] **Undo for entry and category deletion.**
   Why: deletion is immediate and permanent; the confirm dialog is the only guard.
   Scope: keep the deleted record in memory and offer Undo via the existing toast overlay for a few seconds before the save is finalised.
+  Moved to planned 2026-12-09 (weekly considered review; user chose it).
+  Nothing blocks it.
   **Layman:** A brief 'Undo' after deleting so an accidental delete is recoverable.
   Kind: enhancement.
   Source: in-session-2026-07-04.
 
-- 💭 [ROLO-0014] **Pin or favourite frequently used entries to the top.**
+- 📋 [ROLO-0014] **Pin or favourite frequently used entries to the top.**
   Why: quality-of-life for users with large vaults.
   Scope: a per-entry 'pinned' flag (schema addition — version bump + migrate_vault) and a pinned group rendered first in _refresh_list.
+  Moved to planned 2026-12-09 (weekly considered review; user chose it).
+  Nothing blocks it.
   **Layman:** Keep your most-used logins pinned at the top of the list.
   Kind: feature.
   Source: in-session-2026-07-04.
