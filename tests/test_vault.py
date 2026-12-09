@@ -129,6 +129,44 @@ def test_generate_password_rejects_zero_length():
         rolodex.generate_password(length=0)
 
 
+# --- Passphrases (ROLO-0112) --------------------------------------------------------------
+
+
+def test_ROLO0112_the_bundled_word_list_is_the_eff_large_list():
+    words = rolodex.load_wordlist()
+    assert len(words) == 7776
+    assert len(set(words)) == 7776
+    assert all(w and w == w.strip().lower() for w in words)
+
+
+def test_ROLO0112_a_passphrase_is_whole_words_joined_by_the_separator():
+    words = set(rolodex.load_wordlist())
+    phrase = rolodex.generate_passphrase(words=6, separator=".")
+    parts = phrase.split(".")
+    assert len(parts) == 6
+    assert all(p in words for p in parts)
+
+
+def test_ROLO0112_capitalise_and_add_a_number():
+    pool = ["alpha", "bravo", "charlie"]
+    phrase = rolodex.generate_passphrase(words=4, separator="-", capitalize=True,
+                                         add_number=True, wordlist=pool)
+    parts = phrase.split("-")
+    assert len(parts) == 4
+    assert all(p[0].isupper() for p in parts)
+    digits = [c for c in phrase if c.isdigit()]
+    assert len(digits) == 1
+    assert sum(p[-1].isdigit() for p in parts) == 1
+    assert all(p.rstrip("0123456789").lower() in pool for p in parts)
+
+
+def test_ROLO0112_passphrase_rejects_no_words_and_an_empty_list():
+    with pytest.raises(ValueError):
+        rolodex.generate_passphrase(words=0)
+    with pytest.raises(ValueError):
+        rolodex.generate_passphrase(words=4, wordlist=[])
+
+
 def test_generate_password_is_random():
     # Two 32-char draws colliding by chance is astronomically unlikely; a match means a bug.
     assert rolodex.generate_password(length=32) != rolodex.generate_password(length=32)

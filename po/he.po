@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 14:19+0200\n"
+"POT-Creation-Date: 2026-12-09 11:48+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -24,7 +24,8 @@ msgstr "הקובץ גדול מכדי לייבא אותו (המגבלה היא 10
 #: rolodex.py
 msgid ""
 "This vault was made by a newer version of Tinbox. Update Tinbox to open it."
-msgstr "כספת זו נוצרה בגרסה חדשה יותר של Tinbox. יש לעדכן את Tinbox כדי לפתוח אותה."
+msgstr ""
+"כספת זו נוצרה בגרסה חדשה יותר של Tinbox. יש לעדכן את Tinbox כדי לפתוח אותה."
 
 #: rolodex.py
 msgid "This vault is already open in another Tinbox window."
@@ -59,7 +60,9 @@ msgstr "תוכן הכספת אינו כספת תקינה"
 msgid ""
 "This vault was written by a newer version of Tinbox (format v{version}). "
 "Upgrade Tinbox to open it."
-msgstr "כספת זו נכתבה בגרסה חדשה יותר של Tinbox (תבנית v{version}). יש לשדרג את Tinbox כדי לפתוח אותה."
+msgstr ""
+"כספת זו נכתבה בגרסה חדשה יותר של Tinbox (תבנית v{version}). יש לשדרג את "
+"Tinbox כדי לפתוח אותה."
 
 #: rolodex.py
 msgid "Credential field"
@@ -316,7 +319,10 @@ msgid ""
 "The vault that will not open is kept, renamed beside the original with "
 "“.unreadable-” and the date added, so it can still be recovered. A new, "
 "empty vault is then created with a new master password."
-msgstr "הכספת שאינה נפתחת נשמרת בשם חדש לצד המקורית, בתוספת “.unreadable-” והתאריך, כדי שעדיין יהיה אפשר לשחזר אותה. לאחר מכן נוצרת כספת חדשה וריקה עם סיסמה ראשית חדשה."
+msgstr ""
+"הכספת שאינה נפתחת נשמרת בשם חדש לצד המקורית, בתוספת “.unreadable-” והתאריך, "
+"כדי שעדיין יהיה אפשר לשחזר אותה. לאחר מכן נוצרת כספת חדשה וריקה עם סיסמה "
+"ראשית חדשה."
 
 #: rolodex.py
 msgid "Cancel"
@@ -469,7 +475,13 @@ msgid ""
 "Reload locks Tinbox so you can unlock the version on disk; your unsaved "
 "change is discarded. Overwrite replaces the version on disk with everything "
 "open here, which discards the other change instead."
-msgstr "קובץ הכספת שונה על ידי גורם אחר מאז שחרור הנעילה — עותק אחר של Tinbox, כלי סנכרון, או קובץ שהועתק מעליו. השינוי האחרון שלך לא נשמר.\n\nטעינה מחדש נועלת את Tinbox כדי שאפשר יהיה לפתוח את הגרסה שבכונן; השינוי שלא נשמר יושלך. דריסה מחליפה את הגרסה שבכונן בכל מה שפתוח כאן, ובמקום זאת משליכה את השינוי האחר."
+msgstr ""
+"קובץ הכספת שונה על ידי גורם אחר מאז שחרור הנעילה — עותק אחר של Tinbox, כלי "
+"סנכרון, או קובץ שהועתק מעליו. השינוי האחרון שלך לא נשמר.\n"
+"\n"
+"טעינה מחדש נועלת את Tinbox כדי שאפשר יהיה לפתוח את הגרסה שבכונן; השינוי שלא "
+"נשמר יושלך. דריסה מחליפה את הגרסה שבכונן בכל מה שפתוח כאן, ובמקום זאת משליכה "
+"את השינוי האחר."
 
 #: rolodex.py
 msgid "Reload From Disk"
@@ -568,7 +580,9 @@ msgstr "קוד"
 msgid ""
 "Your computer's clock is not synchronised, so this code may be rejected. "
 "Turn on automatic time in your system settings."
-msgstr "שעון המחשב אינו מסונכרן, ולכן ייתכן שהקוד הזה יידחה. יש להפעיל שעה אוטומטית בהגדרות המערכת."
+msgstr ""
+"שעון המחשב אינו מסונכרן, ולכן ייתכן שהקוד הזה יידחה. יש להפעיל שעה אוטומטית "
+"בהגדרות המערכת."
 
 #: rolodex.py
 msgid "Copy 2FA code"
@@ -620,7 +634,9 @@ msgstr "עדכונים אינם זמינים"
 msgid ""
 "In-app updates work only in the packaged Tinbox build. Running from source "
 "or from a distribution package, updating is handled outside the app."
-msgstr "עדכונים מתוך היישום פועלים רק בגרסה הארוזה של Tinbox. בהרצה מקוד המקור או מחבילה של הפצה, העדכון מתבצע מחוץ ליישום."
+msgstr ""
+"עדכונים מתוך היישום פועלים רק בגרסה הארוזה של Tinbox. בהרצה מקוד המקור או "
+"מחבילה של הפצה, העדכון מתבצע מחוץ ליישום."
 
 #: rolodex.py
 msgid "Checking for updates..."
@@ -649,7 +665,9 @@ msgstr "העדכון נדחה"
 msgid ""
 "The downloaded update was not signed by the Tinbox release key, so it was "
 "discarded and nothing was installed. Your current version is untouched."
-msgstr "העדכון שהורד לא נחתם במפתח השחרור של Tinbox, ולכן הוא הושלך ושום דבר לא הותקן. הגרסה הנוכחית שלך לא השתנתה."
+msgstr ""
+"העדכון שהורד לא נחתם במפתח השחרור של Tinbox, ולכן הוא הושלך ושום דבר לא "
+"הותקן. הגרסה הנוכחית שלך לא השתנתה."
 
 #: rolodex.py
 msgid "Update failed"
@@ -764,7 +782,9 @@ msgstr "לא נמצאו רשומות בקובץ."
 msgid ""
 "That file holds {count} entries. Import at most {limit} at a time — split "
 "the file and import each part."
-msgstr "הקובץ מכיל {count} רשומות. אפשר לייבא לכל היותר {limit} בכל פעם — יש לפצל את הקובץ ולייבא כל חלק בנפרד."
+msgstr ""
+"הקובץ מכיל {count} רשומות. אפשר לייבא לכל היותר {limit} בכל פעם — יש לפצל את "
+"הקובץ ולייבא כל חלק בנפרד."
 
 #: rolodex.py
 msgid "Import from CSV file"
@@ -801,7 +821,9 @@ msgstr "שחזור מגיבוי"
 msgid ""
 "This will replace all current entries with the backup contents. You will "
 "need to enter the backup's master password."
-msgstr "פעולה זו תחליף את כל הרשומות הנוכחיות בתוכן הגיבוי. יהיה צורך להזין את הסיסמה הראשית של הגיבוי."
+msgstr ""
+"פעולה זו תחליף את כל הרשומות הנוכחיות בתוכן הגיבוי. יהיה צורך להזין את "
+"הסיסמה הראשית של הגיבוי."
 
 #: rolodex.py
 msgid "Restore"
@@ -854,13 +876,18 @@ msgid ""
 "This will export all entries to an unencrypted CSV file. Anyone who can read "
 "the file can read every password. The file will be too large for Tinbox to "
 "import in one go (the limits are {limit} entries and 10 MB). Continue?"
-msgstr "פעולה זו תייצא את כל הרשומות לקובץ CSV לא מוצפן. כל מי שיכול לקרוא את הקובץ יוכל לקרוא כל סיסמה. הקובץ יהיה גדול מכדי ש־Tinbox ייבא אותו בבת אחת (המגבלות הן {limit} רשומות ו־10 MB). להמשיך?"
+msgstr ""
+"פעולה זו תייצא את כל הרשומות לקובץ CSV לא מוצפן. כל מי שיכול לקרוא את הקובץ "
+"יוכל לקרוא כל סיסמה. הקובץ יהיה גדול מכדי ש־Tinbox ייבא אותו בבת אחת "
+"(המגבלות הן {limit} רשומות ו־10 MB). להמשיך?"
 
 #: rolodex.py
 msgid ""
 "This will export all entries to an unencrypted CSV file. Anyone who can read "
 "the file can read every password. Continue?"
-msgstr "פעולה זו תייצא את כל הרשומות לקובץ CSV לא מוצפן. כל מי שיכול לקרוא את הקובץ יוכל לקרוא כל סיסמה. להמשיך?"
+msgstr ""
+"פעולה זו תייצא את כל הרשומות לקובץ CSV לא מוצפן. כל מי שיכול לקרוא את הקובץ "
+"יוכל לקרוא כל סיסמה. להמשיך?"
 
 #: rolodex.py
 msgid "Export as CSV"
@@ -944,6 +971,14 @@ msgid "Show value"
 msgstr "הצגת הערך"
 
 #: rolodex.py
+msgid "Characters"
+msgstr "תווים"
+
+#: rolodex.py
+msgid "Words"
+msgstr "מילים"
+
+#: rolodex.py
 msgid "Length"
 msgstr "אורך"
 
@@ -962,6 +997,42 @@ msgstr "ספרות (0–9)"
 #: rolodex.py
 msgid "Symbols (!@#…)"
 msgstr "סמלים (!@#…)"
+
+#: rolodex.py
+msgid "Number of words"
+msgstr "מספר מילים"
+
+#: rolodex.py
+msgid "Hyphen (-)"
+msgstr "מקף (-)"
+
+#: rolodex.py
+msgid "Space"
+msgstr "רווח"
+
+#: rolodex.py
+msgid "Dot (.)"
+msgstr "נקודה (.)"
+
+#: rolodex.py
+msgid "Underscore (_)"
+msgstr "קו תחתון (_)"
+
+#: rolodex.py
+msgid "Separator"
+msgstr "מפריד"
+
+#: rolodex.py
+msgid "Capitalise words"
+msgstr "אות ראשונה גדולה בכל מילה"
+
+#: rolodex.py
+msgid "Add a number"
+msgstr "הוספת ספרה"
+
+#: rolodex.py
+msgid "The word list is missing from this installation."
+msgstr "רשימת המילים חסרה בהתקנה זו."
 
 #: rolodex.py
 msgid "Generate"
@@ -1102,8 +1173,7 @@ msgid "Continue"
 msgstr "המשך"
 
 #: rolodex.py
-msgid ""
-"Tinbox does not recognise this file's columns. Say what each one holds."
+msgid "Tinbox does not recognise this file's columns. Say what each one holds."
 msgstr "העמודות בקובץ זה אינן מוכרות ל־Tinbox. יש לציין מה כל אחת מכילה."
 
 #: rolodex.py
@@ -1228,7 +1298,9 @@ msgstr "שם קטגוריה לא יכול להיות ריק."
 msgid ""
 "A category named “{name}” already exists. Categories cannot be merged by "
 "renaming — move the entries, then delete the empty one."
-msgstr "כבר קיימת קטגוריה בשם “{name}”. אי אפשר למזג קטגוריות באמצעות שינוי שם — יש להעביר את הרשומות ואז למחוק את הקטגוריה הריקה."
+msgstr ""
+"כבר קיימת קטגוריה בשם “{name}”. אי אפשר למזג קטגוריות באמצעות שינוי שם — יש "
+"להעביר את הרשומות ואז למחוק את הקטגוריה הריקה."
 
 #: rolodex.py
 #, python-brace-format
@@ -1353,7 +1425,8 @@ msgstr "אוטומטי: לפי הגדרת המצב הבהיר או הכהה של
 #: rolodex.py
 msgid ""
 "Your desktop does not share an accent colour, so Follow desktop uses blue"
-msgstr "שולחן העבודה אינו משתף צבע הדגשה, ולכן \"לפי שולחן העבודה\" משתמש בכחול"
+msgstr ""
+"שולחן העבודה אינו משתף צבע הדגשה, ולכן \"לפי שולחן העבודה\" משתמש בכחול"
 
 #: rolodex.py
 msgid "Accent colour"

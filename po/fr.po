@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-11 20:40+0200\n"
+"POT-Creation-Date: 2026-12-09 11:48+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -20,12 +20,15 @@ msgstr ""
 
 #: rolodex.py
 msgid "That file is too large to import (the limit is 10 MB)."
-msgstr "Ce fichier est trop volumineux pour être importé (la limite est de 10 Mo)."
+msgstr ""
+"Ce fichier est trop volumineux pour être importé (la limite est de 10 Mo)."
 
 #: rolodex.py
 msgid ""
 "This vault was made by a newer version of Tinbox. Update Tinbox to open it."
-msgstr "Ce coffre a été créé par une version plus récente de Tinbox. Mettez à jour Tinbox pour l’ouvrir."
+msgstr ""
+"Ce coffre a été créé par une version plus récente de Tinbox. Mettez à jour "
+"Tinbox pour l’ouvrir."
 
 #: rolodex.py
 msgid "This vault is already open in another Tinbox window."
@@ -60,7 +63,9 @@ msgstr "Le contenu du coffre n’est pas valide"
 msgid ""
 "This vault was written by a newer version of Tinbox (format v{version}). "
 "Upgrade Tinbox to open it."
-msgstr "Ce coffre a été écrit par une version plus récente de Tinbox (format v{version}). Mettez à jour Tinbox pour l’ouvrir."
+msgstr ""
+"Ce coffre a été écrit par une version plus récente de Tinbox (format "
+"v{version}). Mettez à jour Tinbox pour l’ouvrir."
 
 #: rolodex.py
 msgid "Credential field"
@@ -299,7 +304,9 @@ msgstr "Coffres Tinbox"
 
 #: rolodex.py
 msgid "Vault file installed. Enter its master password to unlock it."
-msgstr "Fichier de coffre installé. Saisissez son mot de passe principal pour le déverrouiller."
+msgstr ""
+"Fichier de coffre installé. Saisissez son mot de passe principal pour le "
+"déverrouiller."
 
 #. Translators: appended, after a space, to "Vault file installed. Enter its master
 #. password to unlock it."
@@ -317,7 +324,11 @@ msgid ""
 "The vault that will not open is kept, renamed beside the original with "
 "“.unreadable-” and the date added, so it can still be recovered. A new, "
 "empty vault is then created with a new master password."
-msgstr "Le coffre qui ne s’ouvre pas est conservé, renommé à côté de l’original avec « .unreadable- » et la date ajoutés, afin de pouvoir encore être récupéré. Un nouveau coffre vide est ensuite créé avec un nouveau mot de passe principal."
+msgstr ""
+"Le coffre qui ne s’ouvre pas est conservé, renommé à côté de l’original avec "
+"« .unreadable- » et la date ajoutés, afin de pouvoir encore être récupéré. "
+"Un nouveau coffre vide est ensuite créé avec un nouveau mot de passe "
+"principal."
 
 #: rolodex.py
 msgid "Cancel"
@@ -470,7 +481,15 @@ msgid ""
 "Reload locks Tinbox so you can unlock the version on disk; your unsaved "
 "change is discarded. Overwrite replaces the version on disk with everything "
 "open here, which discards the other change instead."
-msgstr "Le fichier du coffre a été modifié par autre chose depuis son déverrouillage — une autre copie de Tinbox, un outil de synchronisation ou un fichier copié par-dessus. Votre dernière modification n’a PAS été enregistrée.\n\nRecharger verrouille Tinbox pour que vous puissiez déverrouiller la version sur le disque ; votre modification non enregistrée est perdue. Écraser remplace la version sur le disque par tout ce qui est ouvert ici, ce qui fait perdre l’autre modification à la place."
+msgstr ""
+"Le fichier du coffre a été modifié par autre chose depuis son déverrouillage "
+"— une autre copie de Tinbox, un outil de synchronisation ou un fichier copié "
+"par-dessus. Votre dernière modification n’a PAS été enregistrée.\n"
+"\n"
+"Recharger verrouille Tinbox pour que vous puissiez déverrouiller la version "
+"sur le disque ; votre modification non enregistrée est perdue. Écraser "
+"remplace la version sur le disque par tout ce qui est ouvert ici, ce qui "
+"fait perdre l’autre modification à la place."
 
 #: rolodex.py
 msgid "Reload From Disk"
@@ -569,7 +588,9 @@ msgstr "Code"
 msgid ""
 "Your computer's clock is not synchronised, so this code may be rejected. "
 "Turn on automatic time in your system settings."
-msgstr "L’horloge de votre ordinateur n’est pas synchronisée, ce code risque donc d’être refusé. Activez l’heure automatique dans les paramètres du système."
+msgstr ""
+"L’horloge de votre ordinateur n’est pas synchronisée, ce code risque donc "
+"d’être refusé. Activez l’heure automatique dans les paramètres du système."
 
 #: rolodex.py
 msgid "Copy 2FA code"
@@ -603,7 +624,9 @@ msgstr "{label} copié"
 
 #: rolodex.py
 msgid "Couldn't save that setting — the settings file is not writable"
-msgstr "Impossible d’enregistrer ce paramètre — le fichier de paramètres n’est pas accessible en écriture"
+msgstr ""
+"Impossible d’enregistrer ce paramètre — le fichier de paramètres n’est pas "
+"accessible en écriture"
 
 #: rolodex.py
 msgid "Tinbox will check for updates on startup"
@@ -621,7 +644,10 @@ msgstr "Mises à jour indisponibles"
 msgid ""
 "In-app updates work only in the packaged Tinbox build. Running from source "
 "or from a distribution package, updating is handled outside the app."
-msgstr "Les mises à jour intégrées ne fonctionnent que dans la version empaquetée de Tinbox. Depuis les sources ou un paquet de distribution, les mises à jour se font en dehors de l’application."
+msgstr ""
+"Les mises à jour intégrées ne fonctionnent que dans la version empaquetée de "
+"Tinbox. Depuis les sources ou un paquet de distribution, les mises à jour se "
+"font en dehors de l’application."
 
 #: rolodex.py
 msgid "Checking for updates..."
@@ -650,7 +676,10 @@ msgstr "Mise à jour refusée"
 msgid ""
 "The downloaded update was not signed by the Tinbox release key, so it was "
 "discarded and nothing was installed. Your current version is untouched."
-msgstr "La mise à jour téléchargée n’était pas signée par la clé de publication de Tinbox ; elle a donc été supprimée et rien n’a été installé. Votre version actuelle est intacte."
+msgstr ""
+"La mise à jour téléchargée n’était pas signée par la clé de publication de "
+"Tinbox ; elle a donc été supprimée et rien n’a été installé. Votre version "
+"actuelle est intacte."
 
 #: rolodex.py
 msgid "Update failed"
@@ -765,7 +794,9 @@ msgstr "Aucune entrée trouvée dans le fichier."
 msgid ""
 "That file holds {count} entries. Import at most {limit} at a time — split "
 "the file and import each part."
-msgstr "Ce fichier contient {count} entrées. Importez-en au plus {limit} à la fois — divisez le fichier et importez chaque partie."
+msgstr ""
+"Ce fichier contient {count} entrées. Importez-en au plus {limit} à la fois — "
+"divisez le fichier et importez chaque partie."
 
 #: rolodex.py
 msgid "Import from CSV file"
@@ -802,7 +833,9 @@ msgstr "Restaurer depuis une sauvegarde"
 msgid ""
 "This will replace all current entries with the backup contents. You will "
 "need to enter the backup's master password."
-msgstr "Toutes les entrées actuelles seront remplacées par le contenu de la sauvegarde. Vous devrez saisir le mot de passe principal de la sauvegarde."
+msgstr ""
+"Toutes les entrées actuelles seront remplacées par le contenu de la "
+"sauvegarde. Vous devrez saisir le mot de passe principal de la sauvegarde."
 
 #: rolodex.py
 msgid "Restore"
@@ -828,7 +861,9 @@ msgstr "Échec de la restauration"
 #, python-brace-format
 msgid ""
 "The backup could not be written to the vault, so nothing changed: {error}"
-msgstr "La sauvegarde n’a pas pu être écrite dans le coffre, rien n’a donc changé : {error}"
+msgstr ""
+"La sauvegarde n’a pas pu être écrite dans le coffre, rien n’a donc changé : "
+"{error}"
 
 #: rolodex.py
 #, python-brace-format
@@ -855,13 +890,19 @@ msgid ""
 "This will export all entries to an unencrypted CSV file. Anyone who can read "
 "the file can read every password. The file will be too large for Tinbox to "
 "import in one go (the limits are {limit} entries and 10 MB). Continue?"
-msgstr "Toutes les entrées seront exportées dans un fichier CSV non chiffré. Quiconque peut lire le fichier peut lire tous les mots de passe. Le fichier sera trop volumineux pour que Tinbox l’importe en une fois (les limites sont de {limit} entrées et 10 Mo). Continuer ?"
+msgstr ""
+"Toutes les entrées seront exportées dans un fichier CSV non chiffré. "
+"Quiconque peut lire le fichier peut lire tous les mots de passe. Le fichier "
+"sera trop volumineux pour que Tinbox l’importe en une fois (les limites sont "
+"de {limit} entrées et 10 Mo). Continuer ?"
 
 #: rolodex.py
 msgid ""
 "This will export all entries to an unencrypted CSV file. Anyone who can read "
 "the file can read every password. Continue?"
-msgstr "Toutes les entrées seront exportées dans un fichier CSV non chiffré. Quiconque peut lire le fichier peut lire tous les mots de passe. Continuer ?"
+msgstr ""
+"Toutes les entrées seront exportées dans un fichier CSV non chiffré. "
+"Quiconque peut lire le fichier peut lire tous les mots de passe. Continuer ?"
 
 #: rolodex.py
 msgid "Export as CSV"
@@ -890,7 +931,9 @@ msgstr "Mot de passe non modifié"
 #, python-brace-format
 msgid ""
 "The vault could not be written, so your master password is unchanged: {error}"
-msgstr "Le coffre n’a pas pu être écrit, votre mot de passe principal reste donc inchangé : {error}"
+msgstr ""
+"Le coffre n’a pas pu être écrit, votre mot de passe principal reste donc "
+"inchangé : {error}"
 
 #: rolodex.py
 msgid "Master password changed"
@@ -945,6 +988,14 @@ msgid "Show value"
 msgstr "Afficher la valeur"
 
 #: rolodex.py
+msgid "Characters"
+msgstr "Caractères"
+
+#: rolodex.py
+msgid "Words"
+msgstr "Mots"
+
+#: rolodex.py
 msgid "Length"
 msgstr "Longueur"
 
@@ -963,6 +1014,42 @@ msgstr "Chiffres (0–9)"
 #: rolodex.py
 msgid "Symbols (!@#…)"
 msgstr "Symboles (!@#…)"
+
+#: rolodex.py
+msgid "Number of words"
+msgstr "Nombre de mots"
+
+#: rolodex.py
+msgid "Hyphen (-)"
+msgstr "Trait d'union (-)"
+
+#: rolodex.py
+msgid "Space"
+msgstr "Espace"
+
+#: rolodex.py
+msgid "Dot (.)"
+msgstr "Point (.)"
+
+#: rolodex.py
+msgid "Underscore (_)"
+msgstr "Tiret bas (_)"
+
+#: rolodex.py
+msgid "Separator"
+msgstr "Séparateur"
+
+#: rolodex.py
+msgid "Capitalise words"
+msgstr "Majuscule à chaque mot"
+
+#: rolodex.py
+msgid "Add a number"
+msgstr "Ajouter un chiffre"
+
+#: rolodex.py
+msgid "The word list is missing from this installation."
+msgstr "La liste de mots est absente de cette installation."
 
 #: rolodex.py
 msgid "Generate"
@@ -1010,7 +1097,8 @@ msgstr "Abandonner les modifications ?"
 
 #: rolodex.py
 msgid "This entry has unsaved changes. Discard them?"
-msgstr "Cette entrée comporte des modifications non enregistrées. Les abandonner ?"
+msgstr ""
+"Cette entrée comporte des modifications non enregistrées. Les abandonner ?"
 
 #: rolodex.py
 msgid "Discard"
@@ -1103,9 +1191,10 @@ msgid "Continue"
 msgstr "Continuer"
 
 #: rolodex.py
-msgid ""
-"Tinbox does not recognise this file's columns. Say what each one holds."
-msgstr "Tinbox ne reconnaît pas les colonnes de ce fichier. Indiquez le contenu de chacune."
+msgid "Tinbox does not recognise this file's columns. Say what each one holds."
+msgstr ""
+"Tinbox ne reconnaît pas les colonnes de ce fichier. Indiquez le contenu de "
+"chacune."
 
 #: rolodex.py
 #, python-brace-format
@@ -1229,7 +1318,10 @@ msgstr "Le nom d’une catégorie ne peut pas être vide."
 msgid ""
 "A category named “{name}” already exists. Categories cannot be merged by "
 "renaming — move the entries, then delete the empty one."
-msgstr "Une catégorie nommée « {name} » existe déjà. Les catégories ne peuvent pas être fusionnées en les renommant — déplacez les entrées, puis supprimez la catégorie vide."
+msgstr ""
+"Une catégorie nommée « {name} » existe déjà. Les catégories ne peuvent pas "
+"être fusionnées en les renommant — déplacez les entrées, puis supprimez la "
+"catégorie vide."
 
 #: rolodex.py
 #, python-brace-format
@@ -1354,7 +1446,9 @@ msgstr "Automatique suit le réglage clair ou sombre de votre bureau"
 #: rolodex.py
 msgid ""
 "Your desktop does not share an accent colour, so Follow desktop uses blue"
-msgstr "Votre bureau ne fournit pas de couleur d’accentuation, Suivre le bureau utilise donc le bleu"
+msgstr ""
+"Votre bureau ne fournit pas de couleur d’accentuation, Suivre le bureau "
+"utilise donc le bleu"
 
 #: rolodex.py
 msgid "Accent colour"
@@ -1362,4 +1456,6 @@ msgstr "Couleur d’accentuation"
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."
-msgstr "Impossible d’enregistrer ce paramètre. Il s’applique jusqu’à la fermeture de Tinbox."
+msgstr ""
+"Impossible d’enregistrer ce paramètre. Il s’applique jusqu’à la fermeture de "
+"Tinbox."

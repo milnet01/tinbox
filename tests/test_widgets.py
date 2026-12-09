@@ -436,6 +436,17 @@ def _key_controller(row):
     return [c for c in row.observe_controllers() if isinstance(c, Gtk.EventControllerKey)][0]
 
 
+def test_ROLO0112_the_generator_makes_a_word_passphrase_in_words_mode():
+    dlg = rolodex.AddEditDialog(FakeMainWindow(), "Add Entry")
+    row = rolodex.FieldRow(dlg, "Password", "")
+    row._gen_stack.set_visible_child_name("words")
+    row._gen_button.emit("clicked")
+    parts = row.value_entry.get_text().split("-")
+    assert len(parts) == rolodex.PASSPHRASE_WORDS
+    assert all(p in set(rolodex.load_wordlist()) for p in parts)
+    assert row.sens_check.get_active(), "a generated passphrase is a secret and saves masked"
+
+
 def test_ROLO0053_ctrl_down_moves_a_field_one_place(monkeypatch):
     from gi.repository import Gdk
 

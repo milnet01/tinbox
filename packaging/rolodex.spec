@@ -25,6 +25,8 @@ datas, binaries, hiddenimports = collect_all("gi")
 
 # The compiled translations (ROLO-0028). rolodex.py looks for them at <bundle>/locale.
 datas += [(os.path.join(SPECPATH, "..", "locale"), "locale")]
+# The passphrase word list (ROLO-0112). rolodex.py looks for it at <bundle>/data/wordlist.txt.
+datas += [(os.path.join(SPECPATH, "..", "data", "wordlist.txt"), "data")]
 
 # On Windows/MSYS2 the automatic typelib collection misses the GTK stack, so `gi.require_version`
 # fails at runtime with "Namespace Gtk not available". Explicitly bundle every MSYS2 typelib into

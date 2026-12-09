@@ -9,6 +9,13 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ## [Unreleased]
 
+### Added
+
+- **The password generator can make passwords from words.** (ROLO-0112)
+  Switch it to *Words* for a password like `maple-river-cloud-seven`: easier to type and
+  remember, and just as hard to guess. Choose how many words, what goes between them, and
+  whether to capitalise them or add a number.
+
 ### Fixed
 
 - **The drag handles on fields and categories show on KDE.** With KDE's Breeze icons they drew

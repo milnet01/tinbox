@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-11 20:40+0200\n"
+"POT-Creation-Date: 2026-12-09 11:48+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -60,7 +60,8 @@ msgstr "保险库内容不是有效的保险库"
 msgid ""
 "This vault was written by a newer version of Tinbox (format v{version}). "
 "Upgrade Tinbox to open it."
-msgstr "此保险库由更新版本的 Tinbox 写入（格式 v{version}）。请升级 Tinbox 后再打开。"
+msgstr ""
+"此保险库由更新版本的 Tinbox 写入（格式 v{version}）。请升级 Tinbox 后再打开。"
 
 #: rolodex.py
 msgid "Credential field"
@@ -316,7 +317,9 @@ msgid ""
 "The vault that will not open is kept, renamed beside the original with "
 "“.unreadable-” and the date added, so it can still be recovered. A new, "
 "empty vault is then created with a new master password."
-msgstr "无法打开的保险库会被保留：它在原位置旁重命名，名称后加上“.unreadable-”和日期，因此仍可恢复。随后将使用新的主密码创建一个新的空保险库。"
+msgstr ""
+"无法打开的保险库会被保留：它在原位置旁重命名，名称后加上“.unreadable-”和日"
+"期，因此仍可恢复。随后将使用新的主密码创建一个新的空保险库。"
 
 #: rolodex.py
 msgid "Cancel"
@@ -469,9 +472,11 @@ msgid ""
 "change is discarded. Overwrite replaces the version on disk with everything "
 "open here, which discards the other change instead."
 msgstr ""
-"自您解锁以来，保险库文件已被其他程序更改——可能是另一个 Tinbox 副本、同步工具，或被复制覆盖的文件。您最近的更改并未保存。\n"
+"自您解锁以来，保险库文件已被其他程序更改——可能是另一个 Tinbox 副本、同步工"
+"具，或被复制覆盖的文件。您最近的更改并未保存。\n"
 "\n"
-"“重新加载”会锁定 Tinbox，以便您解锁磁盘上的版本；您未保存的更改将被丢弃。“覆盖”会用此处打开的全部内容替换磁盘上的版本，从而丢弃另一处的更改。"
+"“重新加载”会锁定 Tinbox，以便您解锁磁盘上的版本；您未保存的更改将被丢弃。“覆"
+"盖”会用此处打开的全部内容替换磁盘上的版本，从而丢弃另一处的更改。"
 
 #: rolodex.py
 msgid "Reload From Disk"
@@ -566,7 +571,8 @@ msgstr "验证码"
 msgid ""
 "Your computer's clock is not synchronised, so this code may be rejected. "
 "Turn on automatic time in your system settings."
-msgstr "您的计算机时钟未同步，此验证码可能会被拒绝。请在系统设置中开启自动设置时间。"
+msgstr ""
+"您的计算机时钟未同步，此验证码可能会被拒绝。请在系统设置中开启自动设置时间。"
 
 #: rolodex.py
 msgid "Copy 2FA code"
@@ -618,7 +624,9 @@ msgstr "无法使用更新"
 msgid ""
 "In-app updates work only in the packaged Tinbox build. Running from source "
 "or from a distribution package, updating is handled outside the app."
-msgstr "应用内更新仅适用于打包发布的 Tinbox 版本。从源代码或发行版软件包运行时，请在应用之外进行更新。"
+msgstr ""
+"应用内更新仅适用于打包发布的 Tinbox 版本。从源代码或发行版软件包运行时，请在"
+"应用之外进行更新。"
 
 #: rolodex.py
 msgid "Checking for updates..."
@@ -647,7 +655,9 @@ msgstr "更新被拒绝"
 msgid ""
 "The downloaded update was not signed by the Tinbox release key, so it was "
 "discarded and nothing was installed. Your current version is untouched."
-msgstr "下载的更新未经 Tinbox 发布密钥签名，因此已被丢弃，未安装任何内容。您当前的版本未受影响。"
+msgstr ""
+"下载的更新未经 Tinbox 发布密钥签名，因此已被丢弃，未安装任何内容。您当前的版"
+"本未受影响。"
 
 #: rolodex.py
 msgid "Update failed"
@@ -758,7 +768,9 @@ msgstr "文件中未找到条目。"
 msgid ""
 "That file holds {count} entries. Import at most {limit} at a time — split "
 "the file and import each part."
-msgstr "该文件包含 {count} 个条目。每次最多导入 {limit} 个——请拆分文件并分别导入各部分。"
+msgstr ""
+"该文件包含 {count} 个条目。每次最多导入 {limit} 个——请拆分文件并分别导入各部"
+"分。"
 
 #: rolodex.py
 msgid "Import from CSV file"
@@ -846,13 +858,18 @@ msgid ""
 "This will export all entries to an unencrypted CSV file. Anyone who can read "
 "the file can read every password. The file will be too large for Tinbox to "
 "import in one go (the limits are {limit} entries and 10 MB). Continue?"
-msgstr "这将把所有条目导出到未加密的 CSV 文件。任何能读取该文件的人都能看到每个密码。该文件过大，Tinbox 无法一次性导入（上限为 {limit} 个条目和 10 MB）。是否继续？"
+msgstr ""
+"这将把所有条目导出到未加密的 CSV 文件。任何能读取该文件的人都能看到每个密码。"
+"该文件过大，Tinbox 无法一次性导入（上限为 {limit} 个条目和 10 MB）。是否继"
+"续？"
 
 #: rolodex.py
 msgid ""
 "This will export all entries to an unencrypted CSV file. Anyone who can read "
 "the file can read every password. Continue?"
-msgstr "这将把所有条目导出到未加密的 CSV 文件。任何能读取该文件的人都能看到每个密码。是否继续？"
+msgstr ""
+"这将把所有条目导出到未加密的 CSV 文件。任何能读取该文件的人都能看到每个密码。"
+"是否继续？"
 
 #: rolodex.py
 msgid "Export as CSV"
@@ -935,6 +952,14 @@ msgid "Show value"
 msgstr "显示值"
 
 #: rolodex.py
+msgid "Characters"
+msgstr "字符"
+
+#: rolodex.py
+msgid "Words"
+msgstr "单词"
+
+#: rolodex.py
 msgid "Length"
 msgstr "长度"
 
@@ -953,6 +978,42 @@ msgstr "数字（0–9）"
 #: rolodex.py
 msgid "Symbols (!@#…)"
 msgstr "符号（!@#…）"
+
+#: rolodex.py
+msgid "Number of words"
+msgstr "单词数"
+
+#: rolodex.py
+msgid "Hyphen (-)"
+msgstr "连字符 (-)"
+
+#: rolodex.py
+msgid "Space"
+msgstr "空格"
+
+#: rolodex.py
+msgid "Dot (.)"
+msgstr "点 (.)"
+
+#: rolodex.py
+msgid "Underscore (_)"
+msgstr "下划线 (_)"
+
+#: rolodex.py
+msgid "Separator"
+msgstr "分隔符"
+
+#: rolodex.py
+msgid "Capitalise words"
+msgstr "单词首字母大写"
+
+#: rolodex.py
+msgid "Add a number"
+msgstr "添加一个数字"
+
+#: rolodex.py
+msgid "The word list is missing from this installation."
+msgstr "此安装中缺少单词列表。"
 
 #: rolodex.py
 msgid "Generate"
@@ -1090,8 +1151,7 @@ msgid "Continue"
 msgstr "继续"
 
 #: rolodex.py
-msgid ""
-"Tinbox does not recognise this file's columns. Say what each one holds."
+msgid "Tinbox does not recognise this file's columns. Say what each one holds."
 msgstr "Tinbox 无法识别此文件的列。请指明每一列包含的内容。"
 
 #: rolodex.py
@@ -1216,7 +1276,9 @@ msgstr "分类名称不能为空。"
 msgid ""
 "A category named “{name}” already exists. Categories cannot be merged by "
 "renaming — move the entries, then delete the empty one."
-msgstr "名为“{name}”的分类已存在。不能通过重命名来合并分类——请先移动条目，再删除空的分类。"
+msgstr ""
+"名为“{name}”的分类已存在。不能通过重命名来合并分类——请先移动条目，再删除空的"
+"分类。"
 
 #: rolodex.py
 #, python-brace-format

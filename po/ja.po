@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-11 20:40+0200\n"
+"POT-Creation-Date: 2026-12-09 11:48+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -19,12 +19,15 @@ msgstr ""
 
 #: rolodex.py
 msgid "That file is too large to import (the limit is 10 MB)."
-msgstr "このファイルは大きすぎるためインポートできません（上限は 10 MB です）。"
+msgstr ""
+"このファイルは大きすぎるためインポートできません（上限は 10 MB です）。"
 
 #: rolodex.py
 msgid ""
 "This vault was made by a newer version of Tinbox. Update Tinbox to open it."
-msgstr "この保管庫は新しいバージョンの Tinbox で作成されています。開くには Tinbox をアップデートしてください。"
+msgstr ""
+"この保管庫は新しいバージョンの Tinbox で作成されています。開くには Tinbox を"
+"アップデートしてください。"
 
 #: rolodex.py
 msgid "This vault is already open in another Tinbox window."
@@ -40,7 +43,9 @@ msgstr "有効な保管庫ファイルではありません"
 
 #: rolodex.py
 msgid "A vault already exists here. Restart Tinbox to unlock it."
-msgstr "ここにはすでに保管庫があります。ロックを解除するには Tinbox を再起動してください。"
+msgstr ""
+"ここにはすでに保管庫があります。ロックを解除するには Tinbox を再起動してくだ"
+"さい。"
 
 #: rolodex.py
 msgid "That file is too large to be a Tinbox vault."
@@ -59,7 +64,9 @@ msgstr "保管庫の内容が有効な保管庫の形式ではありません"
 msgid ""
 "This vault was written by a newer version of Tinbox (format v{version}). "
 "Upgrade Tinbox to open it."
-msgstr "この保管庫は新しいバージョンの Tinbox（形式 v{version}）で書き込まれています。開くには Tinbox をアップデートしてください。"
+msgstr ""
+"この保管庫は新しいバージョンの Tinbox（形式 v{version}）で書き込まれていま"
+"す。開くには Tinbox をアップデートしてください。"
 
 #: rolodex.py
 msgid "Credential field"
@@ -297,7 +304,9 @@ msgstr "Tinbox 保管庫"
 
 #: rolodex.py
 msgid "Vault file installed. Enter its master password to unlock it."
-msgstr "保管庫ファイルを配置しました。ロックを解除するにはマスターパスワードを入力してください。"
+msgstr ""
+"保管庫ファイルを配置しました。ロックを解除するにはマスターパスワードを入力し"
+"てください。"
 
 #. Translators: appended, after a space, to "Vault file installed. Enter its master
 #. password to unlock it."
@@ -315,7 +324,10 @@ msgid ""
 "The vault that will not open is kept, renamed beside the original with "
 "“.unreadable-” and the date added, so it can still be recovered. A new, "
 "empty vault is then created with a new master password."
-msgstr "開けない保管庫は削除されず、元の場所に「.unreadable-」と日付を付けた名前で残されるため、後から復元できます。その後、新しいマスターパスワードで空の保管庫を新しく作成します。"
+msgstr ""
+"開けない保管庫は削除されず、元の場所に「.unreadable-」と日付を付けた名前で残"
+"されるため、後から復元できます。その後、新しいマスターパスワードで空の保管庫"
+"を新しく作成します。"
 
 #: rolodex.py
 msgid "Cancel"
@@ -467,7 +479,15 @@ msgid ""
 "Reload locks Tinbox so you can unlock the version on disk; your unsaved "
 "change is discarded. Overwrite replaces the version on disk with everything "
 "open here, which discards the other change instead."
-msgstr "ロックを解除した後に、保管庫ファイルが別のもの（別の Tinbox、同期ツール、上書きコピーされたファイルなど）によって変更されました。直前の変更は保存されていません。\n\n「ディスクから再読み込み」を選ぶと Tinbox がロックされ、ディスク上のバージョンのロックを解除できます。保存されていない変更は破棄されます。「上書き」を選ぶと、ディスク上のバージョンをここで開いている内容で置き換え、代わりにもう一方の変更が破棄されます。"
+msgstr ""
+"ロックを解除した後に、保管庫ファイルが別のもの（別の Tinbox、同期ツール、上書"
+"きコピーされたファイルなど）によって変更されました。直前の変更は保存されてい"
+"ません。\n"
+"\n"
+"「ディスクから再読み込み」を選ぶと Tinbox がロックされ、ディスク上のバージョ"
+"ンのロックを解除できます。保存されていない変更は破棄されます。「上書き」を選"
+"ぶと、ディスク上のバージョンをここで開いている内容で置き換え、代わりにもう一"
+"方の変更が破棄されます。"
 
 #: rolodex.py
 msgid "Reload From Disk"
@@ -562,7 +582,9 @@ msgstr "コード"
 msgid ""
 "Your computer's clock is not synchronised, so this code may be rejected. "
 "Turn on automatic time in your system settings."
-msgstr "コンピューターの時計が同期されていないため、このコードは拒否される可能性があります。システム設定で時刻の自動設定をオンにしてください。"
+msgstr ""
+"コンピューターの時計が同期されていないため、このコードは拒否される可能性があ"
+"ります。システム設定で時刻の自動設定をオンにしてください。"
 
 #: rolodex.py
 msgid "Copy 2FA code"
@@ -614,7 +636,10 @@ msgstr "アップデートは利用できません"
 msgid ""
 "In-app updates work only in the packaged Tinbox build. Running from source "
 "or from a distribution package, updating is handled outside the app."
-msgstr "アプリ内アップデートは、パッケージ版の Tinbox でのみ使えます。ソースから実行している場合やディストリビューションのパッケージを使っている場合は、アップデートはアプリの外で行われます。"
+msgstr ""
+"アプリ内アップデートは、パッケージ版の Tinbox でのみ使えます。ソースから実行"
+"している場合やディストリビューションのパッケージを使っている場合は、アップ"
+"デートはアプリの外で行われます。"
 
 #: rolodex.py
 msgid "Checking for updates..."
@@ -643,7 +668,10 @@ msgstr "アップデートを拒否しました"
 msgid ""
 "The downloaded update was not signed by the Tinbox release key, so it was "
 "discarded and nothing was installed. Your current version is untouched."
-msgstr "ダウンロードしたアップデートは Tinbox のリリース鍵で署名されていなかったため、破棄しました。何もインストールされていません。現在のバージョンはそのままです。"
+msgstr ""
+"ダウンロードしたアップデートは Tinbox のリリース鍵で署名されていなかったた"
+"め、破棄しました。何もインストールされていません。現在のバージョンはそのまま"
+"です。"
 
 #: rolodex.py
 msgid "Update failed"
@@ -754,7 +782,10 @@ msgstr "ファイルにエントリーが見つかりませんでした。"
 msgid ""
 "That file holds {count} entries. Import at most {limit} at a time — split "
 "the file and import each part."
-msgstr "このファイルには {count} 件のエントリーが含まれています。一度にインポートできるのは {limit} 件までです。ファイルを分割して、それぞれインポートしてください。"
+msgstr ""
+"このファイルには {count} 件のエントリーが含まれています。一度にインポートでき"
+"るのは {limit} 件までです。ファイルを分割して、それぞれインポートしてくださ"
+"い。"
 
 #: rolodex.py
 msgid "Import from CSV file"
@@ -790,7 +821,9 @@ msgstr "バックアップから復元"
 msgid ""
 "This will replace all current entries with the backup contents. You will "
 "need to enter the backup's master password."
-msgstr "現在のエントリーがすべてバックアップの内容に置き換えられます。バックアップのマスターパスワードの入力が必要です。"
+msgstr ""
+"現在のエントリーがすべてバックアップの内容に置き換えられます。バックアップの"
+"マスターパスワードの入力が必要です。"
 
 #: rolodex.py
 msgid "Restore"
@@ -816,7 +849,8 @@ msgstr "復元に失敗しました"
 #, python-brace-format
 msgid ""
 "The backup could not be written to the vault, so nothing changed: {error}"
-msgstr "バックアップを保管庫に書き込めなかったため、何も変更されていません: {error}"
+msgstr ""
+"バックアップを保管庫に書き込めなかったため、何も変更されていません: {error}"
 
 #: rolodex.py
 #, python-brace-format
@@ -842,13 +876,19 @@ msgid ""
 "This will export all entries to an unencrypted CSV file. Anyone who can read "
 "the file can read every password. The file will be too large for Tinbox to "
 "import in one go (the limits are {limit} entries and 10 MB). Continue?"
-msgstr "すべてのエントリーを暗号化されていない CSV ファイルにエクスポートします。このファイルを読める人は、すべてのパスワードを読むことができます。また、このファイルは大きすぎるため、Tinbox で一度にインポートすることはできません（上限は {limit} 件と 10 MB です）。続行しますか？"
+msgstr ""
+"すべてのエントリーを暗号化されていない CSV ファイルにエクスポートします。この"
+"ファイルを読める人は、すべてのパスワードを読むことができます。また、このファ"
+"イルは大きすぎるため、Tinbox で一度にインポートすることはできません（上限は "
+"{limit} 件と 10 MB です）。続行しますか？"
 
 #: rolodex.py
 msgid ""
 "This will export all entries to an unencrypted CSV file. Anyone who can read "
 "the file can read every password. Continue?"
-msgstr "すべてのエントリーを暗号化されていない CSV ファイルにエクスポートします。このファイルを読める人は、すべてのパスワードを読むことができます。続行しますか？"
+msgstr ""
+"すべてのエントリーを暗号化されていない CSV ファイルにエクスポートします。この"
+"ファイルを読める人は、すべてのパスワードを読むことができます。続行しますか？"
 
 #: rolodex.py
 msgid "Export as CSV"
@@ -876,7 +916,8 @@ msgstr "パスワードは変更されていません"
 #, python-brace-format
 msgid ""
 "The vault could not be written, so your master password is unchanged: {error}"
-msgstr "保管庫に書き込めなかったため、マスターパスワードは変更されていません: {error}"
+msgstr ""
+"保管庫に書き込めなかったため、マスターパスワードは変更されていません: {error}"
 
 #: rolodex.py
 msgid "Master password changed"
@@ -931,6 +972,14 @@ msgid "Show value"
 msgstr "値を表示"
 
 #: rolodex.py
+msgid "Characters"
+msgstr "文字"
+
+#: rolodex.py
+msgid "Words"
+msgstr "単語"
+
+#: rolodex.py
 msgid "Length"
 msgstr "長さ"
 
@@ -949,6 +998,42 @@ msgstr "数字 (0–9)"
 #: rolodex.py
 msgid "Symbols (!@#…)"
 msgstr "記号 (!@#…)"
+
+#: rolodex.py
+msgid "Number of words"
+msgstr "単語の数"
+
+#: rolodex.py
+msgid "Hyphen (-)"
+msgstr "ハイフン (-)"
+
+#: rolodex.py
+msgid "Space"
+msgstr "スペース"
+
+#: rolodex.py
+msgid "Dot (.)"
+msgstr "ドット (.)"
+
+#: rolodex.py
+msgid "Underscore (_)"
+msgstr "アンダースコア (_)"
+
+#: rolodex.py
+msgid "Separator"
+msgstr "区切り文字"
+
+#: rolodex.py
+msgid "Capitalise words"
+msgstr "単語の先頭を大文字にする"
+
+#: rolodex.py
+msgid "Add a number"
+msgstr "数字を 1 つ追加"
+
+#: rolodex.py
+msgid "The word list is missing from this installation."
+msgstr "このインストールには単語リストがありません。"
 
 #: rolodex.py
 msgid "Generate"
@@ -1009,7 +1094,8 @@ msgstr "名前が重複しています"
 #: rolodex.py
 #, python-brace-format
 msgid "Another entry is already named \"{name}\". Save anyway?"
-msgstr "「{name}」という名前のエントリーがすでにあります。このまま保存しますか？"
+msgstr ""
+"「{name}」という名前のエントリーがすでにあります。このまま保存しますか？"
 
 #: rolodex.py
 msgid "Save Anyway"
@@ -1067,7 +1153,9 @@ msgstr[0] "フィールド {n} 個"
 #: rolodex.py
 #, python-brace-format
 msgid "{summary}  (duplicate name — tick to import it anyway)"
-msgstr "{summary}  （名前が重複 — それでもインポートするにはチェックを入れてください）"
+msgstr ""
+"{summary}  （名前が重複 — それでもインポートするにはチェックを入れてくださ"
+"い）"
 
 #: rolodex.py
 msgid "Tick at least one entry to import."
@@ -1086,9 +1174,9 @@ msgid "Continue"
 msgstr "続行"
 
 #: rolodex.py
-msgid ""
-"Tinbox does not recognise this file's columns. Say what each one holds."
-msgstr "Tinbox はこのファイルの列を認識できません。各列の内容を指定してください。"
+msgid "Tinbox does not recognise this file's columns. Say what each one holds."
+msgstr ""
+"Tinbox はこのファイルの列を認識できません。各列の内容を指定してください。"
 
 #: rolodex.py
 #, python-brace-format
@@ -1212,7 +1300,10 @@ msgstr "カテゴリ名を空にすることはできません。"
 msgid ""
 "A category named “{name}” already exists. Categories cannot be merged by "
 "renaming — move the entries, then delete the empty one."
-msgstr "「{name}」という名前のカテゴリはすでにあります。名前の変更でカテゴリを統合することはできません — エントリーを移動してから、空になったカテゴリを削除してください。"
+msgstr ""
+"「{name}」という名前のカテゴリはすでにあります。名前の変更でカテゴリを統合す"
+"ることはできません — エントリーを移動してから、空になったカテゴリを削除してく"
+"ださい。"
 
 #: rolodex.py
 #, python-brace-format
@@ -1333,7 +1424,9 @@ msgstr "「自動」はデスクトップのライト/ダーク設定に従い�
 #: rolodex.py
 msgid ""
 "Your desktop does not share an accent colour, so Follow desktop uses blue"
-msgstr "デスクトップがアクセントカラーを提供していないため、「デスクトップに合わせる」ではブルーを使います"
+msgstr ""
+"デスクトップがアクセントカラーを提供していないため、「デスクトップに合わせ"
+"る」ではブルーを使います"
 
 #: rolodex.py
 msgid "Accent colour"

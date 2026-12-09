@@ -49,10 +49,11 @@ from cryptography.hazmat.primitives import hashes  # noqa: E402
 # ---------------------------------------------------------------------------
 
 GETTEXT_DOMAIN = "rolodex"
-# Compiled catalogs: locale/<lang>/LC_MESSAGES/rolodex.mo beside the script, or inside a frozen
-# build's bundle. scripts/update-translations.sh builds them from po/*.po.
-LOCALE_DIR = os.path.join(
-    getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__))), "locale")
+# Bundled data sits beside the script, or inside a frozen build's bundle.
+BUNDLE_DIR = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+# Compiled catalogs: locale/<lang>/LC_MESSAGES/rolodex.mo. scripts/update-translations.sh
+# builds them from po/*.po.
+LOCALE_DIR = os.path.join(BUNDLE_DIR, "locale")
 
 
 def _os_ui_languages() -> list[str] | None:
@@ -169,6 +170,13 @@ PW_GEN_CLASSES = {
     "digits": string.digits,
     "symbols": PW_GEN_SYMBOLS,
 }
+
+# Passphrases (ROLO-0112): the EFF large word list (CC BY 3.0 US), one word per line. Its 7776
+# words give about 12.9 bits each, so the default five words give about 64.
+WORDLIST_PATH = os.path.join(BUNDLE_DIR, "data", "wordlist.txt")
+PASSPHRASE_WORDS = 5
+PASSPHRASE_MIN_WORDS = 4
+PASSPHRASE_MAX_WORDS = 12
 
 # Security timeouts, both user-configurable via .rolodex.conf (0 disables).
 DEFAULT_CLIPBOARD_CLEAR_SECONDS = 20  # ROLO-0003: wipe a copied secret after this delay
@@ -1525,6 +1533,42 @@ def generate_password(
         candidate = "".join(secrets.choice(combined) for _ in range(length))
         if sum(any(c in pool for c in candidate) for pool in pools) >= need:
             return candidate
+
+
+_wordlist_cache: list[str] | None = None
+
+
+def load_wordlist() -> list[str]:
+    """The passphrase word list, read once. Raises OSError when the file is missing."""
+    global _wordlist_cache
+    if _wordlist_cache is None:
+        with open(WORDLIST_PATH, encoding="utf-8") as fh:
+            _wordlist_cache = [line.strip() for line in fh if line.strip()]
+    return _wordlist_cache
+
+
+def generate_passphrase(
+    words: int = PASSPHRASE_WORDS,
+    separator: str = "-",
+    capitalize: bool = False,
+    add_number: bool = False,
+    wordlist: list[str] | None = None,
+) -> str:
+    """Return *words* words drawn at random (with `secrets`) and joined by *separator*.
+
+    *add_number* puts one random digit after one random word, for sites that demand a digit.
+    *wordlist* replaces the bundled list; tests pass a small one."""
+    pool = load_wordlist() if wordlist is None else wordlist
+    if words < 1:
+        raise ValueError("words must be at least 1")
+    if not pool:
+        raise ValueError("the word list is empty")
+    chosen = [secrets.choice(pool) for _ in range(words)]
+    if capitalize:
+        chosen = [w.capitalize() for w in chosen]
+    if add_number:
+        chosen[secrets.randbelow(words)] += str(secrets.randbelow(10))
+    return separator.join(chosen)
 
 
 # ---------------------------------------------------------------------------
@@ -5036,34 +5080,86 @@ class FieldRow(Gtk.ListBoxRow):
         self._update_value_visibility()
 
     def _build_generator_popover(self) -> Gtk.Popover:
-        """A small popover with length + character-class options and a Generate button."""
+        """A small popover that makes a random password, either from characters or from words
+        (ROLO-0112), with a Generate button."""
         pop = Gtk.Popover()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         for side in ("top", "bottom", "start", "end"):
             getattr(box, f"set_margin_{side}")(12)
 
+        stack = Gtk.Stack(vhomogeneous=False)
+        self._gen_stack = stack
+        mode_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, homogeneous=True)
+        mode_row.add_css_class("linked")
+        chars_mode = Gtk.ToggleButton(label=_("Characters"), active=True)
+        words_mode = Gtk.ToggleButton(label=_("Words"), group=chars_mode)
+        mode_row.append(chars_mode)
+        mode_row.append(words_mode)
+        chars_mode.connect("toggled", lambda b: b.get_active() and stack.set_visible_child_name("chars"))
+        words_mode.connect("toggled", lambda b: b.get_active() and stack.set_visible_child_name("words"))
+        box.append(mode_row)
+
+        chars_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         len_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         len_row.append(Gtk.Label(label=_("Length"), xalign=0, hexpand=True))
         adj = Gtk.Adjustment(value=PW_GEN_LENGTH, lower=MIN_PASSWORD_LENGTH, upper=128,
                              step_increment=1, page_increment=4)
         length_spin = Gtk.SpinButton(adjustment=adj, numeric=True)
+        a11y_label(length_spin, _("Length"))
         len_row.append(length_spin)
-        box.append(len_row)
+        chars_page.append(len_row)
 
         checks = {}
         for key, lbl in (("lower", _("Lowercase (a–z)")), ("upper", _("Uppercase (A–Z)")),
                          ("digits", _("Digits (0–9)")), ("symbols", _("Symbols (!@#…)"))):
             check = Gtk.CheckButton(label=lbl, active=True)
             checks[key] = check
-            box.append(check)
+            chars_page.append(check)
+        stack.add_named(chars_page, "chars")
+
+        words_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        count_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        count_row.append(Gtk.Label(label=_("Number of words"), xalign=0, hexpand=True))
+        words_spin = Gtk.SpinButton(adjustment=Gtk.Adjustment(
+            value=PASSPHRASE_WORDS, lower=PASSPHRASE_MIN_WORDS, upper=PASSPHRASE_MAX_WORDS,
+            step_increment=1, page_increment=2), numeric=True)
+        a11y_label(words_spin, _("Number of words"))
+        count_row.append(words_spin)
+        words_page.append(count_row)
+        separators = (("-", _("Hyphen (-)")), (" ", _("Space")), (".", _("Dot (.)")),
+                      ("_", _("Underscore (_)")))
+        sep_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        sep_row.append(Gtk.Label(label=_("Separator"), xalign=0, hexpand=True))
+        sep_drop = Gtk.DropDown.new_from_strings([lbl for _sep, lbl in separators])
+        a11y_label(sep_drop, _("Separator"))
+        sep_row.append(sep_drop)
+        words_page.append(sep_row)
+        caps_check = Gtk.CheckButton(label=_("Capitalise words"))
+        number_check = Gtk.CheckButton(label=_("Add a number"))
+        words_page.append(caps_check)
+        words_page.append(number_check)
+        stack.add_named(words_page, "words")
+        try:
+            load_wordlist()
+        except OSError:
+            words_mode.set_sensitive(False)
+            words_mode.set_tooltip_text(_("The word list is missing from this installation."))
+        box.append(stack)
 
         gen = Gtk.Button(label=_("Generate"))
         gen.add_css_class("suggested-action")
+        self._gen_button = gen
         box.append(gen)
 
         def do_generate(_btn):
-            opts = {k: c.get_active() for k, c in checks.items()}
-            pw = generate_password(length=int(length_spin.get_value()), **opts)
+            if stack.get_visible_child_name() == "words":
+                pw = generate_passphrase(
+                    words=int(words_spin.get_value()),
+                    separator=separators[sep_drop.get_selected()][0],
+                    capitalize=caps_check.get_active(), add_number=number_check.get_active())
+            else:
+                opts = {k: c.get_active() for k, c in checks.items()}
+                pw = generate_password(length=int(length_spin.get_value()), **opts)
             self.value_entry.set_text(pw)
             self.sens_check.set_active(True)  # a generated value is a secret — save it masked
             # The generator button is only visible when "Hide" is already on, so set_active(True)
@@ -5074,11 +5170,13 @@ class FieldRow(Gtk.ListBoxRow):
             pop.popdown()
         gen.connect("clicked", do_generate)
 
-        # Can't generate with no character class selected — disable the button instead.
+        # Can't generate characters with no class selected — disable the button instead.
         def sync_gen_sensitive(*_a):
-            gen.set_sensitive(any(c.get_active() for c in checks.values()))
+            gen.set_sensitive(stack.get_visible_child_name() == "words"
+                              or any(c.get_active() for c in checks.values()))
         for c in checks.values():
             c.connect("toggled", sync_gen_sensitive)
+        stack.connect("notify::visible-child-name", sync_gen_sensitive)
 
         pop.set_child(box)
         return pop

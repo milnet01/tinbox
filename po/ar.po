@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 14:19+0200\n"
+"POT-Creation-Date: 2026-12-09 11:48+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -15,7 +15,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
 
 #: rolodex.py
 msgid "That file is too large to import (the limit is 10 MB)."
@@ -60,8 +61,7 @@ msgid ""
 "This vault was written by a newer version of Tinbox (format v{version}). "
 "Upgrade Tinbox to open it."
 msgstr ""
-"كُتبت هذه الخزنة بإصدار أحدث من Tinbox (التنسيق v{version}). رقِّ Tinbox "
-"لفتحها."
+"كُتبت هذه الخزنة بإصدار أحدث من Tinbox (التنسيق v{version}). رقِّ Tinbox لفتحها."
 
 #: rolodex.py
 msgid "Credential field"
@@ -483,12 +483,12 @@ msgid ""
 "change is discarded. Overwrite replaces the version on disk with everything "
 "open here, which discards the other change instead."
 msgstr ""
-"غيّر شيء آخر ملف الخزنة منذ أن فتحته — نسخة أخرى من Tinbox، أو أداة "
-"مزامنة، أو ملف نُسخ فوقه. لم يُحفظ آخر تغيير أجريته.\n"
+"غيّر شيء آخر ملف الخزنة منذ أن فتحته — نسخة أخرى من Tinbox، أو أداة مزامنة، "
+"أو ملف نُسخ فوقه. لم يُحفظ آخر تغيير أجريته.\n"
 "\n"
-"تؤدي إعادة التحميل إلى قفل Tinbox لتفتح النسخة الموجودة على القرص، "
-"ويُتجاهل تغييرك غير المحفوظ. أما الكتابة فوقها فتستبدل النسخة الموجودة على "
-"القرص بكل ما هو مفتوح هنا، فيُتجاهل التغيير الآخر بدلًا من ذلك."
+"تؤدي إعادة التحميل إلى قفل Tinbox لتفتح النسخة الموجودة على القرص، ويُتجاهل "
+"تغييرك غير المحفوظ. أما الكتابة فوقها فتستبدل النسخة الموجودة على القرص بكل "
+"ما هو مفتوح هنا، فيُتجاهل التغيير الآخر بدلًا من ذلك."
 
 #: rolodex.py
 msgid "Reload From Disk"
@@ -658,8 +658,8 @@ msgid ""
 "In-app updates work only in the packaged Tinbox build. Running from source "
 "or from a distribution package, updating is handled outside the app."
 msgstr ""
-"لا تعمل التحديثات من داخل التطبيق إلا في نسخة Tinbox المحزمة. عند التشغيل "
-"من المصدر أو من حزمة توزيعة، يجري التحديث خارج التطبيق."
+"لا تعمل التحديثات من داخل التطبيق إلا في نسخة Tinbox المحزمة. عند التشغيل من "
+"المصدر أو من حزمة توزيعة، يجري التحديث خارج التطبيق."
 
 #: rolodex.py
 msgid "Checking for updates..."
@@ -689,8 +689,8 @@ msgid ""
 "The downloaded update was not signed by the Tinbox release key, so it was "
 "discarded and nothing was installed. Your current version is untouched."
 msgstr ""
-"التحديث المنزَّل غير موقَّع بمفتاح إصدارات Tinbox، لذا تم تجاهله ولم يُثبَّت "
-"شيء. إصدارك الحالي لم يُمس."
+"التحديث المنزَّل غير موقَّع بمفتاح إصدارات Tinbox، لذا تم تجاهله ولم يُثبَّت شيء. "
+"إصدارك الحالي لم يُمس."
 
 #: rolodex.py
 msgid "Update failed"
@@ -924,17 +924,17 @@ msgid ""
 "the file can read every password. The file will be too large for Tinbox to "
 "import in one go (the limits are {limit} entries and 10 MB). Continue?"
 msgstr ""
-"سيُصدّر هذا كل المدخلات إلى ملف CSV غير مشفر. أي شخص يستطيع قراءة الملف "
-"يستطيع قراءة كل كلمات المرور. سيكون الملف أكبر من أن يستورده Tinbox دفعة "
-"واحدة (الحدود {limit} مدخل و10 MB). أتتابع؟"
+"سيُصدّر هذا كل المدخلات إلى ملف CSV غير مشفر. أي شخص يستطيع قراءة الملف يستطيع "
+"قراءة كل كلمات المرور. سيكون الملف أكبر من أن يستورده Tinbox دفعة واحدة "
+"(الحدود {limit} مدخل و10 MB). أتتابع؟"
 
 #: rolodex.py
 msgid ""
 "This will export all entries to an unencrypted CSV file. Anyone who can read "
 "the file can read every password. Continue?"
 msgstr ""
-"سيُصدّر هذا كل المدخلات إلى ملف CSV غير مشفر. أي شخص يستطيع قراءة الملف "
-"يستطيع قراءة كل كلمات المرور. أتتابع؟"
+"سيُصدّر هذا كل المدخلات إلى ملف CSV غير مشفر. أي شخص يستطيع قراءة الملف يستطيع "
+"قراءة كل كلمات المرور. أتتابع؟"
 
 #: rolodex.py
 msgid "Export as CSV"
@@ -1022,6 +1022,14 @@ msgid "Show value"
 msgstr "إظهار القيمة"
 
 #: rolodex.py
+msgid "Characters"
+msgstr "الأحرف"
+
+#: rolodex.py
+msgid "Words"
+msgstr "الكلمات"
+
+#: rolodex.py
 msgid "Length"
 msgstr "الطول"
 
@@ -1040,6 +1048,42 @@ msgstr "أرقام (0–9)"
 #: rolodex.py
 msgid "Symbols (!@#…)"
 msgstr "رموز (!@#…)"
+
+#: rolodex.py
+msgid "Number of words"
+msgstr "عدد الكلمات"
+
+#: rolodex.py
+msgid "Hyphen (-)"
+msgstr "شرطة (-)"
+
+#: rolodex.py
+msgid "Space"
+msgstr "مسافة"
+
+#: rolodex.py
+msgid "Dot (.)"
+msgstr "نقطة (.)"
+
+#: rolodex.py
+msgid "Underscore (_)"
+msgstr "شرطة سفلية (_)"
+
+#: rolodex.py
+msgid "Separator"
+msgstr "الفاصل"
+
+#: rolodex.py
+msgid "Capitalise words"
+msgstr "حرف أول كبير لكل كلمة"
+
+#: rolodex.py
+msgid "Add a number"
+msgstr "إضافة رقم"
+
+#: rolodex.py
+msgid "The word list is missing from this installation."
+msgstr "قائمة الكلمات غير موجودة في هذا التثبيت."
 
 #: rolodex.py
 msgid "Generate"
@@ -1192,8 +1236,7 @@ msgid "Continue"
 msgstr "متابعة"
 
 #: rolodex.py
-msgid ""
-"Tinbox does not recognise this file's columns. Say what each one holds."
+msgid "Tinbox does not recognise this file's columns. Say what each one holds."
 msgstr "لا يتعرّف Tinbox على أعمدة هذا الملف. حدّد ما يحتويه كل عمود."
 
 #: rolodex.py

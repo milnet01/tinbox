@@ -24,7 +24,8 @@ data never leaves your machine. It runs on Linux, Windows, and macOS.
 - **Secrets stay hidden.** Passwords and keys are masked behind dots and reveal only when you
   ask. Tinbox recognises sensitive-looking fields on its own.
 - **Built-in password generator.** Create a strong random password in a click, with control
-  over its length and which kinds of characters to include.
+  over its length and which kinds of characters to include. Or make one from words, like
+  `maple-river-cloud-seven`, which is easier to type and remember.
 - **Live 2FA codes.** Store an authenticator secret (a `otpauth://` link or the plain setup
   key) and Tinbox shows the rotating 6-digit login code right on the card, with a countdown
   ring and one-click copy — no separate phone app needed.
@@ -203,3 +204,7 @@ issues privately.
 ## License
 
 [MIT](LICENSE) © 2026 Anthony Schemel
+
+The passphrase word list (`data/wordlist.txt`) is the
+[EFF large word list](https://www.eff.org/dice) by the Electronic Frontier Foundation, under
+[CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/).

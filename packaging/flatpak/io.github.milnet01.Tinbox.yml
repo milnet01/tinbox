@@ -75,6 +75,8 @@ modules:
       - install -Dm644 rolodex.py /app/share/rolodex/rolodex.py
       # The compiled translations (ROLO-0028). rolodex.py looks for them beside itself.
       - cp -r locale /app/share/rolodex/locale
+      # The passphrase word list (ROLO-0112), also read from beside rolodex.py.
+      - install -Dm644 wordlist.txt /app/share/rolodex/data/wordlist.txt
       - printf '#!/bin/sh\nexec python3 /app/share/rolodex/rolodex.py "$@"\n' > tinbox
       - install -Dm755 tinbox /app/bin/tinbox
       - install -Dm644 io.github.milnet01.Tinbox.desktop /app/share/applications/io.github.milnet01.Tinbox.desktop
@@ -88,6 +90,8 @@ modules:
       - type: dir
         path: ../../locale
         dest: locale
+      - type: file
+        path: ../../data/wordlist.txt
       - type: file
         path: io.github.milnet01.Tinbox.png
       - type: file

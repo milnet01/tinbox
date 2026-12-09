@@ -35,3 +35,15 @@ def test_ROLO0010_metainfo_id_matches_the_app_id():
     assert root.findtext("id") == rolodex.APP_ID
     assert root.findtext("launchable") == f"{rolodex.APP_ID}.desktop"
     assert os.path.isfile(os.path.join(REPO, "packaging", "flatpak", f"{rolodex.APP_ID}.desktop"))
+
+
+def test_ROLO0112_every_build_bundles_the_word_list():
+    """rolodex.py reads data/wordlist.txt beside itself or in the frozen bundle; a build that
+    leaves it out ships a Words mode that cannot generate."""
+    with open(os.path.join(REPO, "packaging", "rolodex.spec"), encoding="utf-8") as fh:
+        assert '"data", "wordlist.txt"' in fh.read()
+    with open(os.path.join(REPO, "packaging", "flatpak", "io.github.milnet01.Tinbox.yml"),
+              encoding="utf-8") as fh:
+        manifest = fh.read()
+    assert "../../data/wordlist.txt" in manifest
+    assert "/app/share/rolodex/data/wordlist.txt" in manifest
