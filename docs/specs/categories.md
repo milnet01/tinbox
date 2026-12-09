@@ -32,6 +32,13 @@ Retroactive spec for category grouping (`add_category`, `rename_category`, `dele
   Uncategorised.
 - **INV-6** Renaming/deleting a category updates the collapsed-state set accordingly (a renamed
   collapsed category stays collapsed under its new name).
+- **INV-15** Deleting a category in `ManageCategoriesDialog` shows a toast with an Undo
+  button in that dialog (ROLO-0013). `restore_category` puts the name back at its old
+  position and returns each of its entries that is still uncategorised; an entry moved
+  elsewhere since keeps its new category. Undo does nothing once the vault was locked or
+  replaced. Breaks if the category returns elsewhere in the list, or a later move is undone.
+  Tests: `test_ROLO0013_a_deleted_category_comes_back_in_place_with_its_entries`,
+  `test_ROLO0013_undo_brings_a_deleted_category_back`.
 
 ### Sidebar grouping
 

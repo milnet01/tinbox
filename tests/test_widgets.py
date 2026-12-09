@@ -1121,6 +1121,38 @@ def test_password_health_escapes_markup_in_entry_names(app, tmp_path, monkeypatc
     assert row.get_subtitle() in ("PIN & code", "PIN &amp; code")
 
 
+def test_ROLO0013_undo_brings_a_deleted_entry_back_and_saves(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    steam = next(e for e, v in win.vault["entries"].items() if v["name"] == "Steam")
+    win._on_delete_response(None, "delete", steam)
+    assert steam not in win.vault["entries"]
+    win._last_undo_toast.emit("button-clicked")
+    assert win.vault["entries"][steam]["name"] == "Steam"
+    on_disk, _salt = rolodex.load_vault(PW, str(tmp_path / "v.vault"))
+    assert steam in on_disk["entries"], "the undo is saved, not only shown"
+
+
+def test_ROLO0013_undo_does_nothing_once_the_vault_was_replaced(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    ids = list(win.vault["entries"])
+    win._on_bulk_delete_response(None, "delete", ids)
+    toast = win._last_undo_toast
+    win.vault = {"version": 2, "categories": [], "entries": {}}   # as a restore leaves it
+    toast.emit("button-clicked")
+    assert win.vault["entries"] == {}
+
+
+def test_ROLO0013_undo_brings_a_deleted_category_back(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, ["Games"])
+    dlg = rolodex.ManageCategoriesDialog(win)
+    dlg._finish_delete_category("Games")
+    assert win.vault["categories"] == []
+    dlg._last_undo_toast.emit("button-clicked")
+    assert win.vault["categories"] == ["Games"]
+    steam = next(v for v in win.vault["entries"].values() if v["name"] == "Steam")
+    assert steam["category"] == "Games"
+
+
 def test_ROLO0115_the_first_save_of_a_session_backs_up_and_later_ones_do_not(
         app, tmp_path, monkeypatch):
     win = _window_with(app, tmp_path, monkeypatch, [])

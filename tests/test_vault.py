@@ -286,6 +286,36 @@ def test_entries_by_category_groups_and_treats_orphans_as_uncategorised():
     assert sorted(e["name"] for _eid, e in groups[""]) == ["B-entry", "C-entry"]
 
 
+# --- Undo delete (ROLO-0013) ------------------------------------------------------------
+
+
+def test_ROLO0013_deleted_entries_come_back_whole():
+    vault = {"version": 2, "categories": ["Games", "Work"], "entries": {}}
+    a = rolodex.add_entry(vault, "Steam", [{"label": "Password", "value": "x", "sensitive": True}],
+                          category="Games")
+    b = rolodex.add_entry(vault, "VPN", [], category="Work")
+    before = {k: dict(v) for k, v in vault["entries"].items()}
+    removed = rolodex.delete_entries(vault, [a, b, "no-such-id"])
+    assert vault["entries"] == {} and set(removed) == {a, b}
+    rolodex.delete_category(vault, "Work")           # gone while the undo was pending
+    assert rolodex.restore_entries(vault, removed) == 2
+    assert vault["entries"][a] == before[a]
+    assert vault["entries"][b]["category"] == "", "a category that no longer exists is not revived"
+
+
+def test_ROLO0013_a_deleted_category_comes_back_in_place_with_its_entries():
+    vault = {"version": 2, "categories": ["Email", "Games", "Work"], "entries": {}}
+    steam = rolodex.add_entry(vault, "Steam", [], category="Games")
+    gog = rolodex.add_entry(vault, "GOG", [], category="Games")
+    record = rolodex.delete_category(vault, "Games")
+    assert vault["categories"] == ["Email", "Work"]
+    vault["entries"][gog]["category"] = "Work"         # moved by hand while the undo was pending
+    rolodex.restore_category(vault, record)
+    assert vault["categories"] == ["Email", "Games", "Work"]
+    assert vault["entries"][steam]["category"] == "Games"
+    assert vault["entries"][gog]["category"] == "Work", "a later move is not undone"
+
+
 # --- Automatic backups (ROLO-0115) ------------------------------------------------------
 
 

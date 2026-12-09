@@ -1104,8 +1104,25 @@ def update_entry(vault: dict, entry_id: str, name: str | None = None,
     entry["modified"] = now_iso()
 
 
-def delete_entry(vault: dict, entry_id: str) -> None:
-    del vault["entries"][entry_id]
+def delete_entries(vault: dict, entry_ids: list[str]) -> dict[str, dict]:
+    """Remove the entries with these ids and return them by id, for restore_entries
+    (ROLO-0013). An id not in the vault is skipped."""
+    return {eid: vault["entries"].pop(eid) for eid in entry_ids if eid in vault["entries"]}
+
+
+def restore_entries(vault: dict, removed: dict[str, dict]) -> int:
+    """Put back what delete_entries removed, unchanged; returns how many came back. An id
+    already in the vault is skipped. An entry whose category has since been deleted comes
+    back uncategorised rather than reviving the category."""
+    restored = 0
+    for eid, entry in removed.items():
+        if eid in vault["entries"]:
+            continue
+        if entry.get("category") and entry["category"] not in vault["categories"]:
+            entry["category"] = ""
+        vault["entries"][eid] = entry
+        restored += 1
+    return restored
 
 
 def _entry_search_texts(entry: dict) -> list[str]:
@@ -1222,11 +1239,30 @@ def rename_category(vault: dict, old_name: str, new_name: str) -> None:
             entry["category"] = new_name
 
 
-def delete_category(vault: dict, name: str) -> None:
+def delete_category(vault: dict, name: str) -> dict:
+    """Remove the category and uncategorise its entries. Returns what restore_category needs
+    to undo it (ROLO-0013): the name, its position and the ids of the entries it held."""
+    index = vault["categories"].index(name)
     vault["categories"].remove(name)
-    for entry in vault["entries"].values():
+    moved = []
+    for eid, entry in vault["entries"].items():
         if entry.get("category") == name:
             entry["category"] = ""
+            moved.append(eid)
+    return {"name": name, "index": index, "entry_ids": moved}
+
+
+def restore_category(vault: dict, record: dict) -> None:
+    """Undo delete_category: the name goes back at its old position (or the end, if the list
+    has since shrunk), and each of its entries that is still uncategorised returns to it. An
+    entry moved elsewhere since keeps its new category."""
+    name = record["name"]
+    if name not in vault["categories"]:
+        vault["categories"].insert(min(record["index"], len(vault["categories"])), name)
+    for eid in record["entry_ids"]:
+        entry = vault["entries"].get(eid)
+        if entry is not None and not entry.get("category"):
+            entry["category"] = name
 
 
 def entries_by_category(vault: dict) -> dict[str, list[tuple[str, dict]]]:
@@ -2712,6 +2748,20 @@ def sweep_stale_update_temps(target: str | None = None) -> int:
 # Breeze (KDE's icon theme) has no list-drag-handle-symbolic, so the handle drew as a red
 # "missing icon"; GTK shows the first name the current theme has.
 DRAG_HANDLE_ICON = Gio.ThemedIcon.new_from_names(["list-drag-handle-symbolic", "drag-handle-symbolic"])
+
+
+# How long a toast offering Undo stays up (ROLO-0013); the plain toasts stay two seconds.
+UNDO_TOAST_SECONDS = 8
+
+
+def show_undo_toast(overlay, message: str, on_undo):
+    """Show *message* with an Undo button on *overlay*; clicking it calls on_undo(). The
+    message is escaped, since Adw.Toast reads its title as markup. Returns the toast."""
+    toast = Adw.Toast(title=GLib.markup_escape_text(message), button_label=_("Undo"),
+                      timeout=UNDO_TOAST_SECONDS)
+    toast.connect("button-clicked", lambda _toast: on_undo())
+    overlay.add_toast(toast)
+    return toast
 
 
 def a11y_label(widget, text: str):
@@ -4521,8 +4571,7 @@ class MainWindow(Adw.ApplicationWindow):
     def _on_delete(self, btn, entry_id):
         entry = self.vault["entries"][entry_id]
         self._confirm_destructive(_("Delete entry?"),
-                                  _('Delete "{name}"? This cannot be undone.').format(
-                                      name=entry["name"]),
+                                  _('Delete "{name}"?').format(name=entry["name"]),
                                   "delete", _("Delete"), self._on_delete_response, entry_id)
 
     def _confirm_destructive(self, heading, body, action, action_label, on_response, *payload):
@@ -4554,21 +4603,19 @@ class MainWindow(Adw.ApplicationWindow):
         self._confirm_destructive(
             ngettext("Delete {n} entry?", "Delete {n} entries?", len(ids)).format(n=len(ids)),
             # Translators: {names} is a list of quoted entry names.
-            _("Delete {names}? This cannot be undone.").format(names=shown),
+            _("Delete {names}?").format(names=shown),
             "delete", _("Delete"), self._on_bulk_delete_response, ids)
 
     def _on_bulk_delete_response(self, dialog, response, entry_ids):
         if response != "delete" or self.vault is None:
             return
-        gone = [eid for eid in entry_ids if eid in self.vault["entries"]]
-        for eid in gone:
-            delete_entry(self.vault, eid)
+        removed = delete_entries(self.vault, entry_ids)
         self._save()
         self._current_entry_id = None
         self.detail_stack.set_visible_child_name("empty")
         self._refresh_list()
-        self._toast(ngettext("{n} entry deleted", "{n} entries deleted",
-                             len(gone)).format(n=len(gone)))
+        self._toast_undo(ngettext("{n} entry deleted", "{n} entries deleted",
+                                  len(removed)).format(n=len(removed)), self.vault, removed)
 
     def _on_bulk_move(self, btn):
         ids = self._selected_entry_ids()
@@ -4583,12 +4630,27 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _on_delete_response(self, dialog, response, entry_id):
         if response == "delete":
-            delete_entry(self.vault, entry_id)
+            removed = delete_entries(self.vault, [entry_id])
             self._save()
             self._current_entry_id = None
             self.detail_stack.set_visible_child_name("empty")
             self._refresh_list()
-            self._toast(_("Entry deleted"))
+            self._toast_undo(_("Entry deleted"), self.vault, removed)
+
+    def _toast_undo(self, message, vault, removed):
+        """Report a delete with an Undo button that puts *removed* back into *vault*."""
+        self._last_undo_toast = show_undo_toast(
+            self._toast_overlay, message, lambda: self._undo_delete(vault, removed))
+
+    def _undo_delete(self, vault, removed):
+        """Undo only into the vault the entries left: after a lock or a restore, self.vault is
+        another object (or None), and putting them there would mix two vaults (ROLO-0013)."""
+        if self.vault is not vault:
+            return
+        n = restore_entries(vault, removed)
+        self._save()
+        self._refresh_list()
+        self._toast(ngettext("{n} entry restored", "{n} entries restored", n).format(n=n))
 
     # ------------------------------------------------------------------
     # Add entry dialog
@@ -6056,6 +6118,12 @@ class ManageCategoriesDialog(Adw.Dialog):
 
         header, clamp = make_dialog_scaffold(
             self, _("Manage Categories"), width=420, height=460, clamp_max=400, margin=12, scrolled=True)
+        # Its own toast overlay: the main window's sits under this dialog, so an Undo shown there
+        # would be hidden until the dialog closed (ROLO-0013).
+        toolbar = self.get_child()
+        self.set_child(None)
+        self._toast_overlay = Adw.ToastOverlay(child=toolbar)
+        self.set_child(self._toast_overlay)
 
         done_btn = Gtk.Button(label=_("Done"))
         done_btn.add_css_class("suggested-action")
@@ -6181,14 +6249,29 @@ class ManageCategoriesDialog(Adw.Dialog):
 
         def on_response(d, response):
             if response == "delete":
-                self.main_win._collapsed_categories.discard(row.cat_name)
-                delete_category(self.main_win.vault, row.cat_name)
-                self.main_win._save()
-                self._rebuild_list()
-                self.main_win._refresh_list()
+                self._finish_delete_category(row.cat_name)
 
         dialog.connect("response", on_response)
         dialog.present(self)
+
+    def _finish_delete_category(self, name):
+        main = self.main_win
+        vault = main.vault
+        main._collapsed_categories.discard(name)
+        record = delete_category(vault, name)
+        main._save()
+        self._rebuild_list()
+        main._refresh_list()
+
+        def undo():
+            if main.vault is not vault:  # locked or restored since: not this vault any more
+                return
+            restore_category(vault, record)
+            main._save()
+            self._rebuild_list()
+            main._refresh_list()
+        self._last_undo_toast = show_undo_toast(
+            self._toast_overlay, _('Category "{name}" deleted').format(name=name), undo)
 
     def _reorder_category(self, dragged_row, target_row):
         cats = self.main_win.vault["categories"]

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:08+0200\n"
+"POT-Creation-Date: 2026-12-09 12:13+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -214,6 +214,10 @@ msgstr ""
 #: rolodex.py
 #, python-brace-format
 msgid "could not install the update: {error}"
+msgstr ""
+
+#: rolodex.py
+msgid "Undo"
 msgstr ""
 
 #: rolodex.py
@@ -675,7 +679,7 @@ msgstr ""
 
 #: rolodex.py
 #, python-brace-format
-msgid "Delete \"{name}\"? This cannot be undone."
+msgid "Delete \"{name}\"?"
 msgstr ""
 
 #. Translators: one entry's name inside a list of names, quoted.
@@ -707,7 +711,7 @@ msgstr[1] ""
 #. Translators: {names} is a list of quoted entry names.
 #: rolodex.py
 #, python-brace-format
-msgid "Delete {names}? This cannot be undone."
+msgid "Delete {names}?"
 msgstr ""
 
 #: rolodex.py
@@ -727,6 +731,13 @@ msgstr[1] ""
 #: rolodex.py
 msgid "Entry deleted"
 msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry restored"
+msgid_plural "{n} entries restored"
+msgstr[0] ""
+msgstr[1] ""
 
 #: rolodex.py
 msgid "Add Entry"
@@ -1297,6 +1308,11 @@ msgstr[1] ""
 
 #: rolodex.py
 msgid "Delete category"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Category \"{name}\" deleted"
 msgstr ""
 
 #: rolodex.py

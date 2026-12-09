@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:08+0200\n"
+"POT-Creation-Date: 2026-12-09 12:13+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -216,6 +216,10 @@ msgstr "无法准备更新：{error}"
 #, python-brace-format
 msgid "could not install the update: {error}"
 msgstr "无法安装更新：{error}"
+
+#: rolodex.py
+msgid "Undo"
+msgstr "撤销"
 
 #: rolodex.py
 msgid "All files"
@@ -682,8 +686,8 @@ msgstr "删除条目？"
 
 #: rolodex.py
 #, python-brace-format
-msgid "Delete \"{name}\"? This cannot be undone."
-msgstr "删除“{name}”？此操作无法撤销。"
+msgid "Delete \"{name}\"?"
+msgstr "删除“{name}”？"
 
 #. Translators: one entry's name inside a list of names, quoted.
 #: rolodex.py
@@ -712,8 +716,8 @@ msgstr[0] "删除 {n} 个条目？"
 #. Translators: {names} is a list of quoted entry names.
 #: rolodex.py
 #, python-brace-format
-msgid "Delete {names}? This cannot be undone."
-msgstr "删除{names}？此操作无法撤销。"
+msgid "Delete {names}?"
+msgstr "删除 {names}？"
 
 #: rolodex.py
 #, python-brace-format
@@ -730,6 +734,12 @@ msgstr[0] "已将 {n} 个条目移动到{category}"
 #: rolodex.py
 msgid "Entry deleted"
 msgstr "条目已删除"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry restored"
+msgid_plural "{n} entries restored"
+msgstr[0] "已恢复 {n} 个条目"
 
 #: rolodex.py
 msgid "Add Entry"
@@ -1306,6 +1316,11 @@ msgstr "删除分类"
 
 #: rolodex.py
 #, python-brace-format
+msgid "Category \"{name}\" deleted"
+msgstr "已删除类别“{name}”"
+
+#: rolodex.py
+#, python-brace-format
 msgid "Tinbox {version} is available"
 msgstr "Tinbox {version} 现已可用"
 
@@ -1449,3 +1464,11 @@ msgstr "强调色"
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "无法保存此设置。它将在 Tinbox 关闭前保持生效。"
+
+#, python-brace-format
+#~ msgid "Delete \"{name}\"? This cannot be undone."
+#~ msgstr "删除“{name}”？此操作无法撤销。"
+
+#, python-brace-format
+#~ msgid "Delete {names}? This cannot be undone."
+#~ msgstr "删除{names}？此操作无法撤销。"

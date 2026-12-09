@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:08+0200\n"
+"POT-Creation-Date: 2026-12-09 12:13+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -216,6 +216,10 @@ msgstr "تعذّر تجهيز التحديث: {error}"
 #, python-brace-format
 msgid "could not install the update: {error}"
 msgstr "تعذّر تثبيت التحديث: {error}"
+
+#: rolodex.py
+msgid "Undo"
+msgstr "تراجع"
 
 #: rolodex.py
 msgid "All files"
@@ -715,8 +719,8 @@ msgstr "أتحذف المدخل؟"
 
 #: rolodex.py
 #, python-brace-format
-msgid "Delete \"{name}\"? This cannot be undone."
-msgstr "أتحذف «{name}»؟ لا يمكن التراجع عن هذا."
+msgid "Delete \"{name}\"?"
+msgstr "هل تريد حذف \"{name}\"؟"
 
 #. Translators: one entry's name inside a list of names, quoted.
 #: rolodex.py
@@ -755,8 +759,8 @@ msgstr[5] "أتحذف {n} مدخل؟"
 #. Translators: {names} is a list of quoted entry names.
 #: rolodex.py
 #, python-brace-format
-msgid "Delete {names}? This cannot be undone."
-msgstr "أتحذف {names}؟ لا يمكن التراجع عن هذا."
+msgid "Delete {names}?"
+msgstr "هل تريد حذف {names}؟"
 
 #: rolodex.py
 #, python-brace-format
@@ -783,6 +787,17 @@ msgstr[5] "نُقل {n} مدخل إلى {category}"
 #: rolodex.py
 msgid "Entry deleted"
 msgstr "حُذف المدخل"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry restored"
+msgid_plural "{n} entries restored"
+msgstr[0] "استُعيد {n} إدخال"
+msgstr[1] "استُعيد {n} إدخال"
+msgstr[2] "استُعيد {n} إدخالان"
+msgstr[3] "استُعيدت {n} إدخالات"
+msgstr[4] "استُعيد {n} إدخالًا"
+msgstr[5] "استُعيد {n} إدخال"
 
 #: rolodex.py
 msgid "Add Entry"
@@ -1396,6 +1411,11 @@ msgstr "حذف الفئة"
 
 #: rolodex.py
 #, python-brace-format
+msgid "Category \"{name}\" deleted"
+msgstr "حُذفت الفئة \"{name}\""
+
+#: rolodex.py
+#, python-brace-format
 msgid "Tinbox {version} is available"
 msgstr "يتوفر Tinbox {version}"
 
@@ -1561,3 +1581,11 @@ msgstr "لون التمييز"
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "تعذّر حفظ هذا الإعداد. سيبقى ساريًا حتى يُغلق Tinbox."
+
+#, python-brace-format
+#~ msgid "Delete \"{name}\"? This cannot be undone."
+#~ msgstr "أتحذف «{name}»؟ لا يمكن التراجع عن هذا."
+
+#, python-brace-format
+#~ msgid "Delete {names}? This cannot be undone."
+#~ msgstr "أتحذف {names}؟ لا يمكن التراجع عن هذا."

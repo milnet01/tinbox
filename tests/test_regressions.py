@@ -665,7 +665,7 @@ def test_ROLO0035_delete_entry_and_list_entries():
     b = rolodex.add_entry(vault, "beta", [])
     a = rolodex.add_entry(vault, "Alpha", [])
     assert [eid for eid, _ in rolodex.list_entries(vault)] == [a, b]
-    rolodex.delete_entry(vault, a)
+    rolodex.delete_entries(vault, [a])
     assert [eid for eid, _ in rolodex.list_entries(vault)] == [b]
 
 

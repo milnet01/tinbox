@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:08+0200\n"
+"POT-Creation-Date: 2026-12-09 12:13+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -217,6 +217,10 @@ msgstr "לא ניתן להכין את העדכון: {error}"
 #, python-brace-format
 msgid "could not install the update: {error}"
 msgstr "לא ניתן להתקין את העדכון: {error}"
+
+#: rolodex.py
+msgid "Undo"
+msgstr "ביטול"
 
 #: rolodex.py
 msgid "All files"
@@ -692,8 +696,8 @@ msgstr "למחוק את הרשומה?"
 
 #: rolodex.py
 #, python-brace-format
-msgid "Delete \"{name}\"? This cannot be undone."
-msgstr "למחוק את \"{name}\"? אי אפשר לבטל פעולה זו."
+msgid "Delete \"{name}\"?"
+msgstr "למחוק את „{name}”?"
 
 #. Translators: one entry's name inside a list of names, quoted.
 #: rolodex.py
@@ -724,8 +728,8 @@ msgstr[1] "למחוק {n} רשומות?"
 #. Translators: {names} is a list of quoted entry names.
 #: rolodex.py
 #, python-brace-format
-msgid "Delete {names}? This cannot be undone."
-msgstr "למחוק את {names}? אי אפשר לבטל פעולה זו."
+msgid "Delete {names}?"
+msgstr "למחוק את {names}?"
 
 #: rolodex.py
 #, python-brace-format
@@ -744,6 +748,13 @@ msgstr[1] "{n} רשומות הועברו אל {category}"
 #: rolodex.py
 msgid "Entry deleted"
 msgstr "הרשומה נמחקה"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry restored"
+msgid_plural "{n} entries restored"
+msgstr[0] "רשומה {n} שוחזרה"
+msgstr[1] "{n} רשומות שוחזרו"
 
 #: rolodex.py
 msgid "Add Entry"
@@ -1329,6 +1340,11 @@ msgstr "מחיקת קטגוריה"
 
 #: rolodex.py
 #, python-brace-format
+msgid "Category \"{name}\" deleted"
+msgstr "הקטגוריה „{name}” נמחקה"
+
+#: rolodex.py
+#, python-brace-format
 msgid "Tinbox {version} is available"
 msgstr "זמינה גרסה חדשה: Tinbox {version}"
 
@@ -1477,3 +1493,11 @@ msgstr "צבע הדגשה"
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "לא ניתן לשמור הגדרה זו. היא תחול עד לסגירת Tinbox."
+
+#, python-brace-format
+#~ msgid "Delete \"{name}\"? This cannot be undone."
+#~ msgstr "למחוק את \"{name}\"? אי אפשר לבטל פעולה זו."
+
+#, python-brace-format
+#~ msgid "Delete {names}? This cannot be undone."
+#~ msgstr "למחוק את {names}? אי אפשר לבטל פעולה זו."

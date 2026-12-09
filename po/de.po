@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:08+0200\n"
+"POT-Creation-Date: 2026-12-09 12:13+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -222,6 +222,10 @@ msgstr "Aktualisierung konnte nicht vorbereitet werden: {error}"
 #, python-brace-format
 msgid "could not install the update: {error}"
 msgstr "Aktualisierung konnte nicht installiert werden: {error}"
+
+#: rolodex.py
+msgid "Undo"
+msgstr "Rückgängig"
 
 #: rolodex.py
 msgid "All files"
@@ -708,8 +712,8 @@ msgstr "Eintrag löschen?"
 
 #: rolodex.py
 #, python-brace-format
-msgid "Delete \"{name}\"? This cannot be undone."
-msgstr "„{name}“ löschen? Dies kann nicht rückgängig gemacht werden."
+msgid "Delete \"{name}\"?"
+msgstr "„{name}“ löschen?"
 
 #. Translators: one entry's name inside a list of names, quoted.
 #: rolodex.py
@@ -740,8 +744,8 @@ msgstr[1] "{n} Einträge löschen?"
 #. Translators: {names} is a list of quoted entry names.
 #: rolodex.py
 #, python-brace-format
-msgid "Delete {names}? This cannot be undone."
-msgstr "{names} löschen? Dies kann nicht rückgängig gemacht werden."
+msgid "Delete {names}?"
+msgstr "{names} löschen?"
 
 #: rolodex.py
 #, python-brace-format
@@ -760,6 +764,13 @@ msgstr[1] "{n} Einträge nach {category} verschoben"
 #: rolodex.py
 msgid "Entry deleted"
 msgstr "Eintrag gelöscht"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry restored"
+msgid_plural "{n} entries restored"
+msgstr[0] "{n} Eintrag wiederhergestellt"
+msgstr[1] "{n} Einträge wiederhergestellt"
 
 #: rolodex.py
 msgid "Add Entry"
@@ -1353,6 +1364,11 @@ msgstr "Kategorie löschen"
 
 #: rolodex.py
 #, python-brace-format
+msgid "Category \"{name}\" deleted"
+msgstr "Kategorie „{name}“ gelöscht"
+
+#: rolodex.py
+#, python-brace-format
 msgid "Tinbox {version} is available"
 msgstr "Tinbox {version} ist verfügbar"
 
@@ -1507,3 +1523,11 @@ msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr ""
 "Diese Einstellung konnte nicht gespeichert werden. Sie gilt, bis Tinbox "
 "beendet wird."
+
+#, python-brace-format
+#~ msgid "Delete \"{name}\"? This cannot be undone."
+#~ msgstr "„{name}“ löschen? Dies kann nicht rückgängig gemacht werden."
+
+#, python-brace-format
+#~ msgid "Delete {names}? This cannot be undone."
+#~ msgstr "{names} löschen? Dies kann nicht rückgängig gemacht werden."

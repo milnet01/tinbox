@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:08+0200\n"
+"POT-Creation-Date: 2026-12-09 12:13+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -221,6 +221,10 @@ msgstr "アップデートを準備できませんでした: {error}"
 #, python-brace-format
 msgid "could not install the update: {error}"
 msgstr "アップデートをインストールできませんでした: {error}"
+
+#: rolodex.py
+msgid "Undo"
+msgstr "元に戻す"
 
 #: rolodex.py
 msgid "All files"
@@ -696,8 +700,8 @@ msgstr "エントリーを削除しますか？"
 
 #: rolodex.py
 #, python-brace-format
-msgid "Delete \"{name}\"? This cannot be undone."
-msgstr "「{name}」を削除しますか？この操作は元に戻せません。"
+msgid "Delete \"{name}\"?"
+msgstr "「{name}」を削除しますか？"
 
 #. Translators: one entry's name inside a list of names, quoted.
 #: rolodex.py
@@ -726,8 +730,8 @@ msgstr[0] "{n} 件のエントリーを削除しますか？"
 #. Translators: {names} is a list of quoted entry names.
 #: rolodex.py
 #, python-brace-format
-msgid "Delete {names}? This cannot be undone."
-msgstr "{names}を削除しますか？この操作は元に戻せません。"
+msgid "Delete {names}?"
+msgstr "{names} を削除しますか？"
 
 #: rolodex.py
 #, python-brace-format
@@ -744,6 +748,12 @@ msgstr[0] "{n} 件のエントリーを {category} に移動しました"
 #: rolodex.py
 msgid "Entry deleted"
 msgstr "エントリーを削除しました"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry restored"
+msgid_plural "{n} entries restored"
+msgstr[0] "{n} 件のエントリを復元しました"
 
 #: rolodex.py
 msgid "Add Entry"
@@ -1331,6 +1341,11 @@ msgstr "カテゴリを削除"
 
 #: rolodex.py
 #, python-brace-format
+msgid "Category \"{name}\" deleted"
+msgstr "カテゴリ「{name}」を削除しました"
+
+#: rolodex.py
+#, python-brace-format
 msgid "Tinbox {version} is available"
 msgstr "Tinbox {version} が利用可能です"
 
@@ -1478,3 +1493,11 @@ msgstr "アクセントカラー"
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "この設定を保存できませんでした。Tinbox を閉じるまでは適用されます。"
+
+#, python-brace-format
+#~ msgid "Delete \"{name}\"? This cannot be undone."
+#~ msgstr "「{name}」を削除しますか？この操作は元に戻せません。"
+
+#, python-brace-format
+#~ msgid "Delete {names}? This cannot be undone."
+#~ msgstr "{names}を削除しますか？この操作は元に戻せません。"

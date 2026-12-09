@@ -26,6 +26,9 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
   Before the first change after you unlock, and once a day while Tinbox stays open, it copies
   your vault into an `auto-backups` folder beside it. It keeps the five newest copies. It also
   copies before a restore or a master-password change. *Restore from backup* opens that folder.
+- **Undo after deleting.** (ROLO-0013)
+  Deleting entries or a category shows an *Undo* button for a few seconds, which puts
+  everything back as it was.
 
 ### Changed
 
