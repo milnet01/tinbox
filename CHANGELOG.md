@@ -13,6 +13,8 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 - **The drag handles on fields and categories show on KDE.** With KDE's Breeze icons they drew
   as a red "missing icon" sign; they now use Breeze's own handle there.
+- **Reveal and Hide no longer select the entry's name.** Clicking either button highlighted
+  the name as selected text, and a keyboard user lost their place; focus now stays on the button.
 
 ## [2.3.0] - 2026-12-04
 

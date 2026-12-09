@@ -1242,3 +1242,40 @@ def test_csv_export_warns_when_the_file_will_be_too_big_to_reimport(app, tmp_pat
     win._on_export_csv()
     assert "unencrypted" in bodies[0] and "too large" not in bodies[0]
     assert "too large for Tinbox to import" in bodies[1]
+
+
+# --- Reveal keeps focus on its button -----------------------------------------------------
+
+def _reveal_button(win):
+    stack = [win]
+    while stack:
+        w = stack.pop()
+        if w.has_css_class("reveal-btn") and w.get_mapped():
+            return w
+        c = w.get_first_child()
+        while c:
+            stack.append(c)
+            c = c.get_next_sibling()
+    return None
+
+
+def test_reveal_and_hide_keep_focus_on_the_button(app, tmp_path, monkeypatch):
+    """Clicking Reveal rebuilds the entry pane. The focused button went with it, so focus
+    fell to the entry's selectable name, which selected its text and lost a keyboard user's
+    place."""
+    from gi.repository import GLib
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    entry_id = next(iter(win.vault["entries"]))
+    win.present()
+    win._refresh_list(select_id=entry_id)
+    ctx = GLib.MainContext.default()
+    for label in ("Hide sensitive", "Reveal sensitive"):
+        btn = _reveal_button(win)
+        btn.grab_focus()
+        btn.emit("clicked")
+        while ctx.pending():
+            ctx.iteration(False)
+        focus = win.get_focus()
+        assert focus is _reveal_button(win), f"focus went to {focus!r}"
+        assert focus.get_label() == label
+    win.destroy()

@@ -3878,6 +3878,7 @@ class MainWindow(Adw.ApplicationWindow):
         reveal_btn.add_css_class("reveal-btn")
         reveal_btn.connect("clicked", self._on_toggle_reveal, entry_id)
         btn_box.append(reveal_btn)
+        self._reveal_btn = reveal_btn
 
         edit_btn = Gtk.Button(label=_("Edit"))
         edit_btn.add_css_class("edit-btn")
@@ -4359,6 +4360,9 @@ class MainWindow(Adw.ApplicationWindow):
     def _on_toggle_reveal(self, btn, entry_id):
         self._revealed = not self._revealed
         self._show_detail(entry_id)
+        # The rebuild took the focused button with it; without this, focus falls to the
+        # entry's selectable name and selects its text.
+        self._reveal_btn.grab_focus()
 
     # ------------------------------------------------------------------
     # Delete
