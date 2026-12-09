@@ -911,9 +911,10 @@ def password_strength(secret: str) -> int:
     """Rate a secret 0-4 on length and character-class variety (0 empty … 4 strong).
 
     A lightweight heuristic — not zxcvbn — but it reliably separates short or single-class
-    secrets from long, mixed ones. Anything shorter than 8 characters, or drawn from a single
-    character class, is weak regardless of the other axis. So is a common password
-    (`is_common_password`), whatever its length and variety.
+    secrets from long, mixed ones. Anything shorter than 8 characters is weak; so is a common
+    password (`is_common_password`), whatever its length and variety. Below 20 characters a
+    single class is weak too. From 20 characters on, length outweighs variety, so a word
+    passphrase (ROLO-0112) rates good with one class and strong with two (ROLO-0113).
     """
     if not secret:
         return 0
@@ -926,6 +927,8 @@ def password_strength(secret: str) -> int:
         any(not c.isalnum() for c in secret),
     ))
     length = len(secret)
+    if length >= 20:
+        return 4 if classes >= 2 else 3
     if length < 8 or classes == 1:
         return 1
     if length < 12 or classes == 2:
@@ -4999,6 +5002,30 @@ class FieldRow(Gtk.ListBoxRow):
         self.sens_check = Gtk.CheckButton(label=_("Hide"), active=sensitive)
         box.append(self.sens_check)
 
+        # Strength meter (ROLO-0113), under the row: a bar and the rating's name, so the rating
+        # never rests on colour alone. Shown only for a secret with a value to rate.
+        self.strength_bar = a11y_label(Gtk.LevelBar(min_value=0, max_value=4,
+                                                    mode=Gtk.LevelBarMode.DISCRETE),
+                                       _("Password strength"))
+        for name in (Gtk.LEVEL_BAR_OFFSET_LOW, Gtk.LEVEL_BAR_OFFSET_HIGH, Gtk.LEVEL_BAR_OFFSET_FULL):
+            self.strength_bar.remove_offset_value(name)
+        # A block takes the class of the first offset at or above the value: Weak is "low",
+        # Fair and Good "high", Strong "full".
+        self.strength_bar.add_offset_value(Gtk.LEVEL_BAR_OFFSET_LOW, 1)
+        self.strength_bar.add_offset_value(Gtk.LEVEL_BAR_OFFSET_HIGH, 3)
+        self.strength_bar.add_offset_value(Gtk.LEVEL_BAR_OFFSET_FULL, 4)
+        self.strength_bar.set_size_request(120, -1)
+        self.strength_bar.set_valign(Gtk.Align.CENTER)
+        self.strength_label = Gtk.Label(xalign=0)
+        self.strength_label.add_css_class("caption")
+        self.strength_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.strength_box.set_margin_start(28)
+        self.strength_box.set_margin_bottom(6)
+        self.strength_box.append(self.strength_bar)
+        self.strength_box.append(self.strength_label)
+        self.value_entry.connect("changed", self._update_strength)
+        self.label_entry.connect("changed", self._update_strength)
+
         # Sensitive values render masked; the peek button reveals/hides them while editing.
         # The peek is view-only — it never changes the "Hide" flag that decides how the field
         # is stored.
@@ -5014,6 +5041,7 @@ class FieldRow(Gtk.ListBoxRow):
             self._peek = False
             self.gen_btn.set_visible(check.get_active())
             self._update_value_visibility()
+            self._update_strength()
         self.sens_check.connect("toggled", on_sens_toggled)
 
         # Auto-check "Hide" when the label gains a sensitive keyword (one-way; the user can
@@ -5036,7 +5064,11 @@ class FieldRow(Gtk.ListBoxRow):
         remove_btn.connect("clicked", lambda b: self.dialog._remove_field_row(self))
         box.append(remove_btn)
 
-        self.set_child(box)
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        outer.append(box)
+        outer.append(self.strength_box)
+        self._update_strength()
+        self.set_child(outer)
         attach_reorder_keys(self, self.dialog._reorder_field, self.label_entry.grab_focus)
 
         # --- Drag source (on the handle) ---
@@ -5051,6 +5083,18 @@ class FieldRow(Gtk.ListBoxRow):
         drop.set_gtypes([FieldRow])
         drop.connect("drop", self._on_drop)
         self.add_controller(drop)
+
+    def _update_strength(self, *_args):
+        """Rate the value while it is a hidden credential with something in it; hide the meter
+        otherwise. A key or 2FA seed is issued rather than chosen, so it gets no rating."""
+        value = self.value_entry.get_text()
+        shown = (self.sens_check.get_active() and bool(value)
+                 and field_category(self.label_entry.get_text()) == "credential")
+        self.strength_box.set_visible(shown)
+        if shown:
+            score = password_strength(value)
+            self.strength_bar.set_value(score)
+            self.strength_label.set_text(STRENGTH_LABELS[score])
 
     def _update_value_visibility(self):
         """Mask/reveal the value and drive the peek button. A sensitive field is masked unless

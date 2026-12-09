@@ -15,6 +15,16 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
   Switch it to *Words* for a password like `maple-river-cloud-seven`: easier to type and
   remember, and just as hard to guess. Choose how many words, what goes between them, and
   whether to capitalise them or add a number.
+- **A strength meter under each password while you edit it.** (ROLO-0113)
+  It shows Weak, Fair, Good or Strong as you type or generate. Keys and 2FA seeds get none:
+  they are issued to you, not chosen.
+
+### Changed
+
+- **Long passwords rate higher.** (ROLO-0113)
+  A password of 20 characters or more now rates Good, or Strong with two kinds of character,
+  so a word password no longer shows as Fair. Password Health uses the same rating, so it may
+  flag fewer passwords as weak.
 
 ### Fixed
 

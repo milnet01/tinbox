@@ -447,6 +447,29 @@ def test_ROLO0112_the_generator_makes_a_word_passphrase_in_words_mode():
     assert row.sens_check.get_active(), "a generated passphrase is a secret and saves masked"
 
 
+def test_ROLO0113_the_strength_meter_follows_the_value_of_a_hidden_field():
+    dlg = rolodex.AddEditDialog(FakeMainWindow(), "Add Entry")
+    row = rolodex.FieldRow(dlg, "Password", "")
+    assert not row.strength_box.get_visible(), "nothing to rate in an empty field"
+    row.value_entry.set_text("abc")
+    assert row.strength_box.get_visible()
+    assert row.strength_label.get_text() == rolodex.STRENGTH_LABELS[1]
+    row.value_entry.set_text("maple-river-cloud-seven")
+    assert row.strength_label.get_text() == rolodex.STRENGTH_LABELS[4]
+    assert row.strength_bar.get_value() == 4
+    row.sens_check.set_active(False)
+    assert not row.strength_box.get_visible(), "a field that is not a secret gets no meter"
+
+
+def test_ROLO0113_a_key_field_gets_no_strength_meter():
+    """A 2FA seed or API key is issued, not chosen; rating it tells the user nothing."""
+    dlg = rolodex.AddEditDialog(FakeMainWindow(), "Add Entry")
+    row = rolodex.FieldRow(dlg, "2FA seed", "JBSWY3DPEHPK3PXP", sensitive=True)
+    assert not row.strength_box.get_visible()
+    row.label_entry.set_text("Password")
+    assert row.strength_box.get_visible(), "relabelling it a password rates it"
+
+
 def test_ROLO0053_ctrl_down_moves_a_field_one_place(monkeypatch):
     from gi.repository import Gdk
 

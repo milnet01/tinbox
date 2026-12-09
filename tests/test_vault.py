@@ -297,6 +297,15 @@ def test_password_strength_tiers():
     assert rolodex.password_strength("Abcdefgh1234!xyz") == 4  # 16 chars, 4 classes
 
 
+def test_ROLO0113_a_long_passphrase_rates_by_its_length():
+    """A generated word passphrase has only lowercase and a separator, so the class count alone
+    rated it Fair (ROLO-0112 made such passphrases a generator mode)."""
+    assert rolodex.password_strength("maple-river-cloud-seven") == 4   # 23 chars, 2 classes
+    assert rolodex.password_strength("tulipglaciermarblequilt") == 3   # 23 chars, 1 class
+    assert rolodex.password_strength("abcdefghijklmnopqrs") == 1       # 19 chars, 1 class
+    assert rolodex.password_strength("password1234567890123") == 1  # common, any length
+
+
 def test_ROLO0093_common_passwords_rate_weak():
     # Length and variety alone rated these Fair or better.
     for pw in ("password1", "Qwerty123!", "Football2024", "iloveyou!!"):

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 11:48+0200\n"
+"POT-Creation-Date: 2026-12-09 11:53+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -958,6 +958,10 @@ msgstr "強力なパスワードを生成"
 #: rolodex.py
 msgid "Hide"
 msgstr "隠す"
+
+#: rolodex.py
+msgid "Password strength"
+msgstr "パスワードの強度"
 
 #: rolodex.py
 msgid "Remove field"
