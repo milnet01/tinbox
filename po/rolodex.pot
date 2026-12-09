@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:13+0200\n"
+"POT-Creation-Date: 2026-12-09 12:21+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -906,6 +906,16 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "The vault could not be written, so your master password is unchanged: {error}"
+msgstr ""
+
+#: rolodex.py
+msgid "Master Password Changed"
+msgstr ""
+
+#: rolodex.py
+msgid ""
+"Automatic backups made before the change still open with the old password. "
+"To remove them, delete the auto-backups folder beside your vault."
 msgstr ""
 
 #: rolodex.py

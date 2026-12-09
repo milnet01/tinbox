@@ -8,7 +8,7 @@ Run with: pytest tests/
 """
 
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from cryptography.fernet import InvalidToken
@@ -343,6 +343,32 @@ def test_ROLO0115_auto_backup_keeps_only_the_newest(tmp_path):
     assert rolodex.AUTO_BACKUP_KEEP == 5
 
 
+def test_ROLO0115_copies_are_named_in_utc_and_a_same_second_copy_is_kept(tmp_path):
+    vault_path = tmp_path / "contacts.vault"
+    vault_path.write_bytes(b"one")
+    plus2 = timezone(timedelta(hours=2))
+    first = rolodex.auto_backup(str(vault_path), now=datetime(2026, 12, 9, 15, 5, 7, tzinfo=plus2))
+    vault_path.write_bytes(b"two")
+    second = rolodex.auto_backup(str(vault_path), now=datetime(2026, 12, 9, 15, 5, 7, tzinfo=plus2))
+    assert os.path.basename(first) == "contacts_auto_20261209_130507.vault"
+    assert first != second and sorted([first, second]) == [first, second], "newer sorts last"
+    with open(first, "rb") as a, open(second, "rb") as b:
+        assert (a.read(), b.read()) == (b"one", b"two")
+
+
+def test_ROLO0115_a_failed_prune_does_not_report_the_copy_as_failed(tmp_path, monkeypatch):
+    vault_path = tmp_path / "contacts.vault"
+    vault_path.write_bytes(b"x")
+    for day in range(1, 7):
+        rolodex.auto_backup(str(vault_path), now=datetime(2026, 12, day, tzinfo=timezone.utc))
+
+    def refuse(_path):
+        raise PermissionError("read-only")
+    monkeypatch.setattr(rolodex.os, "unlink", refuse)
+    made = rolodex.auto_backup(str(vault_path), now=datetime(2026, 12, 8, tzinfo=timezone.utc))
+    assert os.path.exists(made)
+
+
 def test_ROLO0115_auto_backup_of_a_missing_vault_writes_nothing(tmp_path):
     assert rolodex.auto_backup(str(tmp_path / "contacts.vault")) is None
     assert not (tmp_path / "auto-backups").exists()
@@ -384,6 +410,20 @@ def test_ROLO0114_a_password_entry_untouched_for_three_years_is_flagged():
     assert names == ["Naive old", "Old"]
 
 
+def test_ROLO0114_a_hidden_http_value_is_named_by_its_label_not_shown():
+    vault = _vault_of(("Hook", [{"label": "Webhook", "value": "http://x/?token=s3cret",
+                                 "sensitive": True}], RECENT))
+    assert [f["detail"] for f in rolodex.audit_entries(vault, now=NOW)["insecure_url"]] == [
+        "Webhook"]
+
+
+def test_ROLO0114_a_hand_edited_entry_does_not_break_the_checks():
+    vault = _vault_of(("Odd", [{"label": "Password", "value": None, "sensitive": True},
+                               {"label": "URL", "value": None, "sensitive": False}], RECENT))
+    next(iter(vault["entries"].values()))["modified"] = None
+    rolodex.audit_entries(vault, now=NOW)
+
+
 def test_ROLO0114_a_website_login_with_no_2fa_code_is_listed():
     url = {"label": "URL", "value": "https://mail.example", "sensitive": False}
     seed = {"label": "2FA seed", "value": "JBSWY3DPEHPK3PXP", "sensitive": True}
@@ -410,7 +450,8 @@ def test_ROLO0113_a_long_passphrase_rates_by_its_length():
     """A generated word passphrase has only lowercase and a separator, so the class count alone
     rated it Fair (ROLO-0112 made such passphrases a generator mode)."""
     assert rolodex.password_strength("maple-river-cloud-seven") == 4   # 23 chars, 2 classes
-    assert rolodex.password_strength("tulipglaciermarblequilt") == 3   # 23 chars, 1 class
+    assert rolodex.password_strength("tulipglaciermarblequilt") == 1   # 23 chars, 1 class
+    assert rolodex.password_strength("aaaaaaaaaaaaaaaaaaa1") == 2      # long, but a repeat
     assert rolodex.password_strength("abcdefghijklmnopqrs") == 1       # 19 chars, 1 class
     assert rolodex.password_strength("password1234567890123") == 1  # common, any length
 

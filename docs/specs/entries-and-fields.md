@@ -100,9 +100,11 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
 - **INV-20** Deleting one entry or several shows a toast with an Undo button for
   `UNDO_TOAST_SECONDS` (8) (ROLO-0013). Undo puts each entry back unchanged through
   `restore_entries` and saves the vault. An entry whose category was deleted meanwhile comes
-  back uncategorised. Undo does nothing once the vault was locked or replaced by a restore.
-  Breaks if undo changes an entry, revives a deleted category, or writes into another vault.
-  Tests: `test_ROLO0013_deleted_entries_come_back_whole`,
+  back uncategorised. Undo does nothing once the vault was locked or replaced by a restore,
+  and a lock or a restore dismisses the pending toast so it no longer holds the vault. Breaks
+  if undo changes an entry, revives a deleted category, or writes into another vault, or if a
+  toast keeps a locked vault reachable. Tests: `test_ROLO0013_deleted_entries_come_back_whole`,
+  `test_ROLO0013_a_restore_drops_the_pending_undo`,
   `test_ROLO0013_undo_brings_a_deleted_entry_back_and_saves`,
   `test_ROLO0013_undo_does_nothing_once_the_vault_was_replaced`.
 

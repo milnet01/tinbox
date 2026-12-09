@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:13+0200\n"
+"POT-Creation-Date: 2026-12-09 12:21+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -948,6 +948,16 @@ msgid ""
 msgstr ""
 "No se pudo escribir la bóveda, así que su contraseña maestra no ha cambiado: "
 "{error}"
+
+#: rolodex.py
+msgid "Master Password Changed"
+msgstr "Contraseña maestra cambiada"
+
+#: rolodex.py
+msgid ""
+"Automatic backups made before the change still open with the old password. "
+"To remove them, delete the auto-backups folder beside your vault."
+msgstr "Las copias de seguridad automáticas anteriores al cambio siguen abriéndose con la contraseña antigua. Para quitarlas, borra la carpeta auto-backups que está junto a tu bóveda."
 
 #: rolodex.py
 msgid "Master password changed"

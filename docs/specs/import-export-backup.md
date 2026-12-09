@@ -70,22 +70,32 @@ ROLO-0115. `auto_backup` copies the vault file; `MainWindow._write_vault` decide
   file it writes nothing. Breaks if a copy is re-encrypted, readable by others, or made when
   there is nothing to copy. Tests: `test_ROLO0115_auto_backup_copies_the_vault_file_owner_only`,
   `test_ROLO0115_auto_backup_of_a_missing_vault_writes_nothing`.
-- **INV-18** A copy is named `<stem>_auto_<YYYYMMDD>_<HHMMSS>.vault`, where `<stem>` is the
-  vault file's name without `.vault`. After each copy, all but the newest `AUTO_BACKUP_KEEP`
-  (5) copies are deleted. Files in the folder with any other name are left alone. Breaks if
-  more than five copies remain, or a file Tinbox did not name is deleted. Test:
-  `test_ROLO0115_auto_backup_keeps_only_the_newest`.
+- **INV-18** A copy is named `<stem>_auto_<YYYYMMDD>_<HHMMSS>.vault` in UTC, where `<stem>` is
+  the vault file's name without `.vault`, so name order is age order across a clock change. A
+  second copy in the same second takes a `_2`, `_3` … suffix before `.vault`, which sorts
+  after it. After each copy, all but the newest `AUTO_BACKUP_KEEP` (5) copies are deleted.
+  Files in the folder with any other name are left alone. Breaks if more than five copies
+  remain, a copy overwrites another, or a file Tinbox did not name is deleted. Tests:
+  `test_ROLO0115_auto_backup_keeps_only_the_newest`,
+  `test_ROLO0115_copies_are_named_in_utc_and_a_same_second_copy_is_kept`.
 - **INV-19** A session copies the file before its first write, and again before a write once
   `AUTO_BACKUP_INTERVAL_SECONDS` (24 hours) have passed since its last copy. A restore
-  (INV-13) and a master-password change always copy first. Breaks if every save makes a copy,
-  or a session's first save makes none. Test:
-  `test_ROLO0115_the_first_save_of_a_session_backs_up_and_later_ones_do_not`.
+  (INV-13), a master-password change, and an Overwrite chosen after the vault changed elsewhere
+  always copy first. Breaks if every save makes a copy, or one of those writes makes none.
+  Tests: `test_ROLO0115_the_first_save_of_a_session_backs_up_and_later_ones_do_not`,
+  `test_ROLO0115_overwriting_a_vault_changed_elsewhere_backs_it_up_first`.
 - **INV-20** A copy that fails shows the toast "Automatic backup failed: {error}" and the write
-  goes ahead. Nothing tests this.
+  goes ahead. Nothing tests the toast. A prune that fails after the copy landed is ignored, not
+  reported as a failed copy. Test: `test_ROLO0115_a_failed_prune_does_not_report_the_copy_as_failed`.
 - **INV-21** Before `unlock_vault` rewrites a `VLT1` file as `VLT2`, it copies the `VLT1`
   file. A copy that fails skips the rewrite, which the session's first save then makes
   (`vault-format-and-crypto.md` INV-25). Breaks if the old-format file is replaced with no
   copy kept. Test: `test_ROLO0115_unlock_backs_up_a_vlt1_vault_before_rewriting_it`.
+- **INV-22** After a master-password change, when `auto-backups` holds any file, a message says
+  that copies made before the change still open with the old password, and how to remove them.
+  Otherwise the toast "Master password changed" shows as before. Breaks if a user who changed a
+  leaked password is not told. Test:
+  `test_ROLO0115_a_password_change_says_older_backups_keep_the_old_password`.
 
 ## Restore
 

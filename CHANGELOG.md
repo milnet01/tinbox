@@ -25,7 +25,9 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 - **Automatic backups.** (ROLO-0115)
   Before the first change after you unlock, and once a day while Tinbox stays open, it copies
   your vault into an `auto-backups` folder beside it. It keeps the five newest copies. It also
-  copies before a restore or a master-password change. *Restore from backup* opens that folder.
+  copies before a restore, a master-password change, or overwriting a vault changed elsewhere.
+  *Restore from backup* opens that folder. After a password change, Tinbox tells you that the
+  older copies still open with the old password.
 - **Undo after deleting.** (ROLO-0013)
   Deleting entries or a category shows an *Undo* button for a few seconds, which puts
   everything back as it was.
@@ -33,9 +35,9 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 ### Changed
 
 - **Long passwords rate higher.** (ROLO-0113)
-  A password of 20 characters or more now rates Good, or Strong with two kinds of character,
-  so a word password no longer shows as Fair. Password Health uses the same rating, so it may
-  flag fewer passwords as weak.
+  A password of 20 characters or more, with two kinds of character and no long run of one
+  character, now rates Strong, so a word password no longer shows as Fair. Password Health uses
+  the same rating, so it may flag fewer passwords as weak.
 
 ### Fixed
 

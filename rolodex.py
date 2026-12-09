@@ -22,7 +22,7 @@ import threading
 import time
 import urllib.parse
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import IO, TYPE_CHECKING, Any, Callable, ClassVar, Collection, Iterable, NamedTuple, NoReturn
 
 if TYPE_CHECKING:  # for annotations only: INV-12 keeps these network modules out at runtime
@@ -297,8 +297,10 @@ def auto_backup(vault_path: str, now: datetime | None = None,
 
     The copy is ciphertext under whatever password the file had, written 0600 through
     write_private_file; the folder is made 0700. Copies are named <stem>_auto_<YYYYMMDD_HHMMSS>
-    .vault, so name order is age order; anything else in the folder is left alone. Raises
-    OSError when the copy cannot be written."""
+    .vault in UTC, so name order is age order across a clock change; a second copy in the same
+    second takes a _2, _3 ... suffix, which sorts after it. Anything else in the folder is left
+    alone. Raises OSError when the copy cannot be written; a failed prune is ignored, since the
+    copy itself landed."""
     try:
         with open(vault_path, "rb") as fh:
             data = fh.read()
@@ -307,13 +309,20 @@ def auto_backup(vault_path: str, now: datetime | None = None,
     folder = os.path.join(os.path.dirname(os.path.abspath(vault_path)), AUTO_BACKUP_DIR)
     os.makedirs(folder, mode=0o700, exist_ok=True)
     prefix = os.path.splitext(os.path.basename(vault_path))[0] + "_auto_"
-    stamp = (now or datetime.now().astimezone()).strftime("%Y%m%d_%H%M%S")
+    stamp = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).strftime("%Y%m%d_%H%M%S")
     target = os.path.join(folder, f"{prefix}{stamp}.vault")
+    clash = 1
+    while os.path.exists(target):
+        clash += 1
+        target = os.path.join(folder, f"{prefix}{stamp}_{clash}.vault")
     write_private_file(target, data)
-    ours = sorted(name for name in os.listdir(folder)
-                  if name.startswith(prefix) and name.endswith(".vault"))
-    for old in ours[:-keep]:
-        os.unlink(os.path.join(folder, old))
+    try:
+        ours = sorted(name for name in os.listdir(folder)
+                      if name.startswith(prefix) and name.endswith(".vault"))
+        for old in ours[:-keep]:
+            os.unlink(os.path.join(folder, old))
+    except OSError:
+        pass
     return target
 
 
@@ -949,9 +958,10 @@ def password_strength(secret: str) -> int:
 
     A lightweight heuristic — not zxcvbn — but it reliably separates short or single-class
     secrets from long, mixed ones. Anything shorter than 8 characters is weak; so is a common
-    password (`is_common_password`), whatever its length and variety. Below 20 characters a
-    single class is weak too. From 20 characters on, length outweighs variety, so a word
-    passphrase (ROLO-0112) rates good with one class and strong with two (ROLO-0113).
+    password (`is_common_password`), whatever its length and variety, and so is a single
+    class. From 20 characters with two classes and at least 8 distinct characters, length
+    outweighs variety, so a word passphrase (ROLO-0112) rates strong (ROLO-0113); the distinct
+    count keeps a long run of one character out.
     """
     if not secret:
         return 0
@@ -964,8 +974,8 @@ def password_strength(secret: str) -> int:
         any(not c.isalnum() for c in secret),
     ))
     length = len(secret)
-    if length >= 20:
-        return 4 if classes >= 2 else 3
+    if length >= 20 and classes >= 2 and len(set(secret)) >= 8:
+        return 4
     if length < 8 or classes == 1:
         return 1
     if length < 12 or classes == 2:
@@ -1022,8 +1032,8 @@ def _entry_age_days(entry: dict, now: datetime) -> float | None:
     """Days since *entry* was last modified, or None when its stamp does not parse. A naive
     stamp (vaults before ROLO-0048) is read as local time."""
     try:
-        stamp = datetime.fromisoformat(entry.get("modified", ""))
-    except ValueError:
+        stamp = datetime.fromisoformat(entry.get("modified") or "")
+    except (TypeError, ValueError):
         return None
     if stamp.tzinfo is None:
         stamp = stamp.astimezone()
@@ -1048,16 +1058,21 @@ def audit_entries(vault: dict, now: datetime | None = None) -> dict[str, list[di
         fields = entry["fields"]
         has_password = any(f.get("sensitive") and f.get("value")
                            and field_category(f.get("label", "")) == "credential" for f in fields)
-        addresses = [f.get("value", "").strip() for f in fields
-                     if f.get("value", "").strip().lower().startswith(("http://", "https://"))]
-        for address in addresses:
+        addresses = []  # (value, field) for every http(s) value
+        for f in fields:
+            value = str(f.get("value") or "").strip()
+            if value.lower().startswith(("http://", "https://")):
+                addresses.append((value, f))
+        for address, f in addresses:
             if address.lower().startswith("http://"):
-                found["insecure_url"].append({**who, "detail": address})
+                # A hidden field is named, never shown: its value may carry a token.
+                shown = f.get("label", "") if f.get("sensitive") else address
+                found["insecure_url"].append({**who, "detail": shown})
         if has_password:
             age = _entry_age_days(entry, now)
             if age is not None and age > STALE_AFTER_DAYS:
                 found["stale"].append({**who, "detail": entry.get("modified", "")})
-            if addresses and not any(parse_totp_field(f.get("label", ""), f.get("value", ""))
+            if addresses and not any(parse_totp_field(f.get("label", ""), str(f.get("value") or ""))
                                      for f in fields):
                 found["no_2fa"].append({**who, "detail": ""})
     for items in found.values():
@@ -3720,6 +3735,8 @@ class MainWindow(Adw.ApplicationWindow):
             return  # locked while the dialog was open
         if response == "overwrite":
             self._disk_fingerprint = vault_fingerprint(self.vault_path)
+            # The file about to be replaced is someone else's change: always copy it first.
+            self._last_auto_backup = None
             if self._save():
                 self._toast(_("Saved over the changed vault"))
         else:
@@ -4544,6 +4561,7 @@ class MainWindow(Adw.ApplicationWindow):
         clear_container(self.detail_box)
         self.detail_stack.set_visible_child_name("empty")
         self._current_entry_id = None
+        self._drop_undo()
         # Wipe secrets from memory before showing the lock screen. Every mutation saves via
         # _save(), which now surfaces a write failure rather than letting it escape -- so
         # anything still unsaved at this point has already been reported to the user.
@@ -4636,6 +4654,14 @@ class MainWindow(Adw.ApplicationWindow):
             self.detail_stack.set_visible_child_name("empty")
             self._refresh_list()
             self._toast_undo(_("Entry deleted"), self.vault, removed)
+
+    def _drop_undo(self):
+        """Dismiss a pending Undo toast and drop it: its closure holds the vault and the deleted
+        entries, which a lock or a restore must not leave reachable (ROLO-0013)."""
+        toast = getattr(self, "_last_undo_toast", None)
+        if toast is not None:
+            toast.dismiss()
+        self._last_undo_toast = None
 
     def _toast_undo(self, message, vault, removed):
         """Report a delete with an Undo button that puts *removed* back into *vault*."""
@@ -4881,6 +4907,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.salt = salt
         self.password = password
         self._key = key
+        self._drop_undo()
         self._current_entry_id = None
         self.detail_stack.set_visible_child_name("empty")
         self._refresh_list()
@@ -5000,7 +5027,14 @@ class MainWindow(Adw.ApplicationWindow):
         self.password = new_pw
         self.salt = new_salt
         self._key = new_key
-        self._toast(_("Master password changed"))
+        folder = os.path.join(os.path.dirname(os.path.abspath(self.vault_path)), AUTO_BACKUP_DIR)
+        if os.path.isdir(folder) and os.listdir(folder):
+            # A user changing a leaked password must know these still open with it (ROLO-0115).
+            self._show_message(_("Master Password Changed"), _(
+                "Automatic backups made before the change still open with the old password. "
+                "To remove them, delete the auto-backups folder beside your vault."))
+        else:
+            self._toast(_("Master password changed"))
 
     # ------------------------------------------------------------------
     # Category management
@@ -5305,6 +5339,7 @@ class FieldRow(Gtk.ListBoxRow):
         mode_row.add_css_class("linked")
         chars_mode = Gtk.ToggleButton(label=_("Characters"), active=True)
         words_mode = Gtk.ToggleButton(label=_("Words"), group=chars_mode)
+        self._gen_words_mode = words_mode
         mode_row.append(chars_mode)
         mode_row.append(words_mode)
         chars_mode.connect("toggled", lambda b: b.get_active() and stack.set_visible_child_name("chars"))
@@ -5352,8 +5387,10 @@ class FieldRow(Gtk.ListBoxRow):
         words_page.append(number_check)
         stack.add_named(words_page, "words")
         try:
-            load_wordlist()
-        except OSError:
+            usable = bool(load_wordlist())
+        except (OSError, ValueError):  # missing, or not UTF-8 (UnicodeDecodeError)
+            usable = False
+        if not usable:
             words_mode.set_sensitive(False)
             words_mode.set_tooltip_text(_("The word list is missing from this installation."))
         box.append(stack)

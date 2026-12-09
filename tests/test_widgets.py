@@ -1153,6 +1153,50 @@ def test_ROLO0013_undo_brings_a_deleted_category_back(app, tmp_path, monkeypatch
     assert steam["category"] == "Games"
 
 
+def test_ROLO0115_overwriting_a_vault_changed_elsewhere_backs_it_up_first(
+        app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    assert win._save()                                   # this session's one backup
+    path = tmp_path / "v.vault"
+    elsewhere = path.read_bytes() + b""                  # stands in for another writer's file
+    rolodex.write_private_file(str(path), elsewhere)
+    win._on_changed_vault_response(None, "overwrite")
+    copies = sorted((tmp_path / "auto-backups").iterdir())
+    assert len(copies) == 2 and copies[-1].read_bytes() == elsewhere
+
+
+def test_ROLO0013_a_restore_drops_the_pending_undo(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    win._on_bulk_delete_response(None, "delete", list(win.vault["entries"]))
+    assert win._last_undo_toast is not None
+    win._finish_restore({"version": 2, "categories": [], "entries": {}}, win.salt, PW, win._key)
+    assert win._last_undo_toast is None, "the toast's closure held the replaced vault"
+
+
+def test_ROLO0112_an_empty_word_list_switches_words_mode_off(monkeypatch):
+    monkeypatch.setattr(rolodex, "_wordlist_cache", [])
+    row = rolodex.FieldRow(rolodex.AddEditDialog(FakeMainWindow(), "Add Entry"), "Password", "")
+    assert not row._gen_words_mode.get_sensitive()
+
+
+def test_ROLO0112_an_unreadable_word_list_does_not_stop_the_editor(monkeypatch):
+    def broken():
+        raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
+    monkeypatch.setattr(rolodex, "load_wordlist", broken)
+    row = rolodex.FieldRow(rolodex.AddEditDialog(FakeMainWindow(), "Add Entry"), "Password", "")
+    assert not row._gen_words_mode.get_sensitive()
+
+
+def test_ROLO0115_a_password_change_says_older_backups_keep_the_old_password(
+        app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    shown = []
+    monkeypatch.setattr(win, "_show_message", lambda title, body: shown.append(body))
+    monkeypatch.setattr(rolodex, "derive_key", lambda pw, salt: win._key)  # skip Argon2id
+    win._finish_change_password("a brand new master password")
+    assert shown and "old" in shown[0]
+
+
 def test_ROLO0115_the_first_save_of_a_session_backs_up_and_later_ones_do_not(
         app, tmp_path, monkeypatch):
     win = _window_with(app, tmp_path, monkeypatch, [])
