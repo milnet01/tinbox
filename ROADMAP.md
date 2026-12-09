@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: ROLO=111 -->
+<!-- ants-roadmap-id-high-water: ROLO=125 -->
 
 # Rolodex Roadmap
 
@@ -905,6 +905,110 @@ Wanted work not yet promised to any release.
   **Layman:** The pictures of the app still say Rolodex at the top.
   Kind: doc.
   Source: found-2026-12-04-ROLO-0106.
+
+- 📋 [ROLO-0112] **Generate word-based passphrases as well as random passwords.**
+  Seen in KeePassXC, Bitwarden and Proton Pass. A bundled word list (EFF
+  large list), word count, separator and capitalisation options, chosen
+  with `secrets`. No vault change. Build step 2.
+  **Layman:** The password generator can also make memorable passwords made of words, like maple-river-cloud-seven.
+  Kind: feature.
+  Source: user-request-2026-12-09 (password-manager feature survey).
+
+- 📋 [ROLO-0113] **Show a live strength meter while a password is typed or generated.**
+  Seen in KeePassXC and Proton Pass. Reuses `password_strength()`, which
+  today only feeds Password Health. No vault change. Build step 2.
+  **Layman:** While you type or generate a password, Tinbox shows Weak, Fair, Good or Strong.
+  Kind: ux.
+  Source: user-request-2026-12-09 (password-manager feature survey).
+
+- 📋 [ROLO-0114] **Flag plain http:// addresses, logins with no 2FA saved, and passwords unchanged for years in Password Health.**
+  Seen in 1Password Watchtower and Enpass. Extends the existing report;
+  the age check reads `modified`. No vault change. Build step 2.
+  **Layman:** Password Health also warns about insecure web addresses, accounts without two-step login, and very old passwords.
+  Kind: feature.
+  Source: user-request-2026-12-09 (password-manager feature survey).
+
+- 📋 [ROLO-0115] **Keep the five newest backup copies automatically on each save.**
+  User chose this 2026-12-09, reversing the manual-only backup policy.
+  Seen in KeePassXC and Strongbox. Writes through
+  `write_private_file()`. The CLAUDE.md line saying the app never writes
+  backups automatically changes with it. Build step 2.
+  **Layman:** Tinbox quietly keeps the last five copies of your vault, so a damaged file can be rolled back.
+  Kind: feature.
+  Source: user-request-2026-12-09 (password-manager feature survey).
+
+- 📋 [ROLO-0116] **Design the version-3 vault layout for pins, recycle bin, history, tags, expiry and attachments.**
+  One spec amending docs/specs/vault-format-and-crypto.md's data model,
+  with migration from version 2. Expensive to build wrong, so it gets
+  review-contract before building (rule 14). Covers ROLO-0014. Build step 3.
+  **Layman:** A written design for the new things the vault file will hold, reviewed before any of it is built.
+  Kind: doc.
+  Source: user-request-2026-12-09 (password-manager feature survey).
+
+- 📋 [ROLO-0117] **Move deleted entries to a recycle bin the user empties.**
+  Seen in KeePassXC. Pairs with ROLO-0013's undo. Build step 4.
+  Blocked-by: ROLO-0116.
+  **Layman:** Deleted entries wait in a bin, so a mistake found days later can still be undone.
+  Kind: feature.
+  Source: user-request-2026-12-09 (password-manager feature survey).
+
+- 📋 [ROLO-0118] **Keep earlier values of each entry's fields so a bad edit can be undone.**
+  Seen in KeePassXC and Bitwarden. Needs a cap on versions and a
+  clear-history action. Build step 4.
+  Blocked-by: ROLO-0116.
+  **Layman:** Each entry remembers its old passwords, so you can go back after a bad change.
+  Kind: feature.
+  Source: user-request-2026-12-09 (password-manager feature survey).
+
+- 📋 [ROLO-0119] **Let an entry carry several tags, and filter by tag.**
+  Seen in KeePassXC. Categories stay. Build step 4.
+  Blocked-by: ROLO-0116.
+  **Layman:** An entry can be both Work and Banking, and you can list everything with one tag.
+  Kind: feature.
+  Source: user-request-2026-12-09 (password-manager feature survey).
+
+- 📋 [ROLO-0120] **Give entries an expiry date and warn before it passes.**
+  Seen in KeePassXC and 1Password. Build step 4.
+  Blocked-by: ROLO-0116.
+  **Layman:** Tinbox warns you before a card or password runs out.
+  Kind: feature.
+  Source: user-request-2026-12-09 (password-manager feature survey).
+
+- 📋 [ROLO-0121] **Attach files to an entry inside the encrypted vault.**
+  Seen in KeePassXC, Bitwarden and Proton Pass. Needs a size cap, since
+  every save re-encrypts the whole vault. Build step 4.
+  Blocked-by: ROLO-0116.
+  **Layman:** Keep recovery-code files or scans with the login they belong to, encrypted.
+  Kind: feature.
+  Source: user-request-2026-12-09 (password-manager feature survey).
+
+- 📋 [ROLO-0122] **Export to a file protected by its own password.**
+  Seen in Bitwarden. Same Argon2id and Fernet path as the vault. Build step 5.
+  **Layman:** Exports can be locked with a password instead of saved as plain text.
+  Kind: security.
+  Source: user-request-2026-12-09 (password-manager feature survey).
+
+- 📋 [ROLO-0123] **Ask for the master password again before revealing, copying or exporting secrets.**
+  Seen in Bitwarden. Optional, off by default. Build step 5.
+  **Layman:** Someone at your unlocked computer cannot read your passwords without typing the master password.
+  Kind: security.
+  Source: user-request-2026-12-09 (password-manager feature survey).
+
+- 📋 [ROLO-0124] **Optionally require a key file alongside the master password to unlock.**
+  Seen in KeePassXC. Changes the on-disk format, so it needs its own
+  spec and review-contract before building. Losing the file locks the
+  vault, so the app must say so plainly. Build step 6.
+  **Layman:** You can make the vault need a file, for example on a USB stick, as well as your password.
+  Kind: security.
+  Source: user-request-2026-12-09 (password-manager feature survey).
+
+- 📋 [ROLO-0125] **Check passwords against a downloaded list of leaked passwords, offline.**
+  Seen in KeePassXC (`keepassxc-cli analyze -H`). The user downloads the
+  Have I Been Pwned hash file (tens of GB); the check runs on a
+  background thread with progress. Build step 6.
+  **Layman:** Tinbox can tell you if a password appears in known leaks, without sending anything online.
+  Kind: security.
+  Source: user-request-2026-12-09 (password-manager feature survey).
 
 ## High priority
 
