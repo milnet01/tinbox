@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 11:56+0200\n"
+"POT-Creation-Date: 2026-12-09 12:08+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -457,6 +457,11 @@ msgstr "无法保存"
 #, python-brace-format
 msgid "The vault was not written to disk: {error}"
 msgstr "保险库未写入磁盘：{error}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Automatic backup failed: {error}"
+msgstr "自动备份失败：{error}"
 
 #: rolodex.py
 msgid "Vault Changed Elsewhere"
@@ -1364,7 +1369,9 @@ msgstr "不安全的网址"
 msgid ""
 "These start with http://, so what you send them is not encrypted. Use "
 "https:// where the site offers it."
-msgstr "这些网址以 http:// 开头，发送给它们的内容不会加密。如果网站支持，请使用 https://。"
+msgstr ""
+"这些网址以 http:// 开头，发送给它们的内容不会加密。如果网站支持，请使用 "
+"https://。"
 
 #: rolodex.py
 #, python-brace-format

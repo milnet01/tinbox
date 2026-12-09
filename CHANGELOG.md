@@ -22,6 +22,10 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
   It now also lists web addresses that start with `http://` (not encrypted), entries with a
   password that have not been updated in over three years, and website logins with no 2FA code
   saved.
+- **Automatic backups.** (ROLO-0115)
+  Before the first change after you unlock, and once a day while Tinbox stays open, it copies
+  your vault into an `auto-backups` folder beside it. It keeps the five newest copies. It also
+  copies before a restore or a master-password change. *Restore from backup* opens that folder.
 
 ### Changed
 

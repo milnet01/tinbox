@@ -321,6 +321,7 @@ class _WriterWin:
     def __init__(self, path):
         self.vault_path = path
         self._disk_fingerprint = rolodex.vault_fingerprint(path)
+        self._last_auto_backup = None  # MainWindow.__init__ sets the same (ROLO-0115)
 
 
 def test_ROLO0044_write_vault_refuses_when_the_file_changed_underneath(tmp_path):
@@ -1118,6 +1119,26 @@ def test_password_health_escapes_markup_in_entry_names(app, tmp_path, monkeypatc
     assert row.get_title() == "AT&amp;T &lt;work&gt;"
     # libadwaita 1.5 hands back the subtitle as rendered, later versions as stored.
     assert row.get_subtitle() in ("PIN & code", "PIN &amp; code")
+
+
+def test_ROLO0115_the_first_save_of_a_session_backs_up_and_later_ones_do_not(
+        app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    before = (tmp_path / "v.vault").read_bytes()
+    assert win._save() and win._save()
+    folder = tmp_path / "auto-backups"
+    assert [p.read_bytes() for p in folder.iterdir()] == [before]
+    # A day later in the same session, the next save backs up again.
+    win._last_auto_backup -= 25 * 3600
+    monkeypatch.setattr(rolodex, "datetime", _LaterDatetime)
+    assert win._save()
+    assert len(list(folder.iterdir())) == 2
+
+
+class _LaterDatetime(rolodex.datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return rolodex.datetime(2099, 1, 1, 0, 0, 0, tzinfo=tz)
 
 
 def test_ROLO0114_health_lists_an_insecure_address_in_its_own_section(app, tmp_path, monkeypatch):

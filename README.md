@@ -38,6 +38,9 @@ data never leaves your machine. It runs on Linux, Windows, and macOS.
   skip-duplicates step.
 - **Backup & restore**, plus a plain-text or CSV export if you ever want to move your data
   elsewhere. Tinbox reads its own CSV export back with nothing lost.
+- **Automatic backups.** Each time you unlock and make a change, Tinbox first copies your
+  vault into an `auto-backups` folder beside it, keeping the five newest. Each copy opens with
+  the master password the vault had when it was copied.
 - **Change your master password** whenever you like.
 - **Easy to scan.** Different kinds of fields — logins, keys, web addresses, dates — each get
   their own colour accent and icon so a card reads at a glance. The colours stay tellable apart

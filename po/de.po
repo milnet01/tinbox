@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 11:56+0200\n"
+"POT-Creation-Date: 2026-12-09 12:08+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -469,6 +469,11 @@ msgstr "Speichern fehlgeschlagen"
 #, python-brace-format
 msgid "The vault was not written to disk: {error}"
 msgstr "Der Tresor wurde nicht auf den Datenträger geschrieben: {error}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Automatic backup failed: {error}"
+msgstr "Automatische Sicherung fehlgeschlagen: {error}"
 
 #: rolodex.py
 msgid "Vault Changed Elsewhere"
@@ -1414,7 +1419,9 @@ msgstr "Unsichere Webadressen"
 msgid ""
 "These start with http://, so what you send them is not encrypted. Use "
 "https:// where the site offers it."
-msgstr "Diese beginnen mit http://, daher wird nicht verschlüsselt, was Sie dorthin senden. Verwenden Sie https://, wo die Website es anbietet."
+msgstr ""
+"Diese beginnen mit http://, daher wird nicht verschlüsselt, was Sie dorthin "
+"senden. Verwenden Sie https://, wo die Website es anbietet."
 
 #: rolodex.py
 #, python-brace-format
@@ -1435,7 +1442,9 @@ msgstr "Kein Code für die Zwei-Schritt-Anmeldung gespeichert"
 msgid ""
 "If the site offers two-step login, turning it on protects the account even "
 "if the password leaks."
-msgstr "Wenn die Website eine Zwei-Schritt-Anmeldung anbietet, schützt diese das Konto auch dann, wenn das Passwort bekannt wird."
+msgstr ""
+"Wenn die Website eine Zwei-Schritt-Anmeldung anbietet, schützt diese das "
+"Konto auch dann, wenn das Passwort bekannt wird."
 
 #: rolodex.py
 msgid "Focus search"

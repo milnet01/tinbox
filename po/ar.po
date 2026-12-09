@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 11:56+0200\n"
+"POT-Creation-Date: 2026-12-09 12:08+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -468,6 +468,11 @@ msgstr "تعذّر الحفظ"
 #, python-brace-format
 msgid "The vault was not written to disk: {error}"
 msgstr "لم تُكتب الخزنة على القرص: {error}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Automatic backup failed: {error}"
+msgstr "فشل النسخ الاحتياطي التلقائي: {error}"
 
 #: rolodex.py
 msgid "Vault Changed Elsewhere"
@@ -1469,7 +1474,9 @@ msgstr "عناوين ويب غير آمنة"
 msgid ""
 "These start with http://, so what you send them is not encrypted. Use "
 "https:// where the site offers it."
-msgstr "تبدأ هذه العناوين بـ http://، لذا فما ترسله إليها غير مشفر. استخدم https:// حيثما يتيحه الموقع."
+msgstr ""
+"تبدأ هذه العناوين بـ http://، لذا فما ترسله إليها غير مشفر. استخدم https:// "
+"حيثما يتيحه الموقع."
 
 #: rolodex.py
 #, python-brace-format
@@ -1494,7 +1501,9 @@ msgstr "لم يُحفظ رمز للتحقق بخطوتين"
 msgid ""
 "If the site offers two-step login, turning it on protects the account even "
 "if the password leaks."
-msgstr "إذا كان الموقع يتيح التحقق بخطوتين، فإن تفعيله يحمي الحساب حتى لو تسرّبت كلمة المرور."
+msgstr ""
+"إذا كان الموقع يتيح التحقق بخطوتين، فإن تفعيله يحمي الحساب حتى لو تسرّبت كلمة "
+"المرور."
 
 #: rolodex.py
 msgid "Focus search"

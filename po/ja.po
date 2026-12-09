@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 11:56+0200\n"
+"POT-Creation-Date: 2026-12-09 12:08+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -465,6 +465,11 @@ msgstr "保存できませんでした"
 #, python-brace-format
 msgid "The vault was not written to disk: {error}"
 msgstr "保管庫はディスクに書き込まれませんでした: {error}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Automatic backup failed: {error}"
+msgstr "自動バックアップに失敗しました: {error}"
 
 #: rolodex.py
 msgid "Vault Changed Elsewhere"
@@ -1389,7 +1394,9 @@ msgstr "安全でないウェブアドレス"
 msgid ""
 "These start with http://, so what you send them is not encrypted. Use "
 "https:// where the site offers it."
-msgstr "http:// で始まるため、送信する内容は暗号化されません。サイトが対応していれば https:// を使ってください。"
+msgstr ""
+"http:// で始まるため、送信する内容は暗号化されません。サイトが対応していれば "
+"https:// を使ってください。"
 
 #: rolodex.py
 #, python-brace-format
@@ -1409,7 +1416,9 @@ msgstr "2 段階認証のコードが保存されていません"
 msgid ""
 "If the site offers two-step login, turning it on protects the account even "
 "if the password leaks."
-msgstr "サイトが 2 段階認証に対応していれば、有効にするとパスワードが漏れてもアカウントを守れます。"
+msgstr ""
+"サイトが 2 段階認証に対応していれば、有効にするとパスワードが漏れてもアカウン"
+"トを守れます。"
 
 #: rolodex.py
 msgid "Focus search"

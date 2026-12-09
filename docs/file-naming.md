@@ -23,6 +23,8 @@ Status: active
 | `rolodex_export_*.txt` | Plaintext exports. Git-ignored. |
 | `Backups/` | User-maintained folder for backup copies. Git-ignored; not auto-populated. |
 | `contacts_backup_<YYYYMMDD>_<HHMMSS>.vault` | Timestamped backups produced by the app. |
+| `auto-backups/` | Automatic copies of the vault, beside it (ROLO-0115). Its `*.vault` files are git-ignored. |
+| `contacts_auto_<YYYYMMDD>_<HHMMSS>.vault` | One automatic copy; the five newest are kept. |
 
 Timestamped artifacts use `%Y%m%d_%H%M%S` so they sort chronologically by name.
 

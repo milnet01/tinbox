@@ -60,6 +60,33 @@ Retroactive spec for the data-movement features (`parse_text_file`, `import_entr
   the *current* master password (it is a copy of the live file).
 - **INV-10** The default backup filename is `contacts_backup_<YYYYMMDD>_<HHMMSS>.vault`.
 
+## Automatic backup
+
+ROLO-0115. `auto_backup` copies the vault file; `MainWindow._write_vault` decides when.
+
+- **INV-17** `auto_backup` copies the vault file byte for byte into an `auto-backups` folder
+  beside it, through `write_private_file`, so each copy is `0600`. It creates the folder
+  `0700`. A copy is ciphertext under the password the file had when copied. With no vault
+  file it writes nothing. Breaks if a copy is re-encrypted, readable by others, or made when
+  there is nothing to copy. Tests: `test_ROLO0115_auto_backup_copies_the_vault_file_owner_only`,
+  `test_ROLO0115_auto_backup_of_a_missing_vault_writes_nothing`.
+- **INV-18** A copy is named `<stem>_auto_<YYYYMMDD>_<HHMMSS>.vault`, where `<stem>` is the
+  vault file's name without `.vault`. After each copy, all but the newest `AUTO_BACKUP_KEEP`
+  (5) copies are deleted. Files in the folder with any other name are left alone. Breaks if
+  more than five copies remain, or a file Tinbox did not name is deleted. Test:
+  `test_ROLO0115_auto_backup_keeps_only_the_newest`.
+- **INV-19** A session copies the file before its first write, and again before a write once
+  `AUTO_BACKUP_INTERVAL_SECONDS` (24 hours) have passed since its last copy. A restore
+  (INV-13) and a master-password change always copy first. Breaks if every save makes a copy,
+  or a session's first save makes none. Test:
+  `test_ROLO0115_the_first_save_of_a_session_backs_up_and_later_ones_do_not`.
+- **INV-20** A copy that fails shows the toast "Automatic backup failed: {error}" and the write
+  goes ahead. Nothing tests this.
+- **INV-21** Before `unlock_vault` rewrites a `VLT1` file as `VLT2`, it copies the `VLT1`
+  file. A copy that fails skips the rewrite, which the session's first save then makes
+  (`vault-format-and-crypto.md` INV-25). Breaks if the old-format file is replaced with no
+  copy kept. Test: `test_ROLO0115_unlock_backs_up_a_vlt1_vault_before_rewriting_it`.
+
 ## Restore
 
 - **INV-11** Restore requires confirmation (it replaces all current entries). The user then

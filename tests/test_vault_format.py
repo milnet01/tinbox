@@ -180,6 +180,16 @@ def test_INV25_unlock_rewrites_a_vlt1_vault_as_vlt2_before_migrating(tmp_path):
     assert rolodex.load_vault_with_key(PW, str(path)) == (V1_DATA, salt, key)
 
 
+def test_ROLO0115_unlock_backs_up_a_vlt1_vault_before_rewriting_it(tmp_path):
+    path = tmp_path / "contacts.vault"
+    _write_vlt1(path, {"version": 2, "categories": [], "entries": {}})
+    original = path.read_bytes()
+    rolodex.unlock_vault(PW, str(path))
+    assert path.read_bytes()[:4] == b"VLT2"
+    copies = list((tmp_path / "auto-backups").iterdir())
+    assert [c.read_bytes() for c in copies] == [original]
+
+
 def test_INV25_unlock_leaves_a_current_vault_untouched(tmp_path):
     path = tmp_path / "v.vault"
     rolodex.create_vault_with_key(PW, str(path))

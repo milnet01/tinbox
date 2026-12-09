@@ -286,6 +286,38 @@ def test_entries_by_category_groups_and_treats_orphans_as_uncategorised():
     assert sorted(e["name"] for _eid, e in groups[""]) == ["B-entry", "C-entry"]
 
 
+# --- Automatic backups (ROLO-0115) ------------------------------------------------------
+
+
+def test_ROLO0115_auto_backup_copies_the_vault_file_owner_only(tmp_path):
+    vault_path = tmp_path / "contacts.vault"
+    vault_path.write_bytes(b"VLT2 ciphertext")
+    made = rolodex.auto_backup(str(vault_path), now=datetime(2026, 12, 9, 13, 5, 7, tzinfo=timezone.utc))
+    assert made == str(tmp_path / "auto-backups" / "contacts_auto_20261209_130507.vault")
+    with open(made, "rb") as fh:
+        assert fh.read() == b"VLT2 ciphertext"
+    assert os.stat(made).st_mode & 0o777 == 0o600
+    assert os.stat(tmp_path / "auto-backups").st_mode & 0o777 == 0o700
+
+
+def test_ROLO0115_auto_backup_keeps_only_the_newest(tmp_path):
+    vault_path = tmp_path / "contacts.vault"
+    vault_path.write_bytes(b"x")
+    folder = tmp_path / "auto-backups"
+    folder.mkdir()
+    (folder / "notes.txt").write_text("not ours")
+    for day in range(1, 8):
+        rolodex.auto_backup(str(vault_path), now=datetime(2026, 12, day, 9, 0, 0, tzinfo=timezone.utc))
+    kept = sorted(p.name for p in folder.iterdir())
+    assert kept == ["contacts_auto_202612%02d_090000.vault" % d for d in range(3, 8)] + ["notes.txt"]
+    assert rolodex.AUTO_BACKUP_KEEP == 5
+
+
+def test_ROLO0115_auto_backup_of_a_missing_vault_writes_nothing(tmp_path):
+    assert rolodex.auto_backup(str(tmp_path / "contacts.vault")) is None
+    assert not (tmp_path / "auto-backups").exists()
+
+
 # --- Password health: entry checks (ROLO-0114) -----------------------------------------
 
 

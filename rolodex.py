@@ -283,6 +283,40 @@ class VaultTooNewError(ValueError):
             _("This vault was made by a newer version of Tinbox. Update Tinbox to open it."))
 
 
+# Automatic backups (ROLO-0115): copies of the vault file, kept beside it.
+AUTO_BACKUP_DIR = "auto-backups"
+AUTO_BACKUP_KEEP = 5
+# A session backs up before its first save, and again once this long has passed.
+AUTO_BACKUP_INTERVAL_SECONDS = 24 * 3600
+
+
+def auto_backup(vault_path: str, now: datetime | None = None,
+                keep: int = AUTO_BACKUP_KEEP) -> str | None:
+    """Copy the vault file byte for byte into auto-backups/ beside it, then delete all but the
+    *keep* newest copies. Returns the copy's path, or None when there is no vault file yet.
+
+    The copy is ciphertext under whatever password the file had, written 0600 through
+    write_private_file; the folder is made 0700. Copies are named <stem>_auto_<YYYYMMDD_HHMMSS>
+    .vault, so name order is age order; anything else in the folder is left alone. Raises
+    OSError when the copy cannot be written."""
+    try:
+        with open(vault_path, "rb") as fh:
+            data = fh.read()
+    except FileNotFoundError:
+        return None
+    folder = os.path.join(os.path.dirname(os.path.abspath(vault_path)), AUTO_BACKUP_DIR)
+    os.makedirs(folder, mode=0o700, exist_ok=True)
+    prefix = os.path.splitext(os.path.basename(vault_path))[0] + "_auto_"
+    stamp = (now or datetime.now().astimezone()).strftime("%Y%m%d_%H%M%S")
+    target = os.path.join(folder, f"{prefix}{stamp}.vault")
+    write_private_file(target, data)
+    ours = sorted(name for name in os.listdir(folder)
+                  if name.startswith(prefix) and name.endswith(".vault"))
+    for old in ours[:-keep]:
+        os.unlink(os.path.join(folder, old))
+    return target
+
+
 def vault_fingerprint(path: str) -> tuple[int, int, int] | None:
     """What the session last saw of the vault file: (inode, size, mtime_ns), or None if absent.
 
@@ -460,6 +494,9 @@ def unlock_vault(password: str, path: str
     vault, salt, key, current = _read_vault(password, path)
     if not current and vault_fingerprint(path) == fingerprint:
         try:
+            # The rewrite replaces the only copy in the old format; keep one (ROLO-0115). A
+            # backup that fails skips the rewrite, and the session's first save backs up again.
+            auto_backup(path)
             save_vault_with_key(vault, key, salt, path)
             fingerprint = vault_fingerprint(path)
         except OSError:
@@ -3037,8 +3074,10 @@ class UnlockDialog(Gtk.Window):
     def _on_restore_backup(self, *_args):
         chooser = make_file_dialog(_("Choose a Tinbox vault or backup"), _("Tinbox vaults"),
                                    pattern="*.vault")
-        backups = os.path.join(os.path.dirname(os.path.abspath(self.vault_path)), "Backups")
-        start = backups if os.path.isdir(backups) else GLib.get_home_dir()
+        folder = os.path.dirname(os.path.abspath(self.vault_path))
+        start = next((path for path in (os.path.join(folder, AUTO_BACKUP_DIR),
+                                        os.path.join(folder, "Backups"))
+                      if os.path.isdir(path)), GLib.get_home_dir())
         if start:
             chooser.set_initial_folder(Gio.File.new_for_path(start))
         chooser.open(self, None, self._on_restore_backup_chosen)
@@ -3242,6 +3281,8 @@ class MainWindow(Adw.ApplicationWindow):
         self._vault_lock = lock
         self._disk_fingerprint = (fingerprint if fingerprint is not None
                                   else vault_fingerprint(vault_path))
+        # time.monotonic() of this session's last automatic backup; None until the first save.
+        self._last_auto_backup: float | None = None
         self.vault = vault
         self.salt = salt
         self.password = password
@@ -3579,15 +3620,26 @@ class MainWindow(Adw.ApplicationWindow):
                                _("The vault was not written to disk: {error}").format(error=exc))
             return False
 
-    def _write_vault(self, vault, key, salt):
+    def _write_vault(self, vault, key, salt, backup_first=False):
         """The one place this window writes the vault file (ROLO-0044).
 
         Raises VaultChangedError, writing nothing, when the file on disk is not the one this
         session last read or wrote. Every write path -- a save, the password change, a restore --
         comes through here, so none of them can overwrite a change made elsewhere.
+
+        Before the write, the file on disk is copied into auto-backups/ (ROLO-0115): on the
+        session's first write, once a day after that, and always when *backup_first* is set.
+        A backup that fails is reported and does not stop the write.
         """
         if vault_fingerprint(self.vault_path) != self._disk_fingerprint:
             raise VaultChangedError(self.vault_path)
+        if (backup_first or self._last_auto_backup is None
+                or time.monotonic() - self._last_auto_backup > AUTO_BACKUP_INTERVAL_SECONDS):
+            try:
+                auto_backup(self.vault_path)
+            except OSError as exc:
+                self._toast(_("Automatic backup failed: {error}").format(error=exc))
+            self._last_auto_backup = time.monotonic()
         save_vault_with_key(vault, key, salt, self.vault_path)
         self._disk_fingerprint = vault_fingerprint(self.vault_path)
 
@@ -4722,6 +4774,9 @@ class MainWindow(Adw.ApplicationWindow):
         if response != "restore":
             return
         chooser = make_file_dialog(_("Select vault backup"), _("Vault files"), pattern="*.vault")
+        auto = os.path.join(os.path.dirname(os.path.abspath(self.vault_path)), AUTO_BACKUP_DIR)
+        if os.path.isdir(auto):
+            chooser.set_initial_folder(Gio.File.new_for_path(auto))
         chooser.open(self, None, self._on_restore_file_chosen)
 
     def _on_restore_file_chosen(self, chooser, result):
@@ -4748,7 +4803,7 @@ class MainWindow(Adw.ApplicationWindow):
         # contacts.vault still held the original, and the next edit's save would then overwrite
         # the original with a restore the user had been told did not happen.
         try:
-            self._write_vault(vault, key, salt)
+            self._write_vault(vault, key, salt, backup_first=True)
         except (OSError, VaultChangedError) as err:
             exc = (
                 _("the vault file was changed elsewhere since you unlocked it")
@@ -4868,7 +4923,7 @@ class MainWindow(Adw.ApplicationWindow):
         new_salt = os.urandom(16)
         new_key = derive_key(new_pw, new_salt)
         try:
-            self._write_vault(self.vault, new_key, new_salt)
+            self._write_vault(self.vault, new_key, new_salt, backup_first=True)
         except (OSError, VaultChangedError) as err:
             exc = (
                 _("the vault file was changed elsewhere since you unlocked it")
