@@ -906,33 +906,41 @@ Wanted work not yet promised to any release.
   Kind: doc.
   Source: found-2026-12-04-ROLO-0106.
 
-- 📋 [ROLO-0112] **Generate word-based passphrases as well as random passwords.**
+- ✅ [ROLO-0112] **Generate word-based passphrases as well as random passwords.**
   Seen in KeePassXC, Bitwarden and Proton Pass. A bundled word list (EFF
   large list), word count, separator and capitalisation options, chosen
   with `secrets`. No vault change. Build step 2.
+  Built 2026-12-09 in e2b7d25; review fixes in f8b5d6d. Unreleased:
+  ships with the next version.
   **Layman:** The password generator can also make memorable passwords made of words, like maple-river-cloud-seven.
   Kind: feature.
   Source: user-request-2026-12-09 (password-manager feature survey).
 
-- 📋 [ROLO-0113] **Show a live strength meter while a password is typed or generated.**
+- ✅ [ROLO-0113] **Show a live strength meter while a password is typed or generated.**
   Seen in KeePassXC and Proton Pass. Reuses `password_strength()`, which
   today only feeds Password Health. No vault change. Build step 2.
+  Built 2026-12-09 in 29ffb29; review fixes in f8b5d6d. Unreleased:
+  ships with the next version.
   **Layman:** While you type or generate a password, Tinbox shows Weak, Fair, Good or Strong.
   Kind: ux.
   Source: user-request-2026-12-09 (password-manager feature survey).
 
-- 📋 [ROLO-0114] **Flag plain http:// addresses, logins with no 2FA saved, and passwords unchanged for years in Password Health.**
+- ✅ [ROLO-0114] **Flag plain http:// addresses, logins with no 2FA saved, and passwords unchanged for years in Password Health.**
   Seen in 1Password Watchtower and Enpass. Extends the existing report;
   the age check reads `modified`. No vault change. Build step 2.
+  Built 2026-12-09 in 656eb1f; review fixes in f8b5d6d. Unreleased:
+  ships with the next version.
   **Layman:** Password Health also warns about insecure web addresses, accounts without two-step login, and very old passwords.
   Kind: feature.
   Source: user-request-2026-12-09 (password-manager feature survey).
 
-- 📋 [ROLO-0115] **Keep the five newest backup copies automatically on each save.**
+- ✅ [ROLO-0115] **Keep the five newest backup copies automatically on each save.**
   User chose this 2026-12-09, reversing the manual-only backup policy.
   Seen in KeePassXC and Strongbox. Writes through
   `write_private_file()`. The CLAUDE.md line saying the app never writes
   backups automatically changes with it. Build step 2.
+  Built 2026-12-09 in 37d08da; review fixes in f8b5d6d. Unreleased:
+  ships with the next version.
   **Layman:** Tinbox quietly keeps the last five copies of your vault, so a damaged file can be rolled back.
   Kind: feature.
   Source: user-request-2026-12-09 (password-manager feature survey).
@@ -2257,11 +2265,13 @@ Wanted work not yet promised to any release.
 
 ## Low priority / nice-to-have
 
-- 📋 [ROLO-0013] **Undo for entry and category deletion.**
+- ✅ [ROLO-0013] **Undo for entry and category deletion.**
   Why: deletion is immediate and permanent; the confirm dialog is the only guard.
   Scope: keep the deleted record in memory and offer Undo via the existing toast overlay for a few seconds before the save is finalised.
   Moved to planned 2026-12-09 (weekly considered review; user chose it).
   Nothing blocks it.
+  Built 2026-12-09 in 9c039bf; review fixes in f8b5d6d. Unreleased:
+  ships with the next version.
   **Layman:** A brief 'Undo' after deleting so an accidental delete is recoverable.
   Kind: enhancement.
   Source: in-session-2026-07-04.
