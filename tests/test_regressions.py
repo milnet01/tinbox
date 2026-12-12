@@ -661,11 +661,11 @@ def test_ROLO0035_derive_key_pbkdf2_matches_an_independent_pbkdf2():
 
 
 def test_ROLO0035_delete_entry_and_list_entries():
-    vault = {"version": 2, "categories": [], "entries": {}}
+    vault = rolodex.migrate_vault({"version": 2, "categories": [], "entries": {}})
     b = rolodex.add_entry(vault, "beta", [])
     a = rolodex.add_entry(vault, "Alpha", [])
     assert [eid for eid, _ in rolodex.list_entries(vault)] == [a, b]
-    rolodex.delete_entries(vault, [a])
+    rolodex.trash_entries(vault, [a])
     assert [eid for eid, _ in rolodex.list_entries(vault)] == [b]
 
 

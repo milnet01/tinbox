@@ -130,14 +130,13 @@ def purge_trash(vault, entry_ids: list[str] | None = None) -> int  # None = empt
 ```
 
 `trash_entries` moves each entry from `entries` to `trash` and stamps `deleted` with
-`now_iso()`. `restore_from_trash` moves it back, removes `deleted`, and applies the rule
-`restore_entries` applies today: a category no longer in `categories` becomes `""`. An id
+`now_iso()`. `restore_from_trash` moves it back, removes `deleted`, and resets a category
+no longer in `categories` to `""`. An id
 already in `entries` is skipped and stays in the bin. Nothing else removes from the bin.
 
 The delete action and ROLO-0013's Undo (`entries-and-fields.md` INV-20) move to these:
-delete calls `trash_entries`, Undo calls `restore_from_trash`. `delete_entries` and
-`restore_entries` stay for tests' callers until ROLO-0117 decides whether any
-remain.
+delete calls `trash_entries`, Undo calls `restore_from_trash`. ROLO-0117 removed
+`delete_entries` and `restore_entries`.
 
 ### 4.5 History (ROLO-0118)
 

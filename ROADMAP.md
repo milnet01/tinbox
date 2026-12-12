@@ -945,7 +945,7 @@ Wanted work not yet promised to any release.
   Kind: feature.
   Source: user-request-2026-12-09 (password-manager feature survey).
 
-- 📋 [ROLO-0116] **Design the version-3 vault layout for pins, recycle bin, history, tags, expiry and attachments.**
+- ✅ [ROLO-0116] **Design the version-3 vault layout for pins, recycle bin, history, tags, expiry and attachments.**
   One spec amending docs/specs/vault-format-and-crypto.md's data model,
   with migration from version 2. Expensive to build wrong, so it gets
   review-contract before building (rule 14). Covers ROLO-0014. Build step 3.
@@ -954,12 +954,20 @@ Wanted work not yet promised to any release.
   docs/reviews/ROLO-0116-vault-v3-layout-loop-log.md. Open for the user:
   should the first v2-to-v3 save keep its v2 copy outside auto_backup's
   five-copy rotation, and stop when that backup fails?
+  Built 2026-12-12 (e528019): migrate_vault upgrades every vault to v3,
+  with a permanent pre-v3 copy on the first v3 save. The user answered
+  the open question on 2026-12-12: keep that copy, and refuse the save
+  when it cannot be written (spec § 4.8).
   **Layman:** A written design for the new things the vault file will hold, reviewed before any of it is built.
   Kind: doc.
   Source: user-request-2026-12-09 (password-manager feature survey).
 
-- 📋 [ROLO-0117] **Move deleted entries to a recycle bin the user empties.**
+- ✅ [ROLO-0117] **Move deleted entries to a recycle bin the user empties.**
   Seen in KeePassXC. Pairs with ROLO-0013's undo. Build step 4.
+  Built 2026-12-12 to docs/specs/ROLO-0116-vault-v3-layout.md § 4.4:
+  trash_entries, restore_from_trash, purge_trash; delete and Undo go
+  through the bin; Recycle bin… lists, restores, deletes for good and
+  empties.
   **Layman:** Deleted entries wait in a bin, so a mistake found days later can still be undone.
   Kind: feature.
   Source: user-request-2026-12-09 (password-manager feature survey).

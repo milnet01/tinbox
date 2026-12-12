@@ -28,6 +28,10 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
   copies before a restore, a master-password change, or overwriting a vault changed elsewhere.
   *Restore from backup* opens that folder. After a password change, Tinbox tells you that the
   older copies still open with the old password.
+- **A recycle bin for deleted entries.** (ROLO-0117)
+  Deleting an entry now moves it to the bin instead of erasing it. Open *Recycle bin…* from
+  the menu to put an entry back, delete it for good, or empty the bin. Entries stay in the bin
+  until you empty it.
 - **Undo after deleting.** (ROLO-0013)
   Deleting entries or a category shows an *Undo* button for a few seconds, which puts
   everything back as it was.

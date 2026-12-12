@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 09:27+0200\n"
+"POT-Creation-Date: 2026-12-12 09:37+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -378,6 +378,10 @@ msgid "Manage categories..."
 msgstr "ניהול קטגוריות..."
 
 #: rolodex.py
+msgid "Recycle bin..."
+msgstr "סל המחזור..."
+
+#: rolodex.py
 msgid "Import from text file..."
 msgstr "ייבוא מקובץ טקסט..."
 
@@ -701,8 +705,8 @@ msgstr "למחוק את הרשומה?"
 
 #: rolodex.py
 #, python-brace-format
-msgid "Delete \"{name}\"?"
-msgstr "למחוק את „{name}”?"
+msgid "\"{name}\" will move to the recycle bin."
+msgstr "\"{name}\" יועבר לסל המחזור."
 
 #. Translators: one entry's name inside a list of names, quoted.
 #: rolodex.py
@@ -733,8 +737,8 @@ msgstr[1] "למחוק {n} רשומות?"
 #. Translators: {names} is a list of quoted entry names.
 #: rolodex.py
 #, python-brace-format
-msgid "Delete {names}?"
-msgstr "למחוק את {names}?"
+msgid "{names} will move to the recycle bin."
+msgstr "{names} יועברו לסל המחזור."
 
 #: rolodex.py
 #, python-brace-format
@@ -1388,6 +1392,78 @@ msgid "Skipping Tinbox {version}"
 msgstr "דילוג על Tinbox {version}"
 
 #: rolodex.py
+msgid "Recycle Bin"
+msgstr "סל המחזור"
+
+#: rolodex.py
+msgid "Empty Bin"
+msgstr "ריקון הסל"
+
+#: rolodex.py
+msgid "The bin is empty"
+msgstr "הסל ריק"
+
+#: rolodex.py
+msgid "Deleted entries wait here until you empty the bin."
+msgstr "רשומות שנמחקו ממתינות כאן עד שתרוקן את הסל."
+
+#: rolodex.py
+#, python-brace-format
+msgid "Deleted: {date}"
+msgstr "נמחקה: {date}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restore \"{name}\""
+msgstr "שחזור \"{name}\""
+
+#: rolodex.py
+msgid "Delete Forever"
+msgstr "מחיקה לצמיתות"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Delete \"{name}\" forever"
+msgstr "מחיקת \"{name}\" לצמיתות"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restored \"{name}\""
+msgstr "\"{name}\" שוחזרה"
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" is already in your entries"
+msgstr "\"{name}\" כבר נמצא ברשומות שלך"
+
+#: rolodex.py
+msgid "Empty the bin?"
+msgstr "לרוקן את הסל?"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry will be deleted forever. This cannot be undone."
+msgid_plural "{n} entries will be deleted forever. This cannot be undone."
+msgstr[0] "רשומה {n} תימחק לצמיתות. אי אפשר לבטל פעולה זו."
+msgstr[1] "{n} רשומות יימחקו לצמיתות. אי אפשר לבטל פעולה זו."
+
+#: rolodex.py
+msgid "Delete forever?"
+msgstr "למחוק לצמיתות?"
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" will be deleted forever. This cannot be undone."
+msgstr "\"{name}\" תימחק לצמיתות. אי אפשר לבטל פעולה זו."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry deleted forever"
+msgid_plural "{n} entries deleted forever"
+msgstr[0] "רשומה {n} נמחקה לצמיתות"
+msgstr[1] "{n} רשומות נמחקו לצמיתות"
+
+#: rolodex.py
 msgid "Password Health"
 msgstr "בריאות הסיסמאות"
 
@@ -1512,9 +1588,5 @@ msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "לא ניתן לשמור הגדרה זו. היא תחול עד לסגירת Tinbox."
 
 #, python-brace-format
-#~ msgid "Delete \"{name}\"? This cannot be undone."
-#~ msgstr "למחוק את \"{name}\"? אי אפשר לבטל פעולה זו."
-
-#, python-brace-format
-#~ msgid "Delete {names}? This cannot be undone."
-#~ msgstr "למחוק את {names}? אי אפשר לבטל פעולה זו."
+#~ msgid "Delete {names}?"
+#~ msgstr "למחוק את {names}?"

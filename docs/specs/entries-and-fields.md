@@ -5,7 +5,7 @@ Status: active
 Describes: current
 
 Retroactive spec for the entry data model and the add/edit/delete/detail flows
-(`add_entry`, `update_entry`, `delete_entries`, `restore_entries`, `is_sensitive_label`, `field_category`,
+(`add_entry`, `update_entry`, `trash_entries`, `restore_from_trash`, `is_sensitive_label`, `field_category`,
 `AddEditDialog`, `FieldRow`, `MainWindow._show_detail`, `_move_entry_to_category`, and related
 handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bullet count, the
 `field_category` names) are current values; `rolodex.py` is authoritative if they change.
@@ -80,8 +80,11 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
   notes (only if present), Reveal/Edit/Delete actions, and created/modified timestamps.
 - **INV-16** Copying a field puts its raw value on the clipboard and shows a "Copied <label>"
   toast; if no clipboard tool is available it shows "Clipboard not available".
-- **INV-17** Delete requires confirmation via an `Adw.AlertDialog`; on confirm the entry is
-  removed, the vault saved, the detail pane cleared, and the list refreshed.
+- **INV-17** Delete requires confirmation via an `Adw.AlertDialog`; on confirm the entry moves
+  to the recycle bin through `trash_entries` (ROLO-0117), the vault is saved, the detail pane
+  cleared, and the list refreshed. Only the Recycle Bin dialog removes an entry for good, through
+  `purge_trash`, after its own confirmation. Test:
+  `test_ROLO0117_delete_goes_to_the_bin_and_the_bin_restores_and_purges`.
 - **INV-18** Values placed into a Pango-markup sink are escaped with `GLib.markup_escape_text`
   — specifically the field label in the detail `Adw.ActionRow` title and the entry name in the
   import-preview `Adw.ActionRow` title, and every message `MainWindow._toast` shows, which it
@@ -100,15 +103,16 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
   (`test_ROLO0016_every_cue_icon_resolves_on_this_theme`); the second needs the set rendered
   and looked at.
 - **INV-20** Deleting one entry or several shows a toast with an Undo button for
-  `UNDO_TOAST_SECONDS` (8) (ROLO-0013). Undo puts each entry back unchanged through
-  `restore_entries` and saves the vault. An entry whose category was deleted meanwhile comes
+  `UNDO_TOAST_SECONDS` (8) (ROLO-0013). Undo takes each entry back out of the bin unchanged
+  through `restore_from_trash` and saves the vault. An entry whose category was deleted meanwhile comes
   back uncategorised. Undo does nothing once the vault was locked or replaced by a restore,
   and a lock or a restore dismisses the pending toast so it no longer holds the vault. Breaks
   if undo changes an entry, revives a deleted category, or writes into another vault, or if a
   toast keeps a locked vault reachable. Tests: `test_ROLO0013_deleted_entries_come_back_whole`,
   `test_ROLO0013_a_restore_drops_the_pending_undo`,
   `test_ROLO0013_undo_brings_a_deleted_entry_back_and_saves`,
-  `test_ROLO0013_undo_does_nothing_once_the_vault_was_replaced`.
+  `test_ROLO0013_undo_does_nothing_once_the_vault_was_replaced`,
+  `test_ROLO0117_a_restore_dismisses_every_pending_undo`.
 
 ## Notes
 

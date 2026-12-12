@@ -1148,6 +1148,48 @@ def test_ROLO0013_undo_brings_a_deleted_entry_back_and_saves(app, tmp_path, monk
     assert steam in on_disk["entries"], "the undo is saved, not only shown"
 
 
+def test_ROLO0117_delete_goes_to_the_bin_and_the_bin_restores_and_purges(
+        app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    steam, wifi = (next(e for e, v in win.vault["entries"].items() if v["name"] == n)
+                   for n in ("Steam", "Wi-Fi"))
+    win._on_bulk_delete_response(None, "delete", [steam, wifi])
+    on_disk, _salt = rolodex.load_vault(PW, str(tmp_path / "v.vault"))
+    assert set(on_disk["trash"]) == {steam, wifi} and on_disk["entries"] == {}
+
+    dlg = rolodex.RecycleBinDialog(win)
+    assert dlg.empty_btn.get_sensitive()
+    dlg._restore(steam)
+    assert steam in win.vault["entries"] and steam in [r.entry_id for r in win.listbox
+                                                       if isinstance(r, rolodex.EntryRow)]
+    dlg._on_purge_response(None, "cancel", [wifi])
+    assert wifi in win.vault["trash"], "Cancel deletes nothing"
+    dlg._on_purge_response(None, "purge", None)          # Empty Bin
+    assert win.vault["trash"] == {} and not dlg.empty_btn.get_sensitive()
+    on_disk, _salt = rolodex.load_vault(PW, str(tmp_path / "v.vault"))
+    assert on_disk["trash"] == {} and steam in on_disk["entries"]
+
+
+def test_ROLO0117_a_malformed_bin_entry_does_not_stop_the_bin_opening(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    win.vault["trash"]["bad"] = {"name": 42, "deleted": None}
+    rolodex.trash_entries(win.vault, list(win.vault["entries"]))
+    dlg = rolodex.RecycleBinDialog(win)
+    assert dlg.empty_btn.get_sensitive()
+
+
+def test_ROLO0117_a_restore_dismisses_every_pending_undo(app, tmp_path, monkeypatch):
+    """Two deletes inside the toast's lifetime queue two Undo toasts; a restore must dismiss
+    both, or the first keeps the replaced vault reachable (entries-and-fields INV-20)."""
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    dismissed = []
+    for eid in list(win.vault["entries"]):
+        win._on_delete_response(None, "delete", eid)
+        win._last_undo_toast.connect("dismissed", lambda t: dismissed.append(t))
+    win._finish_restore({"version": 2, "categories": [], "entries": {}}, win.salt, PW, win._key)
+    assert len(dismissed) == 2
+
+
 def test_ROLO0013_undo_does_nothing_once_the_vault_was_replaced(app, tmp_path, monkeypatch):
     win = _window_with(app, tmp_path, monkeypatch, [])
     ids = list(win.vault["entries"])

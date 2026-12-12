@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 09:27+0200\n"
+"POT-Creation-Date: 2026-12-12 09:37+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -382,6 +382,10 @@ msgid "Manage categories..."
 msgstr "カテゴリの管理..."
 
 #: rolodex.py
+msgid "Recycle bin..."
+msgstr "ごみ箱..."
+
+#: rolodex.py
 msgid "Import from text file..."
 msgstr "テキストファイルからインポート..."
 
@@ -705,8 +709,8 @@ msgstr "エントリーを削除しますか？"
 
 #: rolodex.py
 #, python-brace-format
-msgid "Delete \"{name}\"?"
-msgstr "「{name}」を削除しますか？"
+msgid "\"{name}\" will move to the recycle bin."
+msgstr "「{name}」をごみ箱に移動します。"
 
 #. Translators: one entry's name inside a list of names, quoted.
 #: rolodex.py
@@ -735,8 +739,8 @@ msgstr[0] "{n} 件のエントリーを削除しますか？"
 #. Translators: {names} is a list of quoted entry names.
 #: rolodex.py
 #, python-brace-format
-msgid "Delete {names}?"
-msgstr "{names} を削除しますか？"
+msgid "{names} will move to the recycle bin."
+msgstr "{names} をごみ箱に移動します。"
 
 #: rolodex.py
 #, python-brace-format
@@ -1389,6 +1393,76 @@ msgid "Skipping Tinbox {version}"
 msgstr "Tinbox {version} をスキップします"
 
 #: rolodex.py
+msgid "Recycle Bin"
+msgstr "ごみ箱"
+
+#: rolodex.py
+msgid "Empty Bin"
+msgstr "ごみ箱を空にする"
+
+#: rolodex.py
+msgid "The bin is empty"
+msgstr "ごみ箱は空です"
+
+#: rolodex.py
+msgid "Deleted entries wait here until you empty the bin."
+msgstr "削除したエントリーは、ごみ箱を空にするまでここに残ります。"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Deleted: {date}"
+msgstr "削除日時: {date}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restore \"{name}\""
+msgstr "「{name}」を復元"
+
+#: rolodex.py
+msgid "Delete Forever"
+msgstr "完全に削除"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Delete \"{name}\" forever"
+msgstr "「{name}」を完全に削除"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restored \"{name}\""
+msgstr "「{name}」を復元しました"
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" is already in your entries"
+msgstr "「{name}」はすでにエントリーにあります"
+
+#: rolodex.py
+msgid "Empty the bin?"
+msgstr "ごみ箱を空にしますか？"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry will be deleted forever. This cannot be undone."
+msgid_plural "{n} entries will be deleted forever. This cannot be undone."
+msgstr[0] "{n} 件のエントリーを完全に削除します。この操作は元に戻せません。"
+
+#: rolodex.py
+msgid "Delete forever?"
+msgstr "完全に削除しますか？"
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" will be deleted forever. This cannot be undone."
+msgstr "「{name}」を完全に削除します。この操作は元に戻せません。"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry deleted forever"
+msgid_plural "{n} entries deleted forever"
+msgstr[0] "{n} 件のエントリーを完全に削除しました"
+
+#: rolodex.py
 msgid "Password Health"
 msgstr "パスワードの健全性"
 
@@ -1512,9 +1586,5 @@ msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "この設定を保存できませんでした。Tinbox を閉じるまでは適用されます。"
 
 #, python-brace-format
-#~ msgid "Delete \"{name}\"? This cannot be undone."
-#~ msgstr "「{name}」を削除しますか？この操作は元に戻せません。"
-
-#, python-brace-format
-#~ msgid "Delete {names}? This cannot be undone."
-#~ msgstr "{names}を削除しますか？この操作は元に戻せません。"
+#~ msgid "Delete {names}?"
+#~ msgstr "{names} を削除しますか？"

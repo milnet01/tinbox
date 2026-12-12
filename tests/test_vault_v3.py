@@ -126,3 +126,77 @@ def test_INV19_pre_v3_copy_is_kept_and_never_rotated(tmp_path):
     assert open(kept, "rb").read() == v2_bytes
     # With no vault file there is nothing to keep, and that is not a failure.
     assert rolodex.keep_pre_v3_copy(str(tmp_path / "gone.vault")) is None
+
+
+# --- ROLO-0117: the recycle bin (INV-6 to INV-8) ---------------------------------------------
+
+
+def _risky_vault():
+    """One entry every live reader reports: weak password, http:// address, no 2FA, stale."""
+    vault = rolodex.migrate_vault({"version": 2, "categories": ["Games"], "entries": {}})
+    eid = rolodex.add_entry(vault, "Steam", [
+        {"label": "Password", "value": "abc", "sensitive": True},
+        {"label": "URL", "value": "http://store.example", "sensitive": False}],
+        category="Games")
+    vault["entries"][eid]["tags"] = ["games"]
+    vault["entries"][eid]["expires"] = (datetime.now(timezone.utc) + timedelta(days=3)).strftime("%Y-%m-%d")
+    vault["entries"][eid]["modified"] = "2015-01-01T00:00:00+00:00"
+    return vault, eid
+
+
+def test_INV6_a_trashed_entry_is_in_no_live_view():
+    vault, eid = _risky_vault()
+    # Each reader sees the entry while it is live, so the empty results below mean something.
+    assert rolodex.audit_passwords(vault) and rolodex.search_entries(vault, "steam")
+    assert rolodex.trash_entries(vault, [eid]) == [eid]
+    assert rolodex.search_entries(vault, "steam") == []
+    assert rolodex.search_entries(vault, "") == []
+    assert rolodex.list_entries(vault) == []
+    assert rolodex.entries_by_category(vault).get("Games", []) == []
+    assert rolodex.audit_passwords(vault) == []
+    assert all(v == [] for v in rolodex.audit_entries(vault).values())
+    assert "Steam" not in rolodex.export_csv(vault)
+    assert rolodex.duplicate_flags(vault, [{"name": "Steam"}]) == [False]
+    # all_tags (ROLO-0119) and expiring_entries (ROLO-0120) join this list when they exist.
+
+
+def test_INV7_restore_from_trash_returns_the_entry_whole():
+    vault, eid = _risky_vault()
+    before = copy.deepcopy(vault["entries"][eid])
+    assert rolodex.trash_entries(vault, [eid, "no-such-id"]) == [eid]
+    assert eid not in vault["entries"]
+    assert vault["trash"][eid]["deleted"], "trash_entries stamps when"
+    assert rolodex.restore_from_trash(vault, [eid]) == 1
+    assert vault["entries"][eid] == before and eid not in vault["trash"]
+
+    # A category deleted while the entry sat in the bin is not revived.
+    rolodex.trash_entries(vault, [eid])
+    rolodex.delete_category(vault, "Games")
+    assert rolodex.restore_from_trash(vault, [eid]) == 1
+    assert vault["entries"][eid]["category"] == ""
+    assert "Games" not in vault["categories"]
+
+    # An id already live is skipped and its bin copy stays put.
+    rolodex.trash_entries(vault, [eid])
+    vault["entries"][eid] = {"name": "Live one"}
+    assert rolodex.restore_from_trash(vault, [eid]) == 0
+    assert vault["entries"][eid] == {"name": "Live one"} and eid in vault["trash"]
+
+
+def test_INV8_the_bin_keeps_old_deletions(tmp_path):
+    vault, eid = _risky_vault()
+    rolodex.trash_entries(vault, [eid])
+    ten_years_ago = (datetime.now(timezone.utc) - timedelta(days=3653)).isoformat()
+    vault["trash"][eid]["deleted"] = ten_years_ago
+    path = str(tmp_path / "v.vault")
+    salt = os.urandom(16)
+    rolodex.save_vault(vault, PW, salt, path)
+    loaded = rolodex.migrate_vault(rolodex.load_vault(PW, path)[0])
+    assert loaded["trash"][eid]["deleted"] == ten_years_ago
+
+    # purge_trash is the one way out: by id, then everything.
+    other = rolodex.add_entry(loaded, "Other", [])
+    rolodex.trash_entries(loaded, [other])
+    assert rolodex.purge_trash(loaded, [eid, "no-such-id"]) == 1
+    assert list(loaded["trash"]) == [other]
+    assert rolodex.purge_trash(loaded) == 1 and loaded["trash"] == {}

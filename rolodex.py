@@ -1187,25 +1187,42 @@ def update_entry(vault: dict, entry_id: str, name: str | None = None,
     entry["modified"] = now_iso()
 
 
-def delete_entries(vault: dict, entry_ids: list[str]) -> dict[str, dict]:
-    """Remove the entries with these ids and return them by id, for restore_entries
-    (ROLO-0013). An id not in the vault is skipped."""
-    return {eid: vault["entries"].pop(eid) for eid in entry_ids if eid in vault["entries"]}
-
-
-def restore_entries(vault: dict, removed: dict[str, dict]) -> int:
-    """Put back what delete_entries removed, unchanged; returns how many came back. An id
-    already in the vault is skipped. An entry whose category has since been deleted comes
-    back uncategorised rather than reviving the category."""
-    restored = 0
-    for eid, entry in removed.items():
+def trash_entries(vault: dict, entry_ids: list[str]) -> list[str]:
+    """Move these entries to the recycle bin, stamping when (ROLO-0117); returns the ids moved.
+    An id not among the live entries is skipped."""
+    moved = []
+    when = now_iso()
+    for eid in entry_ids:
         if eid in vault["entries"]:
+            entry = vault["entries"].pop(eid)
+            entry["deleted"] = when
+            vault["trash"][eid] = entry
+            moved.append(eid)
+    return moved
+
+
+def restore_from_trash(vault: dict, entry_ids: list[str]) -> int:
+    """Move these entries from the bin back to the live list, unchanged but for `deleted`;
+    returns how many came back. An id already live is skipped and stays in the bin. An entry
+    whose category has since been deleted comes back uncategorised rather than reviving it."""
+    restored = 0
+    for eid in entry_ids:
+        if eid not in vault["trash"] or eid in vault["entries"]:
             continue
+        entry = vault["trash"].pop(eid)
+        entry.pop("deleted", None)
         if entry.get("category") and entry["category"] not in vault["categories"]:
             entry["category"] = ""
         vault["entries"][eid] = entry
         restored += 1
     return restored
+
+
+def purge_trash(vault: dict, entry_ids: list[str] | None = None) -> int:
+    """Delete these entries from the bin for good, or every entry when *entry_ids* is None;
+    returns how many went. The only code that removes from the bin (ROLO-0116 INV-8)."""
+    ids = list(vault["trash"]) if entry_ids is None else entry_ids
+    return sum(vault["trash"].pop(eid, None) is not None for eid in ids)
 
 
 def _entry_search_texts(entry: dict) -> list[str]:
@@ -3476,6 +3493,7 @@ class MainWindow(Adw.ApplicationWindow):
         menu.append(_("Preferences..."), "win.preferences")
         menu.append(_("Password health..."), "win.health")
         menu.append(_("Manage categories..."), "win.manage-categories")
+        menu.append(_("Recycle bin..."), "win.recycle-bin")
         menu.append(_("Import from text file..."), "win.import")
         menu.append(_("Import from CSV file..."), "win.import-csv")
         menu.append(_("Backup vault..."), "win.backup")
@@ -3499,6 +3517,7 @@ class MainWindow(Adw.ApplicationWindow):
         for name, callback in [
             ("health", self._on_password_health),
             ("manage-categories", self._on_manage_categories),
+            ("recycle-bin", self._on_recycle_bin),
             ("import", self._on_import),
             ("import-csv", self._on_import_csv),
             ("backup", self._on_backup),
@@ -4671,7 +4690,8 @@ class MainWindow(Adw.ApplicationWindow):
     def _on_delete(self, btn, entry_id):
         entry = self.vault["entries"][entry_id]
         self._confirm_destructive(_("Delete entry?"),
-                                  _('Delete "{name}"?').format(name=entry["name"]),
+                                  _('"{name}" will move to the recycle bin.').format(
+                                      name=entry["name"]),
                                   "delete", _("Delete"), self._on_delete_response, entry_id)
 
     def _confirm_destructive(self, heading, body, action, action_label, on_response, *payload):
@@ -4703,19 +4723,19 @@ class MainWindow(Adw.ApplicationWindow):
         self._confirm_destructive(
             ngettext("Delete {n} entry?", "Delete {n} entries?", len(ids)).format(n=len(ids)),
             # Translators: {names} is a list of quoted entry names.
-            _("Delete {names}?").format(names=shown),
+            _("{names} will move to the recycle bin.").format(names=shown),
             "delete", _("Delete"), self._on_bulk_delete_response, ids)
 
     def _on_bulk_delete_response(self, dialog, response, entry_ids):
         if response != "delete" or self.vault is None:
             return
-        removed = delete_entries(self.vault, entry_ids)
+        moved = trash_entries(self.vault, entry_ids)
         self._save()
         self._current_entry_id = None
         self.detail_stack.set_visible_child_name("empty")
         self._refresh_list()
         self._toast_undo(ngettext("{n} entry deleted", "{n} entries deleted",
-                                  len(removed)).format(n=len(removed)), self.vault, removed)
+                                  len(moved)).format(n=len(moved)), self.vault, moved)
 
     def _on_bulk_move(self, btn):
         ids = self._selected_entry_ids()
@@ -4730,32 +4750,39 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _on_delete_response(self, dialog, response, entry_id):
         if response == "delete":
-            removed = delete_entries(self.vault, [entry_id])
+            moved = trash_entries(self.vault, [entry_id])
             self._save()
             self._current_entry_id = None
             self.detail_stack.set_visible_child_name("empty")
             self._refresh_list()
-            self._toast_undo(_("Entry deleted"), self.vault, removed)
+            self._toast_undo(_("Entry deleted"), self.vault, moved)
 
     def _drop_undo(self):
-        """Dismiss a pending Undo toast and drop it: its closure holds the vault and the deleted
-        entries, which a lock or a restore must not leave reachable (ROLO-0013)."""
-        toast = getattr(self, "_last_undo_toast", None)
-        if toast is not None:
+        """Dismiss a pending Undo toast and drop it: its closure holds the vault, which a lock
+        or a restore must not leave reachable (ROLO-0013). Every pending one: a second delete
+        inside the toast's lifetime queues a second toast behind the first."""
+        for toast in list(getattr(self, "_undo_toasts", [])):   # dismissing edits the list
             toast.dismiss()
+        self._undo_toasts = []
         self._last_undo_toast = None
 
-    def _toast_undo(self, message, vault, removed):
-        """Report a delete with an Undo button that puts *removed* back into *vault*."""
-        self._last_undo_toast = show_undo_toast(
-            self._toast_overlay, message, lambda: self._undo_delete(vault, removed))
+    def _toast_undo(self, message, vault, entry_ids):
+        """Report a delete with an Undo button that takes *entry_ids* back out of *vault*'s bin."""
+        toast = show_undo_toast(
+            self._toast_overlay, message, lambda: self._undo_delete(vault, entry_ids))
+        self._undo_toasts = [*getattr(self, "_undo_toasts", []), toast]
+        toast.connect("dismissed", lambda t: self._undo_toasts.remove(t)
+                      if t in self._undo_toasts else None)
+        self._last_undo_toast = toast
 
-    def _undo_delete(self, vault, removed):
+    def _undo_delete(self, vault, entry_ids):
         """Undo only into the vault the entries left: after a lock or a restore, self.vault is
-        another object (or None), and putting them there would mix two vaults (ROLO-0013)."""
+        another object (or None), and restoring there would act on the wrong vault (ROLO-0013)."""
         if self.vault is not vault:
             return
-        n = restore_entries(vault, removed)
+        n = restore_from_trash(vault, entry_ids)
+        if not n:   # the bin window already restored or purged them
+            return
         self._save()
         self._refresh_list()
         self._toast(ngettext("{n} entry restored", "{n} entries restored", n).format(n=n))
@@ -5125,6 +5152,9 @@ class MainWindow(Adw.ApplicationWindow):
     def _on_manage_categories(self, *_args):
         dialog = ManageCategoriesDialog(self)
         dialog.present(self)
+
+    def _on_recycle_bin(self, *_args):
+        RecycleBinDialog(self).present(self)
 
     def _move_entry_to_category(self, entry_id, category):
         """Move an entry to a category ('' = Uncategorised). Saves vault."""
@@ -6797,6 +6827,116 @@ row.entry {
     box-shadow: 0 0 8px alpha(@rolo_accent, 0.3);
 }
 """
+
+
+class RecycleBinDialog(Adw.Dialog):
+    """The deleted entries, newest first, each with Restore and Delete Forever, plus Empty Bin
+    (ROLO-0117). The bin itself is vault["trash"]; this only lists and acts on it."""
+
+    def __init__(self, main_win):
+        super().__init__()
+        self.main_win = main_win
+        header, clamp = make_dialog_scaffold(
+            self, _("Recycle Bin"), width=460, height=520, clamp_max=440, margin=16, scrolled=True)
+        # Its own toast overlay, as ManageCategoriesDialog has: the main window's sits under
+        # this dialog, so its toasts would stay hidden until the dialog closed.
+        toolbar = self.get_child()
+        self.set_child(None)
+        self._toast_overlay = Adw.ToastOverlay(child=toolbar)
+        self.set_child(self._toast_overlay)
+        self.empty_btn = Gtk.Button(label=_("Empty Bin"))
+        self.empty_btn.add_css_class("destructive-action")
+        self.empty_btn.connect("clicked", lambda _b: self._confirm_purge(None))
+        header.pack_end(self.empty_btn)
+        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        clamp.set_child(self.box)
+        self._rebuild()
+
+    _toast = MainWindow._toast   # reads only self._toast_overlay, which this dialog has
+
+    def _rebuild(self):
+        clear_container(self.box)
+        trash = self.main_win.vault["trash"]
+        self.empty_btn.set_sensitive(bool(trash))
+        if not trash:
+            self.box.append(Adw.StatusPage(
+                icon_name="user-trash-symbolic", title=_("The bin is empty"),
+                description=_("Deleted entries wait here until you empty the bin.")))
+            return
+        listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        listbox.add_css_class("boxed-list")
+        newest_first = sorted(trash.items(), key=lambda kv: str(kv[1].get("deleted") or ""),
+                              reverse=True)
+        for eid, entry in newest_first:
+            # str(): a hand-edited vault can hold anything here, and one bad entry must not stop
+            # the bin opening, which would strand every other entry in it.
+            when = str(entry.get("deleted") or "")[:16].replace("T", " ")
+            # Row titles are Pango markup, so a name like "AT&T" must be escaped.
+            name = str(entry.get("name", ""))
+            row = Adw.ActionRow(title=GLib.markup_escape_text(name),
+                                subtitle=GLib.markup_escape_text(
+                                    _("Deleted: {date}").format(date=when)))
+            restore_btn = a11y_label(
+                Gtk.Button(icon_name="edit-undo-symbolic", valign=Gtk.Align.CENTER,
+                           tooltip_text=_("Restore")),
+                _('Restore "{name}"').format(name=name))
+            restore_btn.add_css_class("flat")
+            restore_btn.connect("clicked", lambda _b, e=eid: self._restore(e))
+            purge_btn = a11y_label(
+                Gtk.Button(icon_name="edit-delete-symbolic", valign=Gtk.Align.CENTER,
+                           tooltip_text=_("Delete Forever")),
+                _('Delete "{name}" forever').format(name=name))
+            purge_btn.add_css_class("flat")
+            purge_btn.connect("clicked", lambda _b, e=eid: self._confirm_purge([e]))
+            row.add_suffix(restore_btn)
+            row.add_suffix(purge_btn)
+            listbox.append(row)
+        self.box.append(listbox)
+
+    def _restore(self, entry_id):
+        win = self.main_win
+        name = win.vault["trash"][entry_id]["name"]
+        if restore_from_trash(win.vault, [entry_id]):
+            saved = win._save()   # a failed save reports itself
+            win._refresh_list(select_id=entry_id)
+            if saved:
+                self._toast(_('Restored "{name}"').format(name=name))
+        else:
+            # The only way restore skips: a live entry already has this id.
+            self._toast(_('"{name}" is already in your entries').format(name=name))
+        self._rebuild()
+
+    def _confirm_purge(self, entry_ids):
+        """Ask before deleting for good; None means everything in the bin."""
+        trash = self.main_win.vault["trash"]
+        if entry_ids is None:
+            n = len(trash)
+            heading = _("Empty the bin?")
+            body = ngettext("{n} entry will be deleted forever. This cannot be undone.",
+                            "{n} entries will be deleted forever. This cannot be undone.",
+                            n).format(n=n)
+        else:
+            heading = _("Delete forever?")
+            body = _('"{name}" will be deleted forever. This cannot be undone.').format(
+                name=trash[entry_ids[0]]["name"])
+        dialog = Adw.AlertDialog(heading=heading, body=body)
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("purge", _("Delete Forever"))
+        dialog.set_response_appearance("purge", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_default_response("cancel")
+        dialog.set_close_response("cancel")
+        dialog.connect("response", self._on_purge_response, entry_ids)
+        dialog.present(self)
+
+    def _on_purge_response(self, _dialog, response, entry_ids):
+        win = self.main_win
+        if response != "purge" or win.vault is None:
+            return
+        n = purge_trash(win.vault, entry_ids)
+        if win._save():   # a failed save reports itself
+            self._toast(ngettext("{n} entry deleted forever", "{n} entries deleted forever",
+                                 n).format(n=n))
+        self._rebuild()
 
 
 class PasswordHealthDialog(Adw.Dialog):

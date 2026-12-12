@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 09:27+0200\n"
+"POT-Creation-Date: 2026-12-12 09:37+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -385,6 +385,10 @@ msgid "Manage categories..."
 msgstr "إدارة الفئات..."
 
 #: rolodex.py
+msgid "Recycle bin..."
+msgstr "سلة المحذوفات..."
+
+#: rolodex.py
 msgid "Import from text file..."
 msgstr "استيراد من ملف نصي..."
 
@@ -724,8 +728,8 @@ msgstr "أتحذف المدخل؟"
 
 #: rolodex.py
 #, python-brace-format
-msgid "Delete \"{name}\"?"
-msgstr "هل تريد حذف \"{name}\"؟"
+msgid "\"{name}\" will move to the recycle bin."
+msgstr "سيُنقل «{name}» إلى سلة المحذوفات."
 
 #. Translators: one entry's name inside a list of names, quoted.
 #: rolodex.py
@@ -764,8 +768,8 @@ msgstr[5] "أتحذف {n} مدخل؟"
 #. Translators: {names} is a list of quoted entry names.
 #: rolodex.py
 #, python-brace-format
-msgid "Delete {names}?"
-msgstr "هل تريد حذف {names}؟"
+msgid "{names} will move to the recycle bin."
+msgstr "ستُنقل {names} إلى سلة المحذوفات."
 
 #: rolodex.py
 #, python-brace-format
@@ -1459,6 +1463,86 @@ msgid "Skipping Tinbox {version}"
 msgstr "تخطي Tinbox {version}"
 
 #: rolodex.py
+msgid "Recycle Bin"
+msgstr "سلة المحذوفات"
+
+#: rolodex.py
+msgid "Empty Bin"
+msgstr "إفراغ السلة"
+
+#: rolodex.py
+msgid "The bin is empty"
+msgstr "السلة فارغة"
+
+#: rolodex.py
+msgid "Deleted entries wait here until you empty the bin."
+msgstr "تبقى المدخلات المحذوفة هنا حتى تُفرغ السلة."
+
+#: rolodex.py
+#, python-brace-format
+msgid "Deleted: {date}"
+msgstr "حُذف: {date}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restore \"{name}\""
+msgstr "استعادة «{name}»"
+
+#: rolodex.py
+msgid "Delete Forever"
+msgstr "حذف نهائي"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Delete \"{name}\" forever"
+msgstr "حذف «{name}» نهائيًا"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restored \"{name}\""
+msgstr "استُعيد «{name}»"
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" is already in your entries"
+msgstr "«{name}» موجود بالفعل في مدخلاتك"
+
+#: rolodex.py
+msgid "Empty the bin?"
+msgstr "أتُفرغ السلة؟"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry will be deleted forever. This cannot be undone."
+msgid_plural "{n} entries will be deleted forever. This cannot be undone."
+msgstr[0] "سيُحذف {n} مدخل نهائيًا. لا يمكن التراجع عن هذا."
+msgstr[1] "سيُحذف {n} مدخل نهائيًا. لا يمكن التراجع عن هذا."
+msgstr[2] "سيُحذف {n} مدخلان نهائيًا. لا يمكن التراجع عن هذا."
+msgstr[3] "ستُحذف {n} مدخلات نهائيًا. لا يمكن التراجع عن هذا."
+msgstr[4] "سيُحذف {n} مدخلًا نهائيًا. لا يمكن التراجع عن هذا."
+msgstr[5] "سيُحذف {n} مدخل نهائيًا. لا يمكن التراجع عن هذا."
+
+#: rolodex.py
+msgid "Delete forever?"
+msgstr "أتحذفه نهائيًا؟"
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" will be deleted forever. This cannot be undone."
+msgstr "سيُحذف «{name}» نهائيًا. لا يمكن التراجع عن هذا."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry deleted forever"
+msgid_plural "{n} entries deleted forever"
+msgstr[0] "حُذف {n} مدخل نهائيًا"
+msgstr[1] "حُذف {n} مدخل نهائيًا"
+msgstr[2] "حُذف {n} مدخلان نهائيًا"
+msgstr[3] "حُذفت {n} مدخلات نهائيًا"
+msgstr[4] "حُذف {n} مدخلًا نهائيًا"
+msgstr[5] "حُذف {n} مدخل نهائيًا"
+
+#: rolodex.py
 msgid "Password Health"
 msgstr "سلامة كلمات المرور"
 
@@ -1600,9 +1684,5 @@ msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "تعذّر حفظ هذا الإعداد. سيبقى ساريًا حتى يُغلق Tinbox."
 
 #, python-brace-format
-#~ msgid "Delete \"{name}\"? This cannot be undone."
-#~ msgstr "أتحذف «{name}»؟ لا يمكن التراجع عن هذا."
-
-#, python-brace-format
-#~ msgid "Delete {names}? This cannot be undone."
-#~ msgstr "أتحذف {names}؟ لا يمكن التراجع عن هذا."
+#~ msgid "Delete {names}?"
+#~ msgstr "هل تريد حذف {names}؟"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 09:27+0200\n"
+"POT-Creation-Date: 2026-12-12 09:37+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -382,6 +382,10 @@ msgid "Manage categories..."
 msgstr "Gestionar categorías…"
 
 #: rolodex.py
+msgid "Recycle bin..."
+msgstr "Papelera..."
+
+#: rolodex.py
 msgid "Import from text file..."
 msgstr "Importar desde archivo de texto…"
 
@@ -473,7 +477,8 @@ msgstr "La bóveda no se escribió en el disco: {error}"
 #: rolodex.py
 #, python-brace-format
 msgid "a copy of the vault in its old layout could not be kept ({error})"
-msgstr "no se pudo guardar una copia de la bóveda con su formato antiguo ({error})"
+msgstr ""
+"no se pudo guardar una copia de la bóveda con su formato antiguo ({error})"
 
 #: rolodex.py
 #, python-brace-format
@@ -711,8 +716,8 @@ msgstr "¿Eliminar la entrada?"
 
 #: rolodex.py
 #, python-brace-format
-msgid "Delete \"{name}\"?"
-msgstr "¿Eliminar «{name}»?"
+msgid "\"{name}\" will move to the recycle bin."
+msgstr "«{name}» se moverá a la papelera."
 
 #. Translators: one entry's name inside a list of names, quoted.
 #: rolodex.py
@@ -743,8 +748,8 @@ msgstr[1] "¿Eliminar {n} entradas?"
 #. Translators: {names} is a list of quoted entry names.
 #: rolodex.py
 #, python-brace-format
-msgid "Delete {names}?"
-msgstr "¿Eliminar {names}?"
+msgid "{names} will move to the recycle bin."
+msgstr "{names} se moverán a la papelera."
 
 #: rolodex.py
 #, python-brace-format
@@ -1407,6 +1412,78 @@ msgid "Skipping Tinbox {version}"
 msgstr "Se omitirá Tinbox {version}"
 
 #: rolodex.py
+msgid "Recycle Bin"
+msgstr "Papelera"
+
+#: rolodex.py
+msgid "Empty Bin"
+msgstr "Vaciar papelera"
+
+#: rolodex.py
+msgid "The bin is empty"
+msgstr "La papelera está vacía"
+
+#: rolodex.py
+msgid "Deleted entries wait here until you empty the bin."
+msgstr "Las entradas eliminadas esperan aquí hasta que vacíes la papelera."
+
+#: rolodex.py
+#, python-brace-format
+msgid "Deleted: {date}"
+msgstr "Eliminada: {date}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restore \"{name}\""
+msgstr "Restaurar «{name}»"
+
+#: rolodex.py
+msgid "Delete Forever"
+msgstr "Eliminar para siempre"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Delete \"{name}\" forever"
+msgstr "Eliminar «{name}» para siempre"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restored \"{name}\""
+msgstr "«{name}» restaurada"
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" is already in your entries"
+msgstr "«{name}» ya está en tus entradas"
+
+#: rolodex.py
+msgid "Empty the bin?"
+msgstr "¿Vaciar la papelera?"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry will be deleted forever. This cannot be undone."
+msgid_plural "{n} entries will be deleted forever. This cannot be undone."
+msgstr[0] "{n} entrada se eliminará para siempre. Esto no se puede deshacer."
+msgstr[1] "{n} entradas se eliminarán para siempre. Esto no se puede deshacer."
+
+#: rolodex.py
+msgid "Delete forever?"
+msgstr "¿Eliminar para siempre?"
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" will be deleted forever. This cannot be undone."
+msgstr "«{name}» se eliminará para siempre. Esto no se puede deshacer."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry deleted forever"
+msgid_plural "{n} entries deleted forever"
+msgstr[0] "{n} entrada eliminada para siempre"
+msgstr[1] "{n} entradas eliminadas para siempre"
+
+#: rolodex.py
 msgid "Password Health"
 msgstr "Salud de las contraseñas"
 
@@ -1535,9 +1612,5 @@ msgstr ""
 "No se pudo guardar este ajuste. Se aplicará hasta que se cierre Tinbox."
 
 #, python-brace-format
-#~ msgid "Delete \"{name}\"? This cannot be undone."
-#~ msgstr "¿Eliminar \"{name}\"? Esto no se puede deshacer."
-
-#, python-brace-format
-#~ msgid "Delete {names}? This cannot be undone."
-#~ msgstr "¿Eliminar {names}? Esto no se puede deshacer."
+#~ msgid "Delete {names}?"
+#~ msgstr "¿Eliminar {names}?"

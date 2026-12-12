@@ -290,15 +290,15 @@ def test_entries_by_category_groups_and_treats_orphans_as_uncategorised():
 
 
 def test_ROLO0013_deleted_entries_come_back_whole():
-    vault = {"version": 2, "categories": ["Games", "Work"], "entries": {}}
+    vault = rolodex.migrate_vault({"version": 2, "categories": ["Games", "Work"], "entries": {}})
     a = rolodex.add_entry(vault, "Steam", [{"label": "Password", "value": "x", "sensitive": True}],
                           category="Games")
     b = rolodex.add_entry(vault, "VPN", [], category="Work")
     before = {k: dict(v) for k, v in vault["entries"].items()}
-    removed = rolodex.delete_entries(vault, [a, b, "no-such-id"])
-    assert vault["entries"] == {} and set(removed) == {a, b}
+    moved = rolodex.trash_entries(vault, [a, b, "no-such-id"])
+    assert vault["entries"] == {} and set(moved) == {a, b}
     rolodex.delete_category(vault, "Work")           # gone while the undo was pending
-    assert rolodex.restore_entries(vault, removed) == 2
+    assert rolodex.restore_from_trash(vault, moved) == 2
     assert vault["entries"][a] == before[a]
     assert vault["entries"][b]["category"] == "", "a category that no longer exists is not revived"
 

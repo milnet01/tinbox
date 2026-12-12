@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 09:27+0200\n"
+"POT-Creation-Date: 2026-12-12 09:37+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -386,6 +386,10 @@ msgid "Manage categories..."
 msgstr "Kategorien verwalten ..."
 
 #: rolodex.py
+msgid "Recycle bin..."
+msgstr "Papierkorb..."
+
+#: rolodex.py
 msgid "Import from text file..."
 msgstr "Aus Textdatei importieren ..."
 
@@ -477,7 +481,8 @@ msgstr "Der Tresor wurde nicht auf den Datenträger geschrieben: {error}"
 #: rolodex.py
 #, python-brace-format
 msgid "a copy of the vault in its old layout could not be kept ({error})"
-msgstr "eine Kopie des Tresors im alten Format konnte nicht angelegt werden ({error})"
+msgstr ""
+"eine Kopie des Tresors im alten Format konnte nicht angelegt werden ({error})"
 
 #: rolodex.py
 #, python-brace-format
@@ -717,8 +722,8 @@ msgstr "Eintrag löschen?"
 
 #: rolodex.py
 #, python-brace-format
-msgid "Delete \"{name}\"?"
-msgstr "„{name}“ löschen?"
+msgid "\"{name}\" will move to the recycle bin."
+msgstr "„{name}“ wird in den Papierkorb verschoben."
 
 #. Translators: one entry's name inside a list of names, quoted.
 #: rolodex.py
@@ -749,8 +754,8 @@ msgstr[1] "{n} Einträge löschen?"
 #. Translators: {names} is a list of quoted entry names.
 #: rolodex.py
 #, python-brace-format
-msgid "Delete {names}?"
-msgstr "{names} löschen?"
+msgid "{names} will move to the recycle bin."
+msgstr "{names} werden in den Papierkorb verschoben."
 
 #: rolodex.py
 #, python-brace-format
@@ -1413,6 +1418,78 @@ msgid "Skipping Tinbox {version}"
 msgstr "Tinbox {version} wird übersprungen"
 
 #: rolodex.py
+msgid "Recycle Bin"
+msgstr "Papierkorb"
+
+#: rolodex.py
+msgid "Empty Bin"
+msgstr "Papierkorb leeren"
+
+#: rolodex.py
+msgid "The bin is empty"
+msgstr "Der Papierkorb ist leer"
+
+#: rolodex.py
+msgid "Deleted entries wait here until you empty the bin."
+msgstr "Gelöschte Einträge bleiben hier, bis Sie den Papierkorb leeren."
+
+#: rolodex.py
+#, python-brace-format
+msgid "Deleted: {date}"
+msgstr "Gelöscht: {date}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restore \"{name}\""
+msgstr "„{name}“ wiederherstellen"
+
+#: rolodex.py
+msgid "Delete Forever"
+msgstr "Endgültig löschen"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Delete \"{name}\" forever"
+msgstr "„{name}“ endgültig löschen"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restored \"{name}\""
+msgstr "„{name}“ wiederhergestellt"
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" is already in your entries"
+msgstr "„{name}“ ist bereits in Ihren Einträgen"
+
+#: rolodex.py
+msgid "Empty the bin?"
+msgstr "Papierkorb leeren?"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry will be deleted forever. This cannot be undone."
+msgid_plural "{n} entries will be deleted forever. This cannot be undone."
+msgstr[0] "{n} Eintrag wird endgültig gelöscht. Dies kann nicht rückgängig gemacht werden."
+msgstr[1] "{n} Einträge werden endgültig gelöscht. Dies kann nicht rückgängig gemacht werden."
+
+#: rolodex.py
+msgid "Delete forever?"
+msgstr "Endgültig löschen?"
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" will be deleted forever. This cannot be undone."
+msgstr "„{name}“ wird endgültig gelöscht. Dies kann nicht rückgängig gemacht werden."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry deleted forever"
+msgid_plural "{n} entries deleted forever"
+msgstr[0] "{n} Eintrag endgültig gelöscht"
+msgstr[1] "{n} Einträge endgültig gelöscht"
+
+#: rolodex.py
 msgid "Password Health"
 msgstr "Passwortzustand"
 
@@ -1543,9 +1620,5 @@ msgstr ""
 "beendet wird."
 
 #, python-brace-format
-#~ msgid "Delete \"{name}\"? This cannot be undone."
-#~ msgstr "„{name}“ löschen? Dies kann nicht rückgängig gemacht werden."
-
-#, python-brace-format
-#~ msgid "Delete {names}? This cannot be undone."
-#~ msgstr "{names} löschen? Dies kann nicht rückgängig gemacht werden."
+#~ msgid "Delete {names}?"
+#~ msgstr "{names} löschen?"

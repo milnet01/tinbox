@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 09:27+0200\n"
+"POT-Creation-Date: 2026-12-12 09:37+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -373,6 +373,10 @@ msgid "Manage categories..."
 msgstr ""
 
 #: rolodex.py
+msgid "Recycle bin..."
+msgstr ""
+
+#: rolodex.py
 msgid "Import from text file..."
 msgstr ""
 
@@ -684,7 +688,7 @@ msgstr ""
 
 #: rolodex.py
 #, python-brace-format
-msgid "Delete \"{name}\"?"
+msgid "\"{name}\" will move to the recycle bin."
 msgstr ""
 
 #. Translators: one entry's name inside a list of names, quoted.
@@ -716,7 +720,7 @@ msgstr[1] ""
 #. Translators: {names} is a list of quoted entry names.
 #: rolodex.py
 #, python-brace-format
-msgid "Delete {names}?"
+msgid "{names} will move to the recycle bin."
 msgstr ""
 
 #: rolodex.py
@@ -1356,6 +1360,78 @@ msgstr ""
 #, python-brace-format
 msgid "Skipping Tinbox {version}"
 msgstr ""
+
+#: rolodex.py
+msgid "Recycle Bin"
+msgstr ""
+
+#: rolodex.py
+msgid "Empty Bin"
+msgstr ""
+
+#: rolodex.py
+msgid "The bin is empty"
+msgstr ""
+
+#: rolodex.py
+msgid "Deleted entries wait here until you empty the bin."
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Deleted: {date}"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restore \"{name}\""
+msgstr ""
+
+#: rolodex.py
+msgid "Delete Forever"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Delete \"{name}\" forever"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restored \"{name}\""
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" is already in your entries"
+msgstr ""
+
+#: rolodex.py
+msgid "Empty the bin?"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry will be deleted forever. This cannot be undone."
+msgid_plural "{n} entries will be deleted forever. This cannot be undone."
+msgstr[0] ""
+msgstr[1] ""
+
+#: rolodex.py
+msgid "Delete forever?"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" will be deleted forever. This cannot be undone."
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry deleted forever"
+msgid_plural "{n} entries deleted forever"
+msgstr[0] ""
+msgstr[1] ""
 
 #: rolodex.py
 msgid "Password Health"
