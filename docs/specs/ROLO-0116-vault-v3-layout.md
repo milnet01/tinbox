@@ -23,8 +23,7 @@ Six queued items each add data to the vault, and today's shape has room for none
 
 1. `migrate_vault` stamps `version = 2` and refuses any int version above 2
    (`docs/specs/vault-format-and-crypto.md` INV-12). Each item adding its own key with no
-   version bump would write files a v2 reader opens and then silently drops data from on its
-   next save.
+   version bump would write files a v2 reader opens.
 2. Six items built separately would pick six migration steps, and the order they ship in would
    decide which vaults hold which keys.
 3. The recycle bin and history both keep secrets the user thinks are gone. Every reader of
@@ -79,7 +78,9 @@ Attachment = { "id": "<uuid4>", "name": str, "size": int, "added": ISO-8601,
                "data": str }                          # standard base64 of exactly size bytes
 ```
 
-`Field` is unchanged (`entries-and-fields.md` INV-3). A `Version`'s `modified` is the
+`Field` is unchanged (`entries-and-fields.md` INV-3). `add_entry`, which import also calls,
+writes the five new keys as `pinned: False`, `tags: []`, `expires: ""`, `history: []` and
+`attachments: []`, so every reader can index them directly. A `Version`'s `modified` is the
 stamp that version carried while it was current. A trashed entry keeps its history and
 attachments.
 
@@ -98,26 +99,25 @@ they carry today.
 
 ### 4.3 Migration
 
-`migrate_vault(vault)` keeps its v2 steps and its refusals, raises its refusal bound from 2 to
-`VAULT_VERSION`, and adds:
+`migrate_vault(vault)` raises its refusal bound from 2 to `VAULT_VERSION` and, beside that
+refusal and before any write, refuses a `trash` that is present and not a dict. Its v2
+per-entry backfill then runs over `entries` and `trash` alike, and these v3 steps follow:
 
 ```python
 trash = vault.setdefault("trash", {})
-if not isinstance(trash, dict):
-    raise ValueError(_("Vault contents are not a valid vault"))
 for entry in [*vault["entries"].values(), *trash.values()]:
-    # the v2 per-entry backfill already in migrate_vault runs on these too
     entry["pinned"] = entry.get("pinned") is True
     entry["tags"] = normalize_tags(entry.get("tags"))
-    entry.setdefault("expires", "")
+    if not isinstance(entry.get("expires"), str):
+        entry["expires"] = ""
     entry["history"] = [v for v in entry.get("history") or [] if isinstance(v, dict)]
     entry["attachments"] = [a for a in entry.get("attachments") or [] if isinstance(a, dict)]
 vault["version"] = VAULT_VERSION
 ```
 
 A non-list `history` or `attachments` reads as empty, as a non-list `fields` already does.
-`expires` is left as stored; `entry_expiry` (§ 4.6) decides what it means. Migration does not
-decode attachments.
+A string `expires` is left as stored; `entry_expiry` (§ 4.6) decides what it means.
+Migration does not decode attachments.
 
 ### 4.4 Recycle bin (ROLO-0117)
 
@@ -165,6 +165,9 @@ def expiring_entries(vault, today: datetime.date,
     # live entries whose expiry <= today + within_days, past ones included, soonest first
 ```
 
+`update_entry` gains `tags` and `expires` keyword arguments beside `category`. It stores
+`normalize_tags(tags)`, and like a category change they update `modified`. A tag filter matches by `casefold()`, the key `all_tags` lists by.
+
 `_entry_search_texts` adds each tag. It reads no history and no attachment.
 
 ### 4.7 Attachments (ROLO-0121)
@@ -189,15 +192,15 @@ The tests below are written with the code; none can run before it exists.
 
 - **INV-1** — After `migrate_vault`, the vault has `version == 3` and a dict `trash`, and every
   entry in `entries` and `trash` has `pinned` (bool), `tags` (list of str), `expires` (str),
-  `history` (list) and `attachments` (list).
+  `history` (list) and `attachments` (list). An entry `add_entry` creates has the same five keys.
   *Test:* `tests/test_vault_v3.py::test_INV1_migrate_gives_every_entry_the_v3_keys`, over a v2
-  vault, a v1 vault and a v3 vault missing keys.
+  vault, a v1 vault, a v3 vault missing keys, and an entry `add_entry` made.
   *Breaks when:* the backfill skips `trash`, so a trashed v3 entry missing `tags` raises
   `KeyError` on restore.
-- **INV-2** — Migrating a v2 vault changes no v2 value, and migrating twice equals migrating
-  once.
+- **INV-2** — Migrating a well-formed v2 vault changes no v2 value but `version`, and
+  migrating twice equals migrating once.
   *Test:* `tests/test_vault_v3.py::test_INV2_migrate_keeps_v2_data_and_is_idempotent`: deep-copy
-  a v2 fixture, migrate, compare every v2 key; migrate again, compare whole.
+  a v2 fixture, migrate, compare every v2 key but `version`; migrate again, compare whole.
   *Breaks when:* migration rewrites `modified`, or appends a second history copy on the
   second run.
 - **INV-3** — `migrate_vault` raises `ValueError` for an int `version` above 3, and for a
@@ -290,15 +293,16 @@ The tests below are written with the code; none can run before it exists.
 
 ## 6. Failure modes
 
-- **A v3 vault opened by an older build.** Every build that reads `VLT2` (1.7.0 on) has
+- **A v3 vault opened by an older build.** Every build that reads `VLT2` has
   INV-12's refusal, which has been in `migrate_vault` since 1.4.0
-  (`git tag --contains 5db68d2`): the unlock shows "written by a newer version of Tinbox". No
+  (`git tag --contains 5db68d2`): the unlock shows "written by a newer version". No
   build relabels a v3 vault as v2.
 - **A save fails mid-write.** `write_private_file` leaves the old file whole
   (`vault-format-and-crypto.md` INV-16). The first failed v3 save leaves a v2 file, which the
   next unlock migrates again.
 - **The user regrets the upgrade.** The pre-save `auto_backup` copy is v2 and restores in an
-  older build. Nothing converts v3 back to v2.
+  older build until `auto_backup`'s rotation (`AUTO_BACKUP_KEEP`, five copies) drops it.
+  Nothing converts v3 back to v2.
 - **A corrupt attachment.** `attachment_bytes` raises; the vault still opens, because migration
   never decodes attachments. ROLO-0121's UI reports that one file.
 - **Attachments near the cap.** Measured below (§ 13): saving stays near 0.1 s.
