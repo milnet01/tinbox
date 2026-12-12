@@ -35,8 +35,10 @@ class FakeApp:
     def __init__(self):
         self.opened = None
 
-    def open_main(self, vault, salt, password, path, key, lock=None, fingerprint=None):
+    def open_main(self, vault, salt, password, path, key, lock=None, fingerprint=None,
+                  read_version=None):
         self.opened = (vault, salt, password, path, key)
+        self.read_version = read_version
         self.lock = lock
         self.fingerprint = fingerprint
 
@@ -89,6 +91,19 @@ def test_ROLO0098_unlock_hands_the_fingerprint_it_read_to_the_main_window(app, t
                    read_at_unlock)
 
     assert dlg.app.fingerprint == read_at_unlock
+
+
+def test_ROLO0116_unlock_hands_the_version_read_before_migration(app, tmp_path):
+    """Unlock migrates before MainWindow exists, so the window cannot see the file's layout
+    itself; without this, a v2 vault's first save would keep no pre-v3 copy."""
+    dlg = rolodex.UnlockDialog(app, str(tmp_path / "v.vault"), is_new=False)
+    dlg.app = FakeApp()
+    dlg._unlock_ok({"version": 2, "categories": [], "entries": {}}, b"\x00" * 16, PW, b"k")
+    assert dlg.app.read_version == 2
+    assert dlg.app.opened[0]["version"] == rolodex.VAULT_VERSION
+    # A hand-edited null version is an old layout too, so its first save keeps the copy.
+    dlg._unlock_ok({"version": None, "categories": [], "entries": {}}, b"\x00" * 16, PW, b"k")
+    assert dlg.app.read_version == 1
 
 
 def test_ROLO0059_unlock_dialog_wipes_both_entries_after_creating_a_vault(app, tmp_path,
@@ -322,6 +337,7 @@ class _WriterWin:
         self.vault_path = path
         self._disk_fingerprint = rolodex.vault_fingerprint(path)
         self._last_auto_backup = None  # MainWindow.__init__ sets the same (ROLO-0115)
+        self._disk_version = rolodex.VAULT_VERSION  # and this (ROLO-0116)
 
 
 def test_ROLO0044_write_vault_refuses_when_the_file_changed_underneath(tmp_path):
@@ -1431,3 +1447,48 @@ def test_reveal_and_hide_keep_focus_on_the_button(app, tmp_path, monkeypatch):
         assert focus is _reveal_button(win), f"focus went to {focus!r}"
         assert focus.get_label() == label
     win.destroy()
+
+
+# --- ROLO-0116: the first save writes v3, keeping the old layout --------------------------
+
+
+def _v2_window(app, tmp_path, monkeypatch):
+    monkeypatch.setattr(rolodex, "CONFIG_FILE", str(tmp_path / "conf"))
+    path = str(tmp_path / "v.vault")
+    salt = os.urandom(16)
+    key = rolodex.derive_key(PW, salt)
+    vault = {"version": 2, "categories": [], "entries": {
+        "a": {"name": "Steam", "category": "", "fields": [], "notes": "",
+              "created": "2026-01-01T00:00:00+00:00", "modified": "2026-01-01T00:00:00+00:00"}}}
+    rolodex.save_vault_with_key(vault, key, salt, path)
+    return rolodex.MainWindow(app, vault, salt, PW, path, key), path
+
+
+def test_ROLO0116_first_save_writes_v3_and_backs_up_v2(app, tmp_path, monkeypatch):
+    win, path = _v2_window(app, tmp_path, monkeypatch)
+    assert win._save()
+    assert rolodex.load_vault_with_key(PW, path)[0]["version"] == 3
+    rotated = [p for p in (tmp_path / "auto-backups").iterdir() if "_auto_" in p.name]
+    assert len(rotated) == 1
+    assert rolodex.load_vault_with_key(PW, str(rotated[0]))[0]["version"] == 2
+    pre_v3 = tmp_path / "auto-backups" / "v_pre_v3.vault"
+    assert rolodex.load_vault_with_key(PW, str(pre_v3))[0]["version"] == 2
+
+
+def test_ROLO0116_no_save_without_the_pre_v3_copy(app, tmp_path, monkeypatch):
+    win, path = _v2_window(app, tmp_path, monkeypatch)
+    shown = []
+    monkeypatch.setattr(win, "_show_message", lambda *a: shown.append(a))
+    monkeypatch.setattr(win, "_toast", lambda *a: None)
+    before = open(path, "rb").read()
+    folder = tmp_path / "auto-backups"
+    folder.mkdir(mode=0o500)
+    try:
+        assert not win._save()
+    finally:
+        folder.chmod(0o700)
+    assert open(path, "rb").read() == before
+    assert shown and "old layout" in shown[0][1]
+    # Once the copy can be written, the save goes through.
+    assert win._save()
+    assert (folder / "v_pre_v3.vault").exists()

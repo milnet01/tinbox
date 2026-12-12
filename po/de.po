@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:21+0200\n"
+"POT-Creation-Date: 2026-12-12 09:27+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -473,6 +473,11 @@ msgstr "Speichern fehlgeschlagen"
 #, python-brace-format
 msgid "The vault was not written to disk: {error}"
 msgstr "Der Tresor wurde nicht auf den Datenträger geschrieben: {error}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "a copy of the vault in its old layout could not be kept ({error})"
+msgstr "eine Kopie des Tresors im alten Format konnte nicht angelegt werden ({error})"
 
 #: rolodex.py
 #, python-brace-format
@@ -963,7 +968,10 @@ msgstr "Master-Passwort geändert"
 msgid ""
 "Automatic backups made before the change still open with the old password. "
 "To remove them, delete the auto-backups folder beside your vault."
-msgstr "Automatische Sicherungen von vor der Änderung lassen sich weiterhin mit dem alten Passwort öffnen. Um sie zu entfernen, löschen Sie den Ordner auto-backups neben Ihrem Tresor."
+msgstr ""
+"Automatische Sicherungen von vor der Änderung lassen sich weiterhin mit dem "
+"alten Passwort öffnen. Um sie zu entfernen, löschen Sie den Ordner auto-"
+"backups neben Ihrem Tresor."
 
 #: rolodex.py
 msgid "Master password changed"

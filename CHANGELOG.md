@@ -34,6 +34,12 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Changed
 
+- **The vault file gets a new inside layout, ready for pins, a recycle bin, history, tags,
+  expiry dates and attachments.** (ROLO-0116)
+  The first save after updating converts it. Older Tinbox versions cannot open it after
+  that. Tinbox keeps a permanent copy of the old file in the `auto-backups` folder, named
+  `<vault name>_pre_v3.vault`, which older versions can open. If that copy cannot be
+  written, Tinbox does not save and tells you why.
 - **Long passwords rate higher.** (ROLO-0113)
   A password of 20 characters or more, with two kinds of character and no long run of one
   character, now rates Strong, so a word password no longer shows as Fair. Password Health uses

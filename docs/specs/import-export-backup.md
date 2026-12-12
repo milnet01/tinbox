@@ -97,6 +97,13 @@ ROLO-0115. `auto_backup` copies the vault file; `MainWindow._write_vault` decide
   leaked password is not told. Test:
   `test_ROLO0115_a_password_change_says_older_backups_keep_the_old_password`.
 
+- **INV-23** The first write of a vault whose file was read below layout v3 is preceded by a
+  permanent copy, `auto-backups/<stem>_pre_v3.vault`, made by `keep_pre_v3_copy`. Rotation never
+  removes it and nothing overwrites it. When it cannot be written, the save stops and writes
+  nothing (`ROLO-0116-vault-v3-layout.md` § 4.8, INV-19). Breaks if the old-layout file is
+  replaced with no lasting copy. Tests: `test_INV19_pre_v3_copy_is_kept_and_never_rotated`,
+  `test_ROLO0116_no_save_without_the_pre_v3_copy`.
+
 ## Restore
 
 - **INV-11** Restore requires confirmation (it replaces all current entries). The user then

@@ -47,11 +47,14 @@ reason about changes. (Grep for the banner rather than trusting a line number.)
 
 **Data model** — the decrypted vault is one dict:
 ```
-{ "version": 2,
+{ "version": 3,
   "categories": ["Games", "Email", ...],      # ordered list, drives sidebar grouping
   "entries": { "<uuid>": { "name", "category", "fields": [...], "notes",
-                           "created", "modified" } } }
+                           "created", "modified",
+                           "pinned", "tags", "expires", "history", "attachments" } },
+  "trash":   { "<uuid>": { ...an entry..., "deleted" } } }
 ```
+The v3 keys and their rules are `docs/specs/ROLO-0116-vault-v3-layout.md`.
 Each field is `{"label", "value", "sensitive": bool}`. `sensitive` fields are masked in the
 UI and auto-detected from the label via `SENSITIVE_KEYWORDS`. Separately, `field_category()`
 classifies a label into one of `credential/key/identity/url/date/other`, which picks both the

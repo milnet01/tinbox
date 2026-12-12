@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:21+0200\n"
+"POT-Creation-Date: 2026-12-12 09:27+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -459,6 +459,11 @@ msgstr ""
 #: rolodex.py
 #, python-brace-format
 msgid "The vault was not written to disk: {error}"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "a copy of the vault in its old layout could not be kept ({error})"
 msgstr ""
 
 #: rolodex.py

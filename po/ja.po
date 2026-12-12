@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:21+0200\n"
+"POT-Creation-Date: 2026-12-12 09:27+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -469,6 +469,11 @@ msgstr "保存できませんでした"
 #, python-brace-format
 msgid "The vault was not written to disk: {error}"
 msgstr "保管庫はディスクに書き込まれませんでした: {error}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "a copy of the vault in its old layout could not be kept ({error})"
+msgstr "古い形式の保管庫のコピーを保存できませんでした ({error})"
 
 #: rolodex.py
 #, python-brace-format
@@ -942,7 +947,9 @@ msgstr "マスターパスワードを変更しました"
 msgid ""
 "Automatic backups made before the change still open with the old password. "
 "To remove them, delete the auto-backups folder beside your vault."
-msgstr "変更前に作られた自動バックアップは、引き続き古いパスワードで開けます。削除するには、保管庫の隣にある auto-backups フォルダーを削除してください。"
+msgstr ""
+"変更前に作られた自動バックアップは、引き続き古いパスワードで開けます。削除す"
+"るには、保管庫の隣にある auto-backups フォルダーを削除してください。"
 
 #: rolodex.py
 msgid "Master password changed"

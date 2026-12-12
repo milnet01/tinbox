@@ -15,7 +15,9 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
 ### Entry model
 
 - **INV-1** An entry is keyed by a `uuid4` string and has: `name`, `category`, `fields`,
-  `notes`, `created`, `modified`. Timestamps are ISO-8601 strings. `now_iso()` writes them
+  `notes`, `created`, `modified`, and the v3 keys `pinned`, `tags`, `expires`, `history` and
+  `attachments` (`ROLO-0116-vault-v3-layout.md` § 4.1; test
+  `test_INV1_migrate_gives_every_entry_the_v3_keys`). Timestamps are ISO-8601 strings. `now_iso()` writes them
   with a UTC offset; vaults from before ROLO-0048 hold offset-less values, which are left
   unchanged, so every reader accepts both forms.
 - **INV-2** `add_entry` sets `created` and `modified` to the same current time. Any mutation

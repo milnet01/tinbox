@@ -197,15 +197,18 @@ picks in a save dialog; the stored name is only the suggested filename.
 PRE_V3_SUFFIX = "_pre_v3.vault"
 def keep_pre_v3_copy(vault_path: str) -> str | None
     # copies the vault file byte for byte to auto-backups/<stem>_pre_v3.vault through
-    # write_private_file; returns its path, or None when that copy already exists.
+    # write_private_file; returns its path, or None when that copy already exists or
+    # there is no vault file.
     # Raises OSError when the copy cannot be written.
 ```
 
 The name does not start with `<stem>_auto_`, so `auto_backup`'s pruning never removes it.
 An existing copy is never overwritten: the first one kept is the oldest layout.
 
-`MainWindow` records the vault's `version` as read, before `migrate_vault`, at unlock and at
-restore. While that version is below `VAULT_VERSION`, `_write_vault` calls
+`MainWindow` records the layout version of the file on disk: the `version` read at unlock,
+before `migrate_vault`, through `layout_version`, which reads a missing or non-int `version`
+as 1. A restore does not change it, since the file on disk is what the copy
+keeps. While that version is below `VAULT_VERSION`, `_write_vault` calls
 `keep_pre_v3_copy(self.vault_path)` before it writes. An `OSError` from it propagates and
 nothing is written; the save reports that the old-layout copy could not be kept. After a
 successful write the recorded version is `VAULT_VERSION`.
@@ -339,6 +342,10 @@ The tests below are written with the code; none can run before it exists.
   Nothing converts v3 back to v2.
 - **The pre-v3 copy cannot be written** (a full disk, a read-only folder). The save stops
   and says so; the vault stays in its old layout until a save succeeds (INV-19).
+- **Overwrite after the vault changed elsewhere.** The window cannot read the replacing file's
+  layout without its password, so it keeps the version it recorded. The rotating copy that
+  Overwrite always takes first (`import-export-backup.md` INV-19) is the only copy of that
+  file. Accepted by the author on 2026-12-12, at build.
 - **A corrupt attachment.** `attachment_bytes` raises; the vault still opens, because migration
   never decodes attachments. ROLO-0121's UI reports that one file.
 - **Attachments near the cap.** Measured below (§ 13): saving stays near 0.1 s.

@@ -285,9 +285,16 @@ class VaultTooNewError(ValueError):
 
 # Automatic backups (ROLO-0115): copies of the vault file, kept beside it.
 AUTO_BACKUP_DIR = "auto-backups"
+# The permanent copy of a vault's first pre-v3 file (ROLO-0116 § 4.8). Its name does not start
+# with <stem>_auto_, so auto_backup's pruning never reaches it.
+PRE_V3_SUFFIX = "_pre_v3.vault"
 AUTO_BACKUP_KEEP = 5
 # A session backs up before its first save, and again once this long has passed.
 AUTO_BACKUP_INTERVAL_SECONDS = 24 * 3600
+
+
+def _auto_backup_folder(vault_path: str) -> str:
+    return os.path.join(os.path.dirname(os.path.abspath(vault_path)), AUTO_BACKUP_DIR)
 
 
 def auto_backup(vault_path: str, now: datetime | None = None,
@@ -306,7 +313,7 @@ def auto_backup(vault_path: str, now: datetime | None = None,
             data = fh.read()
     except FileNotFoundError:
         return None
-    folder = os.path.join(os.path.dirname(os.path.abspath(vault_path)), AUTO_BACKUP_DIR)
+    folder = _auto_backup_folder(vault_path)
     os.makedirs(folder, mode=0o700, exist_ok=True)
     prefix = os.path.splitext(os.path.basename(vault_path))[0] + "_auto_"
     stamp = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -323,6 +330,25 @@ def auto_backup(vault_path: str, now: datetime | None = None,
             os.unlink(os.path.join(folder, old))
     except OSError:
         pass
+    return target
+
+
+def keep_pre_v3_copy(vault_path: str) -> str | None:
+    """Copy the vault file byte for byte to auto-backups/<stem>_pre_v3.vault, returning the
+    copy's path, or None when that copy already exists or there is no vault file. An existing copy is never replaced: the
+    first one kept is the oldest layout. Raises OSError when the copy cannot be written, and the
+    caller then writes nothing (ROLO-0116 INV-19)."""
+    folder = _auto_backup_folder(vault_path)
+    target = os.path.join(folder, os.path.splitext(os.path.basename(vault_path))[0] + PRE_V3_SUFFIX)
+    if os.path.exists(target):
+        return None
+    try:
+        with open(vault_path, "rb") as fh:
+            data = fh.read()
+    except FileNotFoundError:
+        return None  # no old-layout file left to keep, as auto_backup finds
+    os.makedirs(folder, mode=0o700, exist_ok=True)
+    write_private_file(target, data)
     return target
 
 
@@ -529,7 +555,7 @@ def create_vault_with_key(password: str, path: str) -> tuple[dict, bytes, bytes]
         raise FileExistsError(_("A vault already exists here. Restart Tinbox to unlock it."))
     salt = os.urandom(16)
     key = derive_key(password, salt)
-    vault_data = {"version": 2, "categories": [], "entries": {}}
+    vault_data = {"version": VAULT_VERSION, "categories": [], "entries": {}, "trash": {}}
     save_vault_with_key(vault_data, key, salt, path)
     return vault_data, salt, key
 
@@ -579,22 +605,46 @@ def adopt_vault_file(source: str, path: str) -> str | None:
     return aside
 
 
+VAULT_VERSION = 3  # the decrypted vault's layout (docs/specs/ROLO-0116-vault-v3-layout.md)
+
+
+def layout_version(vault: Any) -> int:
+    """The layout version a decrypted vault was written in: its int `version`, or 1 when that is
+    missing or not an int (a hand-edited `null` included), which reads as an old layout."""
+    version = vault.get("version", 1) if isinstance(vault, dict) else 1
+    return version if isinstance(version, int) else 1
+
+
+def normalize_tags(tags: Any) -> list[str]:
+    """Each string stripped, empty and non-string items dropped, and the first spelling of each
+    casefold() kept, in order. A non-list is no tags."""
+    if not isinstance(tags, list):
+        return []
+    kept: dict[str, str] = {}
+    for tag in tags:
+        if isinstance(tag, str) and tag.strip():
+            kept.setdefault(tag.strip().casefold(), tag.strip())
+    return list(kept.values())
+
+
 def migrate_vault(vault: dict) -> dict:
-    """Upgrade vault data to the latest version (v2). Idempotent.
+    """Upgrade vault data to the latest version (VAULT_VERSION). Idempotent.
 
     Refuses a vault newer than this build understands rather than relabelling it: the version
-    stamp was unconditional, so a future v3 vault opened here was rewritten as v2 and the lie
-    persisted on the next save. Migration is one-way by design (DESIGN.md), so there is no
+    stamp was unconditional, so a newer vault opened here was relabelled as this version and the
+    lie persisted on the next save. Migration is one-way by design (DESIGN.md), so there is no
     recovering from that.
     """
     if not isinstance(vault, dict) or not isinstance(vault.get("entries"), dict):
         raise ValueError(_("Vault contents are not a valid vault"))
     version = vault.get("version", 1)
-    if isinstance(version, int) and version > 2:
+    if isinstance(version, int) and version > VAULT_VERSION:
         raise ValueError(
             _("This vault was written by a newer version of Tinbox (format v{version}). "
               "Upgrade Tinbox to open it.").format(version=version)
         )
+    if not isinstance(vault.get("trash", {}), dict):
+        raise ValueError(_("Vault contents are not a valid vault"))
     if "categories" not in vault:
         vault["categories"] = []
     # categories.md INV-1 says names are unique and non-empty. A hand-edited or legacy list
@@ -602,7 +652,8 @@ def migrate_vault(vault: dict) -> dict:
     # (ROLO-0070); keep the first of each, in order.
     raw = vault["categories"] if isinstance(vault["categories"], list) else []
     vault["categories"] = list(dict.fromkeys(c for c in raw if isinstance(c, str) and c))
-    for entry in vault["entries"].values():
+    trash = vault.setdefault("trash", {})
+    for entry in [*vault["entries"].values(), *trash.values()]:
         if not isinstance(entry, dict):
             raise ValueError(_("Vault contents are not a valid vault"))
         if "category" not in entry:
@@ -621,7 +672,19 @@ def migrate_vault(vault: dict) -> dict:
             f.setdefault("label", "")
             f.setdefault("value", "")
             f.setdefault("sensitive", is_sensitive_label(str(f["label"])))
-    vault["version"] = 2
+        # v3 (ROLO-0116 § 4.3): every entry, live or binned, carries the five new keys, so
+        # readers index them directly. A wrong-typed value reads as the empty one.
+        entry["pinned"] = entry.get("pinned") is True
+        entry["tags"] = normalize_tags(entry.get("tags"))
+        if not isinstance(entry.get("expires"), str):
+            entry["expires"] = ""
+        history = entry.get("history")
+        entry["history"] = ([v for v in history if isinstance(v, dict)]
+                            if isinstance(history, list) else [])
+        attachments = entry.get("attachments")
+        entry["attachments"] = ([a for a in attachments if isinstance(a, dict)]
+                                if isinstance(attachments, list) else [])
+    vault["version"] = VAULT_VERSION
     return vault
 
 
@@ -1100,6 +1163,11 @@ def add_entry(vault: dict, name: str, fields: list[dict], notes: str = "", categ
         "notes": notes,
         "created": now,
         "modified": now,
+        "pinned": False,
+        "tags": [],
+        "expires": "",
+        "history": [],
+        "attachments": [],
     }
     return entry_id
 
@@ -3073,9 +3141,10 @@ class UnlockDialog(Gtk.Window):
         # MainWindow.__init__) froze the dialog on "Unlocking..." forever, with the vault
         # decrypted in memory and nothing on screen explaining why.
         try:
+            read_version = layout_version(vault)
             migrate_vault(vault)
             self.app.open_main(vault, salt, pw, self.vault_path, key, lock=self.lock,
-                               fingerprint=fingerprint)
+                               fingerprint=fingerprint, read_version=read_version)
         except Exception as exc:  # noqa: BLE001 - last resort; the alternative is a frozen dialog
             self._unlock_fail(
                 _("The vault opened but could not be loaded: {error}").format(error=exc))
@@ -3335,7 +3404,7 @@ class CategoryHeaderRow(Gtk.ListBoxRow):
 
 class MainWindow(Adw.ApplicationWindow):
     def __init__(self, app, vault, salt, password, vault_path, key=None, lock=None,
-                 fingerprint=None):
+                 fingerprint=None, read_version=None):
         super().__init__(application=app, title="Tinbox")
         self.app_ref = app
         # ROLO-0044: the lock the unlock screen took, held until this window closes, and what
@@ -3348,6 +3417,12 @@ class MainWindow(Adw.ApplicationWindow):
                                   else vault_fingerprint(vault_path))
         # time.monotonic() of this session's last automatic backup; None until the first save.
         self._last_auto_backup: float | None = None
+        # The layout version of the file on disk, as read before migrate_vault. While it is
+        # below VAULT_VERSION, _write_vault keeps the pre-v3 copy before writing (ROLO-0116
+        # § 4.8). Unlock migrates before this window exists, so it passes the version it read;
+        # with none passed, the vault given here is the one read.
+        self._disk_version = (read_version if read_version is not None
+                              else layout_version(vault))
         self.vault = vault
         self.salt = salt
         self.password = password
@@ -3698,6 +3773,12 @@ class MainWindow(Adw.ApplicationWindow):
         """
         if vault_fingerprint(self.vault_path) != self._disk_fingerprint:
             raise VaultChangedError(self.vault_path)
+        if self._disk_version < VAULT_VERSION:
+            try:
+                keep_pre_v3_copy(self.vault_path)
+            except OSError as exc:
+                raise OSError(_("a copy of the vault in its old layout could not be kept "
+                                "({error})").format(error=exc)) from exc
         if (backup_first or self._last_auto_backup is None
                 or time.monotonic() - self._last_auto_backup > AUTO_BACKUP_INTERVAL_SECONDS):
             try:
@@ -3707,6 +3788,7 @@ class MainWindow(Adw.ApplicationWindow):
             self._last_auto_backup = time.monotonic()
         save_vault_with_key(vault, key, salt, self.vault_path)
         self._disk_fingerprint = vault_fingerprint(self.vault_path)
+        self._disk_version = VAULT_VERSION
 
     def _confirm_overwrite_changed_vault(self):
         """Something else rewrote the vault since this session read it. Let the user choose
@@ -6986,8 +7068,9 @@ class RolodexApp(Adw.Application):
         win.present()
 
     def open_main(self, vault, salt, password, vault_path, key=None, lock=None,
-                  fingerprint=None):
-        win = MainWindow(self, vault, salt, password, vault_path, key, lock, fingerprint)
+                  fingerprint=None, read_version=None):
+        win = MainWindow(self, vault, salt, password, vault_path, key, lock, fingerprint,
+                         read_version)
         win.present()
 
 

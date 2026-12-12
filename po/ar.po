@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:21+0200\n"
+"POT-Creation-Date: 2026-12-12 09:27+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -472,6 +472,11 @@ msgstr "تعذّر الحفظ"
 #, python-brace-format
 msgid "The vault was not written to disk: {error}"
 msgstr "لم تُكتب الخزنة على القرص: {error}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "a copy of the vault in its old layout could not be kept ({error})"
+msgstr "تعذّر الاحتفاظ بنسخة من الخزنة بتنسيقها القديم ({error})"
 
 #: rolodex.py
 #, python-brace-format
@@ -997,7 +1002,9 @@ msgstr "تم تغيير كلمة المرور الرئيسية"
 msgid ""
 "Automatic backups made before the change still open with the old password. "
 "To remove them, delete the auto-backups folder beside your vault."
-msgstr "النسخ الاحتياطية التلقائية التي أُنشئت قبل التغيير ما زالت تُفتح بكلمة المرور القديمة. لإزالتها، احذف المجلد auto-backups الموجود بجانب الخزنة."
+msgstr ""
+"النسخ الاحتياطية التلقائية التي أُنشئت قبل التغيير ما زالت تُفتح بكلمة المرور "
+"القديمة. لإزالتها، احذف المجلد auto-backups الموجود بجانب الخزنة."
 
 #: rolodex.py
 msgid "Master password changed"

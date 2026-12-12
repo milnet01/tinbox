@@ -37,7 +37,7 @@ def test_load_vault_rejects_truncated_salt(tmp_path):
 
 
 def test_migrate_vault_rejects_future_version():
-    vault = {"version": 3, "entries": {}}
+    vault = {"version": rolodex.VAULT_VERSION + 1, "entries": {}}
     with pytest.raises(ValueError, match="newer version"):
         rolodex.migrate_vault(vault)
 
@@ -55,12 +55,12 @@ def test_migrate_vault_still_idempotent_on_well_formed_v1_and_v2():
     # The version/shape guard must not have broken the case it was added around.
     v1 = {"entries": {"a": {"name": "X", "fields": [], "notes": ""}}}
     once = rolodex.migrate_vault(dict(v1, entries=dict(v1["entries"])))
-    assert once["version"] == 2
+    assert once["version"] == rolodex.VAULT_VERSION
     twice = rolodex.migrate_vault(once)
     assert twice == once
 
     v2 = {"version": 2, "categories": ["Work"], "entries": {}}
-    assert rolodex.migrate_vault(dict(v2)) == v2
+    assert rolodex.migrate_vault(dict(v2)) == dict(v2, version=rolodex.VAULT_VERSION, trash={})
 
 
 # --- load_config: {} for anything that parses but isn't a JSON object ----------------------

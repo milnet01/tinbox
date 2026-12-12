@@ -27,7 +27,7 @@ def test_save_load_roundtrip(tmp_path):
 
     loaded, loaded_salt = rolodex.load_vault(PW, path)
     assert loaded_salt == salt
-    assert loaded["version"] == 2
+    assert loaded["version"] == rolodex.VAULT_VERSION
     names = [e["name"] for e in loaded["entries"].values()]
     assert names == ["GitHub"]
 
@@ -49,7 +49,7 @@ def test_migrate_vault_is_idempotent():
     v1 = {"entries": {"a": {"name": "X", "fields": [], "notes": ""}}}
     once = rolodex.migrate_vault(dict(v1, entries=dict(v1["entries"])))
     twice = rolodex.migrate_vault(once)
-    assert twice["version"] == 2
+    assert twice["version"] == rolodex.VAULT_VERSION
     assert twice["categories"] == []
     assert twice["entries"]["a"]["category"] == ""
     # Running it again changes nothing.
@@ -515,7 +515,7 @@ def test_load_vault_rejects_bad_magic(tmp_path):
 def test_create_vault_writes_empty_structure(tmp_path):
     path = str(tmp_path / "v.vault")
     vault, salt = rolodex.create_vault(PW, path)
-    assert vault == {"version": 2, "categories": [], "entries": {}}
+    assert vault == {"version": rolodex.VAULT_VERSION, "categories": [], "entries": {}, "trash": {}}
     assert len(salt) == 16
 
 

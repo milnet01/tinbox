@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:21+0200\n"
+"POT-Creation-Date: 2026-12-12 09:27+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -461,6 +461,11 @@ msgstr "无法保存"
 #, python-brace-format
 msgid "The vault was not written to disk: {error}"
 msgstr "保险库未写入磁盘：{error}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "a copy of the vault in its old layout could not be kept ({error})"
+msgstr "无法保留保险库旧格式的副本 ({error})"
 
 #: rolodex.py
 #, python-brace-format
@@ -922,7 +927,9 @@ msgstr "主密码已更改"
 msgid ""
 "Automatic backups made before the change still open with the old password. "
 "To remove them, delete the auto-backups folder beside your vault."
-msgstr "更改之前创建的自动备份仍可用旧密码打开。要删除它们，请删除保险库旁边的 auto-backups 文件夹。"
+msgstr ""
+"更改之前创建的自动备份仍可用旧密码打开。要删除它们，请删除保险库旁边的 auto-"
+"backups 文件夹。"
 
 #: rolodex.py
 msgid "Master password changed"
