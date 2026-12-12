@@ -949,6 +949,11 @@ Wanted work not yet promised to any release.
   One spec amending docs/specs/vault-format-and-crypto.md's data model,
   with migration from version 2. Expensive to build wrong, so it gets
   review-contract before building (rule 14). Covers ROLO-0014. Build step 3.
+  review-contract 2026-12-12: two loops, 10 findings verified and fixed
+  (commits 56e0168, 7629c10); calm cap; spec accepted. Loop log:
+  docs/reviews/ROLO-0116-vault-v3-layout-loop-log.md. Open for the user:
+  should the first v2-to-v3 save keep its v2 copy outside auto_backup's
+  five-copy rotation, and stop when that backup fails?
   **Layman:** A written design for the new things the vault file will hold, reviewed before any of it is built.
   Kind: doc.
   Source: user-request-2026-12-09 (password-manager feature survey).
