@@ -1,0 +1,393 @@
+<!-- ants-spec-format: 1 -->
+# ROLO-0116 — Lay out the version-3 vault for pins, bin, history, tags, expiry and attachments
+
+**Status:** spec draft (2026-12-12).
+**Kind:** doc.
+**Source:** ROADMAP ROLO-0116 (user-request-2026-12-09, password-manager feature survey).
+**Blocker for:** ROLO-0014, ROLO-0117, ROLO-0118, ROLO-0119, ROLO-0120, ROLO-0121.
+**Pairs with:** ROLO-0122 (an encrypted export carries the whole v3 vault).
+
+**Layman:** The new things the vault file will hold — pins, a recycle bin, old versions, tags, expiry dates and attached files — and how an existing vault is upgraded to hold them.
+
+## 1. Goal
+
+The decrypted vault has one agreed version-3 shape that the six features build against:
+a per-entry pin, tag list, expiry date, version history and attachment list, plus a
+vault-level recycle bin. `migrate_vault` upgrades every version-2 vault to it on load, and the
+pure-layer helpers each feature calls exist with fixed signatures. No feature item has to
+invent a key, a cap or a migration step.
+
+## 2. Problem
+
+Six queued items each add data to the vault, and today's shape has room for none of it.
+
+1. `migrate_vault` stamps `version = 2` and refuses any int version above 2
+   (`docs/specs/vault-format-and-crypto.md` INV-12). Each item adding its own key with no
+   version bump would write files a v2 reader opens and then silently drops data from on its
+   next save.
+2. Six items built separately would pick six migration steps, and the order they ship in would
+   decide which vaults hold which keys.
+3. The recycle bin and history both keep secrets the user thinks are gone. Every reader of
+   `vault["entries"]` — `search_entries`, `audit_passwords`, `audit_entries`,
+   `export_csv`, `MainWindow._on_export_file_chosen`, `duplicate_flags`,
+   `entries_by_category` — would show them if the bin or history lived where those readers
+   look.
+4. Attachments are the first data that can make the vault large. `save_vault_with_key`
+   re-encrypts the whole vault on every save, `auto_backup` keeps five full copies, and
+   `adopt_vault_file` refuses a file over `MAX_IMPORT_BYTES * 10` (100 MiB). With no cap, an
+   attachment can make a vault that its own restore path refuses.
+
+## 3. Scope decisions (agreed with the user)
+
+All four made by the user on 2026-12-12, each the recommended option.
+
+- **The file switches to v3 on its first save in a v3 build**, whether or not a new feature
+  was used. One write path. The `auto_backup` copy taken before that first save holds the v2
+  file.
+- **History keeps whole versions — name, fields and notes — ten per entry.**
+- **Attachments: 2 MiB per file, 10 MiB per vault**, counting the bin.
+- **The bin keeps entries until the user empties it.** Nothing purges by age.
+
+Made by the author, not the user, and open to the review:
+
+- The bin is a separate top-level dict, not a flag on entries (§ 8 says why).
+- CSV and text exports keep their current columns and lines; the new keys do not travel
+  through them (§ 9).
+- Changing a pin does not touch `modified`.
+
+## 4. Design
+
+### 4.1 The v3 shape
+
+```
+{ "version": 3,
+  "categories": [str, ...],
+  "entries": { "<uuid4>": Entry, ... },
+  "trash":   { "<uuid4>": Entry + {"deleted": ISO-8601}, ... } }
+
+Entry = {
+  "name": str, "category": str, "fields": [Field], "notes": str,
+  "created": ISO-8601, "modified": ISO-8601,          # unchanged from v2
+  "pinned": bool,                                     # ROLO-0014
+  "tags": [str],                                      # ROLO-0119
+  "expires": "" | "YYYY-MM-DD",                       # ROLO-0120
+  "history": [Version],                               # ROLO-0118, oldest first
+  "attachments": [Attachment] }                       # ROLO-0121
+
+Version    = { "name": str, "fields": [Field], "notes": str, "modified": ISO-8601 }
+Attachment = { "id": "<uuid4>", "name": str, "size": int, "added": ISO-8601,
+               "data": str }                          # standard base64 of exactly size bytes
+```
+
+`Field` is unchanged (`entries-and-fields.md` INV-3). A `Version`'s `modified` is the
+stamp that version carried while it was current. A trashed entry keeps its history and
+attachments.
+
+### 4.2 Constants (`rolodex.py`, pure layer)
+
+```python
+VAULT_VERSION = 3
+HISTORY_KEEP = 10
+MAX_ATTACHMENT_BYTES = 2 * 1024 * 1024          # raw bytes, per file
+MAX_ATTACHMENTS_TOTAL_BYTES = 10 * 1024 * 1024  # raw bytes, entries + trash
+EXPIRY_WARN_DAYS = 30
+```
+
+`migrate_vault` and `create_vault_with_key` use `VAULT_VERSION` instead of the literal `2`
+they carry today.
+
+### 4.3 Migration
+
+`migrate_vault(vault)` keeps its v2 steps and its refusals, raises its refusal bound from 2 to
+`VAULT_VERSION`, and adds:
+
+```python
+trash = vault.setdefault("trash", {})
+if not isinstance(trash, dict):
+    raise ValueError(_("Vault contents are not a valid vault"))
+for entry in [*vault["entries"].values(), *trash.values()]:
+    # the v2 per-entry backfill already in migrate_vault runs on these too
+    entry["pinned"] = entry.get("pinned") is True
+    entry["tags"] = normalize_tags(entry.get("tags"))
+    entry.setdefault("expires", "")
+    entry["history"] = [v for v in entry.get("history") or [] if isinstance(v, dict)]
+    entry["attachments"] = [a for a in entry.get("attachments") or [] if isinstance(a, dict)]
+vault["version"] = VAULT_VERSION
+```
+
+A non-list `history` or `attachments` reads as empty, as a non-list `fields` already does.
+`expires` is left as stored; `entry_expiry` (§ 4.6) decides what it means. Migration does not
+decode attachments.
+
+### 4.4 Recycle bin (ROLO-0117)
+
+```python
+def trash_entries(vault, entry_ids: list[str]) -> list[str]   # ids moved; unknown ids skipped
+def restore_from_trash(vault, entry_ids: list[str]) -> int     # how many came back
+def purge_trash(vault, entry_ids: list[str] | None = None) -> int  # None = empty the bin
+```
+
+`trash_entries` moves each entry from `entries` to `trash` and stamps `deleted` with
+`now_iso()`. `restore_from_trash` moves it back, removes `deleted`, and applies the rule
+`restore_entries` applies today: a category no longer in `categories` becomes `""`. An id
+already in `entries` is skipped and stays in the bin. Nothing else removes from the bin.
+
+The delete action and ROLO-0013's Undo (`entries-and-fields.md` INV-20) move to these:
+delete calls `trash_entries`, Undo calls `restore_from_trash`. `delete_entries` and
+`restore_entries` stay for import's and tests' callers until ROLO-0117 decides whether any
+remain.
+
+### 4.5 History (ROLO-0118)
+
+`update_entry` gains the snapshot. Before it writes, when the call would change `name`,
+`fields` or `notes` (compared by value), it appends a deep copy of the entry's current
+`name`, `fields`, `notes` and `modified` to `history`, then drops the oldest until
+`len(history) <= HISTORY_KEEP`. A category, tag, expiry or pin change takes no snapshot.
+
+```python
+def restore_version(vault, entry_id: str, index: int) -> None  # via update_entry, so the
+                                                                 # current version is kept too
+def clear_history(vault, entry_id: str) -> None
+```
+
+### 4.6 Tags, pin and expiry (ROLO-0119, ROLO-0014, ROLO-0120)
+
+```python
+def normalize_tags(tags) -> list[str]        # non-list -> []; each str stripped; empty and
+                                             # non-str dropped; first spelling of each
+                                             # casefold() kept, in order
+def all_tags(vault) -> list[str]             # every tag on a live entry, one per casefold(),
+                                             # sorted by casefold(); the bin is not read
+def set_pinned(vault, entry_id: str, pinned: bool) -> None   # leaves "modified" alone
+def entry_expiry(entry) -> datetime.date | None  # "" or not a valid YYYY-MM-DD -> None
+def expiring_entries(vault, today: datetime.date,
+                     within_days: int = EXPIRY_WARN_DAYS) -> list[tuple[str, dict]]
+    # live entries whose expiry <= today + within_days, past ones included, soonest first
+```
+
+`_entry_search_texts` adds each tag. It reads no history and no attachment.
+
+### 4.7 Attachments (ROLO-0121)
+
+```python
+class AttachmentTooLargeError(ValueError): ...
+def add_attachment(vault, entry_id: str, name: str, data: bytes) -> str  # returns its id
+def attachment_bytes(attachment: dict) -> bytes
+def remove_attachment(vault, entry_id: str, attachment_id: str) -> None
+def attachments_total_bytes(vault) -> int    # sum of "size" over entries and trash
+```
+
+`add_attachment` checks both caps before it changes anything. It stores
+`os.path.basename` of `name` with `/` and `\\` removed, `""` becoming `"attachment"`.
+`attachment_bytes` decodes `data` and raises `ValueError` when the decoded length is not
+`size`. Writing an attachment to disk goes through `write_private_file`, to a path the user
+picks in a save dialog; the stored name is only the suggested filename.
+
+## 5. Invariants
+
+The tests below are written with the code; none can run before it exists.
+
+- **INV-1** — After `migrate_vault`, the vault has `version == 3` and a dict `trash`, and every
+  entry in `entries` and `trash` has `pinned` (bool), `tags` (list of str), `expires` (str),
+  `history` (list) and `attachments` (list).
+  *Test:* `tests/test_vault_v3.py::test_INV1_migrate_gives_every_entry_the_v3_keys`, over a v2
+  vault, a v1 vault and a v3 vault missing keys.
+  *Breaks when:* the backfill skips `trash`, so a trashed v3 entry missing `tags` raises
+  `KeyError` on restore.
+- **INV-2** — Migrating a v2 vault changes no v2 value, and migrating twice equals migrating
+  once.
+  *Test:* `tests/test_vault_v3.py::test_INV2_migrate_keeps_v2_data_and_is_idempotent`: deep-copy
+  a v2 fixture, migrate, compare every v2 key; migrate again, compare whole.
+  *Breaks when:* migration rewrites `modified`, or appends a second history copy on the
+  second run.
+- **INV-3** — `migrate_vault` raises `ValueError` for an int `version` above 3, and for a
+  `trash` that is present and not a dict, before it writes any key.
+  *Test:* `tests/test_vault_v3.py::test_INV3_migrate_refuses_v4_and_a_bad_trash` → the input
+  dict is unchanged after the raise.
+  *Breaks when:* the bound stays at 2 (every v3 vault refused), or a `version: 4` vault is
+  stamped 3.
+- **INV-4** — `create_vault_with_key` writes `{"version": 3, "categories": [], "entries": {},
+  "trash": {}}`.
+  *Test:* `tests/test_vault_v3.py::test_INV4_new_vault_is_v3`.
+  *Breaks when:* the literal `2` stays in `create_vault_with_key`.
+- **INV-5** — Opening a v2 vault and saving once writes a file that decrypts to version 3, and
+  `auto_backup`'s copy from that first save decrypts to version 2.
+  *Test:* `tests/test_widgets.py::test_ROLO0116_first_save_writes_v3_and_backs_up_v2`, a
+  `MainWindow` over a throwaway v2 vault.
+  *Breaks when:* the backup is taken after the write, so no v2 copy survives.
+- **INV-6** — A trashed entry is in no live view: `search_entries`, `list_entries`,
+  `entries_by_category`, `audit_passwords`, `audit_entries`, `export_csv`,
+  `duplicate_flags`, `all_tags` and `expiring_entries` all leave it out.
+  *Test:* `tests/test_vault_v3.py::test_INV6_a_trashed_entry_is_in_no_live_view`: one entry
+  with a weak password, an `http://` field, a tag and an expiry in 3 days, trashed; each
+  reader returns nothing for it.
+  *Breaks when:* the bin is a flag on entries and one reader misses the filter.
+- **INV-7** — `restore_from_trash` returns an entry to `entries` equal to what
+  `trash_entries` took, less `deleted`, with a category no longer listed reset to `""`. An id
+  already live is skipped and stays in the bin.
+  *Test:* `tests/test_vault_v3.py::test_INV7_restore_from_trash_returns_the_entry_whole`.
+  *Breaks when:* restore keeps `deleted`, revives a deleted category, or overwrites a live
+  entry.
+- **INV-8** — Only `purge_trash` removes an entry from the bin; no code path purges by age.
+  *Test:* `tests/test_vault_v3.py::test_INV8_the_bin_keeps_old_deletions`: an entry with
+  `deleted` ten years ago survives migrate, save and load.
+  *Breaks when:* migration or load drops entries past an age.
+- **INV-9** — `update_entry` that changes `name`, `fields` or `notes` appends one `Version`
+  holding the values before the call; a call changing none of them, or only `category`,
+  appends nothing. `history` never exceeds `HISTORY_KEEP`, and the oldest goes first.
+  *Test:* `tests/test_vault_v3.py::test_INV9_history_snapshots_and_caps`: twelve password
+  changes leave ten versions, the newest holding the eleventh value.
+  *Breaks when:* the snapshot is taken after the write, or is not deep-copied, so editing a
+  field in place also edits history.
+- **INV-10** — History is read by nothing that shows or rates live data:
+  `search_entries`, `audit_passwords` and `audit_entries` ignore it.
+  *Test:* `tests/test_vault_v3.py::test_INV10_old_passwords_are_not_searched_or_rated`: an old
+  version holds `"hunter2"`; a search for it finds nothing, and the audit rates only the
+  current password.
+  *Breaks when:* `_entry_search_texts` walks `history`.
+- **INV-11** — `restore_version(vault, eid, i)` makes version `i`'s `name`, `fields` and
+  `notes` current and keeps the replaced ones as the newest version; `clear_history` leaves
+  `history == []`.
+  *Test:* `tests/test_vault_v3.py::test_INV11_restore_version_keeps_what_it_replaces`.
+  *Breaks when:* restore writes directly and skips `update_entry`, losing the current values.
+- **INV-12** — `normalize_tags([" Work", "work", "", 5, "Bank "])` returns `["Work", "Bank"]`.
+  *Test:* `tests/test_vault_v3.py::test_INV12_tags_are_normalised`.
+  *Breaks when:* uniqueness uses `lower()` on a string where it differs from `casefold()`
+  (`"Straße"` against `"STRASSE"`), or order is not kept.
+- **INV-13** — A search for a tag finds an entry carrying it, and `all_tags` lists each tag once
+  across differently cased spellings.
+  *Test:* `tests/test_vault_v3.py::test_INV13_tags_are_searchable_and_listed_once`.
+  *Breaks when:* `_entry_search_texts` leaves out `tags`.
+- **INV-14** — `set_pinned` changes `pinned` and leaves `modified` unchanged.
+  *Test:* `tests/test_vault_v3.py::test_INV14_pinning_is_not_an_edit`.
+  *Breaks when:* pinning goes through `update_entry`, so pinning resets Password Health's
+  stale-entry age (`audit_entries`).
+- **INV-15** — `entry_expiry` returns `None` for `""` and for any string that is not a valid
+  `YYYY-MM-DD` date, and leaves the stored value alone. `expiring_entries(vault, today)`
+  returns live entries whose expiry is on or before `today + EXPIRY_WARN_DAYS`, past ones
+  included, soonest first.
+  *Test:* `tests/test_vault_v3.py::test_INV15_expiry_window`: expiries at today − 1, today +
+  30, today + 31 and `"2026-02-30"` → the first two, in that order.
+  *Breaks when:* the bound is exclusive, or an invalid date raises.
+- **INV-16** — `add_attachment` raises `AttachmentTooLargeError` and changes nothing when the
+  file exceeds `MAX_ATTACHMENT_BYTES`, or when `attachments_total_bytes` plus its size exceeds
+  `MAX_ATTACHMENTS_TOTAL_BYTES`. The total counts entries in the bin.
+  *Test:* `tests/test_vault_v3.py::test_INV16_attachment_caps_count_the_bin`: 2 MiB + 1 byte
+  refused; with 9 MiB attached to a trashed entry, a 1 MiB + 1 byte file refused and a 1 MiB
+  file accepted.
+  *Breaks when:* the total sums only live entries, so the bin grows the vault past the cap.
+- **INV-17** — `attachment_bytes(a)` returns exactly the bytes `add_attachment` was given, after
+  a save and a load; it raises `ValueError` when `data` decodes to a length other than
+  `size`. History versions hold no attachments.
+  *Test:* `tests/test_vault_v3.py::test_INV17_attachments_round_trip_and_stay_out_of_history`.
+  *Breaks when:* `data` is url-safe base64 on one side and standard on the other.
+- **INV-18** — Trust boundary: an attachment's stored name never chooses where a file is
+  written. `add_attachment` stores `"../../.bashrc"` as `".bashrc"`, and saving an
+  attachment writes only to the path the save dialog returns, through `write_private_file`.
+  *Test:* `tests/test_vault_v3.py::test_INV18_attachment_names_carry_no_path`; the dialog half
+  by review of ROLO-0121's handler.
+  *Breaks when:* the handler joins the stored name onto a folder.
+
+## 6. Failure modes
+
+- **A v3 vault opened by an older build.** Every build that reads `VLT2` (1.7.0 on) has
+  INV-12's refusal, which has been in `migrate_vault` since 1.4.0
+  (`git tag --contains 5db68d2`): the unlock shows "written by a newer version of Tinbox". No
+  build relabels a v3 vault as v2.
+- **A save fails mid-write.** `write_private_file` leaves the old file whole
+  (`vault-format-and-crypto.md` INV-16). The first failed v3 save leaves a v2 file, which the
+  next unlock migrates again.
+- **The user regrets the upgrade.** The pre-save `auto_backup` copy is v2 and restores in an
+  older build. Nothing converts v3 back to v2.
+- **A corrupt attachment.** `attachment_bytes` raises; the vault still opens, because migration
+  never decodes attachments. ROLO-0121's UI reports that one file.
+- **Attachments near the cap.** Measured below (§ 13): saving stays near 0.1 s.
+- **A bad `trash`.** A v3 vault whose `trash` is not a dict is refused like any other invalid
+  vault (INV-3); the restore and start-fresh options on the unlock screen apply.
+
+## 7. Tests
+
+All in a new `tests/test_vault_v3.py`, except INV-5 in `tests/test_widgets.py` (needs a
+display, per `CLAUDE.md`). Each is written with its feature item and seen failing against the
+code before that item: INV-1 to INV-5 with the migration, built first; INV-6 to INV-8 with
+ROLO-0117; INV-9 to INV-11 with ROLO-0118; INV-12 and INV-13 with ROLO-0119; INV-14 with
+ROLO-0014; INV-15 with ROLO-0120; INV-16 to INV-18 with ROLO-0121.
+
+Existing tests that pin `version == 2` change in the migration commit:
+`grep -n '"version"' tests/*.py` lists them.
+
+## 8. Alternatives considered (and rejected)
+
+- **A `deleted` flag on entries instead of a `trash` dict.** Every one of the readers in § 2
+  item 3, and every future one, would need the filter; one miss leaks a deleted secret into
+  search or an export. A separate dict keeps every current reader correct unchanged.
+- **Stamping v3 only once a new feature is used.** Rejected by the user (§ 3): two write paths,
+  and the version would depend on which keys happen to be present.
+- **History of hidden fields only (Bitwarden's password history).** Rejected by the user
+  (§ 3): a bad edit to a username, address or note could not be undone.
+- **Attachments as top-level blobs referenced by id.** Saves nothing while history holds no
+  attachments, and adds a second place to keep consistent on delete and purge.
+- **Age-based purge of the bin.** Rejected by the user (§ 3).
+- **A vault-level tag list like `categories`.** Tags come from entries; a separate list could
+  go stale against them, which `categories` already shows (ROLO-0070's duplicate repair in
+  `migrate_vault`).
+
+## 9. Out of scope
+
+- Each feature's UI — the bin view, history list, tag filter, pinned group, expiry warning and
+  attachment rows — is its own item: ROLO-0117, ROLO-0118, ROLO-0119, ROLO-0014, ROLO-0120,
+  ROLO-0121.
+- CSV and text exports carrying tags, pin or expiry — deferred; not yet queued. Both exports
+  leave out the bin, history and attachments, so a plaintext export holds no deleted or old
+  secrets. Encrypted export is ROLO-0122.
+- A key file — ROLO-0124, its own spec.
+- Converting v3 back to v2 — not planned.
+
+## 10. What checks this
+
+| Rule | What catches a breach |
+|------|----------------------|
+| INV-1 to INV-4 | `tests/test_vault_v3.py` INV-1 to INV-4 tests |
+| INV-5 | `tests/test_widgets.py::test_ROLO0116_first_save_writes_v3_and_backs_up_v2` |
+| INV-6 | Partial: `test_INV6_a_trashed_entry_is_in_no_live_view` covers the readers named; a new reader of `trash` is caught by nothing |
+| INV-7 to INV-17 | `tests/test_vault_v3.py`, one test each |
+| INV-18 | Partial: the test covers the stored name; the save handler is checked by review only |
+| Older builds refuse v3 | Partial: INV-3's test covers this build's refusal; nothing runs an older build |
+| § 13 size figures | **nothing** — measured once, 2026-12-12 |
+
+## 11. Cross-doc impact
+
+Each lands in the commit that changes the code it describes:
+
+- `docs/specs/vault-format-and-crypto.md` INV-11 (empty vault is v3 with `trash`) and INV-12
+  (refusal bound 3, the v3 backfill) — amended with the migration.
+- `docs/specs/entries-and-fields.md` INV-1 (the five new keys), INV-17 and INV-20 (delete moves
+  to the bin; Undo restores from it) — amended with ROLO-0117 and the migration.
+- `docs/specs/search.md` — tags searched, history not (ROLO-0119).
+- `docs/specs/ROLO-0012-csv-import-export.md` INV-1 — the round trip covers the v2 keys only.
+- `CLAUDE.md` § Data model — the v3 shape.
+- `CHANGELOG.md` — older Tinbox cannot open a vault once this build has saved it.
+
+## 12. Cold-eyes loop log
+
+Rows live in `../reviews/ROLO-0116-vault-v3-layout-loop-log.md`.
+
+## 13. Resource cost
+
+Measured 2026-12-12 on the maintainer's desktop with a vault holding one 10 MiB random
+attachment (`MAX_ATTACHMENTS_TOTAL_BYTES`): plaintext JSON 13,981,125 bytes, Fernet token
+18,641,592 bytes, encrypt 0.10 s, decrypt 0.07 s. So the vault file stays near 18.6 MB at the
+cap, under `adopt_vault_file`'s 100 MiB limit, and `auto_backup`'s five copies under 100 MB.
+Peak memory on save holds the dict, the JSON and the token together, about 50 MB at the cap.
+History adds at most `HISTORY_KEEP` copies of each entry's text. No new dependency.
+
+## 14. Migration / compatibility
+
+v1 and v2 vaults migrate in memory on every load (§ 4.3) and are written as v3 on the first
+save (§ 3). Restoring a v2 backup migrates it the same way. A v3 vault is refused by every
+older build that can decrypt it (§ 6). The `VLT2` header and the key derivation do not change;
+this is a change to the encrypted JSON only.
+
+## 15. Open questions
+
+None for the user. The § 3 author choices are open to the review.
