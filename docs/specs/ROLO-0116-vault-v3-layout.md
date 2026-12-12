@@ -41,11 +41,13 @@ Six queued items each add data to the vault, and today's shape has room for none
 All four made by the user on 2026-12-12, each the recommended option.
 
 - **The file switches to v3 on its first save in a v3 build**, whether or not a new feature
-  was used. One write path. The `auto_backup` copy taken before that first save holds the v2
-  file.
+  was used. One write path.
 - **History keeps whole versions — name, fields and notes — ten per entry.**
 - **Attachments: 2 MiB per file, 10 MiB per vault**, counting the bin.
 - **The bin keeps entries until the user empties it.** Nothing purges by age.
+- **The first v3 save keeps a permanent copy of the old-layout file, and does not save when
+  that copy cannot be written** (§ 4.8). Made by the user on 2026-12-12, the recommended
+  option, after the review found the rotating `auto_backup` copy no lasting route back.
 
 Made by the author, not the user, and open to the review:
 
@@ -189,6 +191,25 @@ def attachments_total_bytes(vault) -> int    # sum of "size" over entries and tr
 `size`. Writing an attachment to disk goes through `write_private_file`, to a path the user
 picks in a save dialog; the stored name is only the suggested filename.
 
+### 4.8 The pre-v3 copy
+
+```python
+PRE_V3_SUFFIX = "_pre_v3.vault"
+def keep_pre_v3_copy(vault_path: str) -> str | None
+    # copies the vault file byte for byte to auto-backups/<stem>_pre_v3.vault through
+    # write_private_file; returns its path, or None when that copy already exists.
+    # Raises OSError when the copy cannot be written.
+```
+
+The name does not start with `<stem>_auto_`, so `auto_backup`'s pruning never removes it.
+An existing copy is never overwritten: the first one kept is the oldest layout.
+
+`MainWindow` records the vault's `version` as read, before `migrate_vault`, at unlock and at
+restore. While that version is below `VAULT_VERSION`, `_write_vault` calls
+`keep_pre_v3_copy(self.vault_path)` before it writes. An `OSError` from it propagates and
+nothing is written; the save reports that the old-layout copy could not be kept. After a
+successful write the recorded version is `VAULT_VERSION`.
+
 ## 5. Invariants
 
 The tests below are written with the code; none can run before it exists.
@@ -294,6 +315,16 @@ The tests below are written with the code; none can run before it exists.
   *Test:* `tests/test_vault_v3.py::test_INV18_attachment_names_carry_no_path`; the dialog half
   by review of ROLO-0121's handler.
   *Breaks when:* the handler joins the stored name onto a folder.
+- **INV-19** — The first write of a vault read below v3 is preceded by
+  `auto-backups/<stem>_pre_v3.vault`, which decrypts to the version read. That copy survives
+  any number of later `auto_backup` calls and is never overwritten. When it cannot be written,
+  `_write_vault` raises and the vault file is unchanged.
+  *Test:* `tests/test_vault_v3.py::test_INV19_pre_v3_copy_is_kept_and_never_rotated` (six
+  `auto_backup` calls after it; a second `keep_pre_v3_copy` returns `None`), and
+  `tests/test_widgets.py::test_ROLO0116_no_save_without_the_pre_v3_copy` (the
+  `auto-backups` folder read-only; the vault's bytes unchanged after the save).
+  *Breaks when:* the copy's name starts with `<stem>_auto_`, so rotation deletes it, or the
+  failed copy is only reported, as an `auto_backup` failure is.
 
 ## 6. Failure modes
 
@@ -304,9 +335,10 @@ The tests below are written with the code; none can run before it exists.
 - **A save fails mid-write.** `write_private_file` leaves the old file whole
   (`vault-format-and-crypto.md` INV-16). The first failed v3 save leaves a v2 file, which the
   next unlock migrates again.
-- **The user regrets the upgrade.** The pre-save `auto_backup` copy, when its write succeeds, is v2 and
-  restores in an older build until `auto_backup`'s rotation (`AUTO_BACKUP_KEEP`, five copies) drops it.
+- **The user regrets the upgrade.** The pre-v3 copy (§ 4.8) restores in an older build.
   Nothing converts v3 back to v2.
+- **The pre-v3 copy cannot be written** (a full disk, a read-only folder). The save stops
+  and says so; the vault stays in its old layout until a save succeeds (INV-19).
 - **A corrupt attachment.** `attachment_bytes` raises; the vault still opens, because migration
   never decodes attachments. ROLO-0121's UI reports that one file.
 - **Attachments near the cap.** Measured below (§ 13): saving stays near 0.1 s.
@@ -317,7 +349,7 @@ The tests below are written with the code; none can run before it exists.
 
 All in a new `tests/test_vault_v3.py`, except INV-5 in `tests/test_widgets.py` (needs a
 display, per `CLAUDE.md`). Each is written with its feature item and seen failing against the
-code before that item: INV-1 to INV-5 with the migration, built first; INV-6 to INV-8 with
+code before that item: INV-1 to INV-5 and INV-19 with the migration, built first; INV-6 to INV-8 with
 ROLO-0117; INV-9 to INV-11 with ROLO-0118; INV-12 and INV-13 with ROLO-0119; INV-14 with
 ROLO-0014; INV-15 with ROLO-0120; INV-16 to INV-18 with ROLO-0121.
 
@@ -359,6 +391,7 @@ Existing tests that pin `version == 2` change in the migration commit:
 | INV-5 | `tests/test_widgets.py::test_ROLO0116_first_save_writes_v3_and_backs_up_v2` |
 | INV-6 | Partial: `test_INV6_a_trashed_entry_is_in_no_live_view` covers the readers named; a new reader of `trash` is caught by nothing |
 | INV-7 to INV-17 | `tests/test_vault_v3.py`, one test each |
+| INV-19 | `test_INV19_pre_v3_copy_is_kept_and_never_rotated`, `test_ROLO0116_no_save_without_the_pre_v3_copy` |
 | INV-18 | Partial: the test covers the stored name; the save handler is checked by review only |
 | Older builds refuse v3 | Partial: INV-3's test covers this build's refusal; nothing runs an older build |
 | § 13 size figures | **nothing** — measured once, 2026-12-12 |
@@ -371,6 +404,8 @@ Each lands in the commit that changes the code it describes:
   (refusal bound 3, the v3 backfill) — amended with the migration.
 - `docs/specs/entries-and-fields.md` INV-1 (the five new keys), INV-17 and INV-20 (delete moves
   to the bin; Undo restores from it) — amended with ROLO-0117 and the migration.
+- `docs/specs/import-export-backup.md` § Automatic backup — the pre-v3 copy sits beside the
+  rotated copies and is never pruned (§ 4.8); amended with the migration.
 - `docs/specs/search.md` — tags searched, history not (ROLO-0119).
 - `docs/specs/ROLO-0012-csv-import-export.md` INV-1 — the round trip covers the v2 keys only.
 - `CLAUDE.md` § Data model — the v3 shape.
