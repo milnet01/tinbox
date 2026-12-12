@@ -1,7 +1,7 @@
 <!-- ants-spec-format: 1 -->
 # ROLO-0116 — Lay out the version-3 vault for pins, bin, history, tags, expiry and attachments
 
-**Status:** spec draft (2026-12-12).
+**Status:** accepted (2026-12-12).
 **Kind:** doc.
 **Source:** ROADMAP ROLO-0116 (user-request-2026-12-09, password-manager feature survey).
 **Blocker for:** ROLO-0014, ROLO-0117, ROLO-0118, ROLO-0119, ROLO-0120, ROLO-0121.
@@ -134,7 +134,7 @@ already in `entries` is skipped and stays in the bin. Nothing else removes from 
 
 The delete action and ROLO-0013's Undo (`entries-and-fields.md` INV-20) move to these:
 delete calls `trash_entries`, Undo calls `restore_from_trash`. `delete_entries` and
-`restore_entries` stay for import's and tests' callers until ROLO-0117 decides whether any
+`restore_entries` stay for tests' callers until ROLO-0117 decides whether any
 remain.
 
 ### 4.5 History (ROLO-0118)
@@ -159,11 +159,14 @@ def normalize_tags(tags) -> list[str]        # non-list -> []; each str stripped
 def all_tags(vault) -> list[str]             # every tag on a live entry, one per casefold(),
                                              # sorted by casefold(); the bin is not read
 def set_pinned(vault, entry_id: str, pinned: bool) -> None   # leaves "modified" alone
-def entry_expiry(entry) -> datetime.date | None  # "" or not a valid YYYY-MM-DD -> None
-def expiring_entries(vault, today: datetime.date,
+def entry_expiry(entry) -> date | None       # "" or not a valid YYYY-MM-DD -> None
+def expiring_entries(vault, today: date,
                      within_days: int = EXPIRY_WARN_DAYS) -> list[tuple[str, dict]]
     # live entries whose expiry <= today + within_days, past ones included, soonest first
 ```
+
+`date` is `datetime.date`; `rolodex.py` imports only the `datetime` class today, so it adds
+`date` to that import.
 
 `update_entry` gains `tags` and `expires` keyword arguments beside `category`. It stores
 `normalize_tags(tags)`, and like a category change they update `modified`. A tag filter matches by `casefold()`, the key `all_tags` lists by.
@@ -245,15 +248,16 @@ The tests below are written with the code; none can run before it exists.
 - **INV-10** — History is read by nothing that shows or rates live data:
   `search_entries`, `audit_passwords` and `audit_entries` ignore it.
   *Test:* `tests/test_vault_v3.py::test_INV10_old_passwords_are_not_searched_or_rated`: an old
-  version holds `"hunter2"`; a search for it finds nothing, and the audit rates only the
-  current password.
+  version holds `"hunter2"` and an `http://` field; a search for `"hunter2"` finds nothing,
+  the audit rates only the current password, and `audit_entries` flags neither old value.
   *Breaks when:* `_entry_search_texts` walks `history`.
 - **INV-11** — `restore_version(vault, eid, i)` makes version `i`'s `name`, `fields` and
   `notes` current and keeps the replaced ones as the newest version; `clear_history` leaves
   `history == []`.
   *Test:* `tests/test_vault_v3.py::test_INV11_restore_version_keeps_what_it_replaces`.
   *Breaks when:* restore writes directly and skips `update_entry`, losing the current values.
-- **INV-12** — `normalize_tags([" Work", "work", "", 5, "Bank "])` returns `["Work", "Bank"]`.
+- **INV-12** — `normalize_tags([" Work", "work", "", "Straße", 5, "STRASSE", "Bank "])` returns
+  `["Work", "Straße", "Bank"]`.
   *Test:* `tests/test_vault_v3.py::test_INV12_tags_are_normalised`.
   *Breaks when:* uniqueness uses `lower()` on a string where it differs from `casefold()`
   (`"Straße"` against `"STRASSE"`), or order is not kept.
@@ -300,8 +304,8 @@ The tests below are written with the code; none can run before it exists.
 - **A save fails mid-write.** `write_private_file` leaves the old file whole
   (`vault-format-and-crypto.md` INV-16). The first failed v3 save leaves a v2 file, which the
   next unlock migrates again.
-- **The user regrets the upgrade.** The pre-save `auto_backup` copy is v2 and restores in an
-  older build until `auto_backup`'s rotation (`AUTO_BACKUP_KEEP`, five copies) drops it.
+- **The user regrets the upgrade.** The pre-save `auto_backup` copy, when its write succeeds, is v2 and
+  restores in an older build until `auto_backup`'s rotation (`AUTO_BACKUP_KEEP`, five copies) drops it.
   Nothing converts v3 back to v2.
 - **A corrupt attachment.** `attachment_bytes` raises; the vault still opens, because migration
   never decodes attachments. ROLO-0121's UI reports that one file.
