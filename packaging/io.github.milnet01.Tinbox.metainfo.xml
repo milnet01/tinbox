@@ -72,6 +72,20 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="2.4.0" date="2026-12-23">
+      <description>
+        <p>Recycle bin, earlier versions, automatic backups and safer copying.</p>
+        <ul>
+          <li>On Linux, copied passwords are now wiped from the clipboard. Before, a copy worked but Tinbox took it for a failure and never wiped it. On Wayland, copies also stay out of KDE's clipboard history.</li>
+          <li>Deleted entries go to a recycle bin until you empty it, and an Undo button shows for a few seconds after deleting.</li>
+          <li>Tinbox keeps up to ten earlier versions of an entry, which you can see, copy from, restore or clear.</li>
+          <li>Automatic backups: Tinbox copies your vault before the first change after you unlock, and keeps the five newest copies.</li>
+          <li>The password generator can make passwords from words, a strength meter shows under each password while you edit it, and Password Health checks more.</li>
+          <li>The first save converts your vault to a new layout that older Tinbox versions cannot open. A permanent copy of the old file is kept in the auto-backups folder.</li>
+          <li>A new icon and logo: a gold tin with a keyhole.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.3.0" date="2026-12-04">
       <description>
         <p>Rolodex is now Tinbox.</p>

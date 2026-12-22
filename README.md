@@ -11,8 +11,6 @@ your machine. It runs on Linux, Windows, and macOS.
 
 ![Tinbox showing a made-up email entry: a hidden password, a live two-factor code with a countdown ring, and a web address.](docs/screenshots/detail.png)
 
-Features marked *(next release)* are finished but not in a download yet.
-
 ## What it does
 
 - **Everything stays encrypted.** Your whole vault is scrambled with strong, industry-standard
@@ -27,7 +25,7 @@ Features marked *(next release)* are finished but not in a download yet.
   ask. Tinbox recognises sensitive-looking fields on its own.
 - **Built-in password generator.** Create a strong random password in a click, with control
   over its length and which kinds of characters to include. Or make one from words, like
-  `maple-river-cloud-seven`, which is easier to type and remember *(next release)*.
+  `maple-river-cloud-seven`, which is easier to type and remember.
 - **Password health check.** See your passwords listed from weakest to strongest, with any you
   have used more than once marked.
 - **Live two-factor (2FA) codes.** These are the short login codes that change every 30 seconds
@@ -43,9 +41,11 @@ Features marked *(next release)* are finished but not in a download yet.
   skip-duplicates step.
 - **Backup & restore**, plus a plain-text or CSV export if you ever want to move your data
   elsewhere. Tinbox reads its own CSV export back with nothing lost.
-- **Automatic backups** *(next release)*. Each time you unlock and make a change, Tinbox first copies your
+- **Automatic backups.** Each time you unlock and make a change, Tinbox first copies your
   vault into an `auto-backups` folder beside it, keeping the five newest. Each copy opens with
   the master password the vault had when it was copied.
+- **Mistakes can be undone.** Deleted entries wait in a recycle bin until you empty it. When you
+  change an entry, Tinbox keeps up to ten earlier versions that you can look at or bring back.
 - **Change your master password** whenever you like.
 - **Easy to scan.** Different kinds of fields — logins, keys, web addresses, dates — each get
   their own colour accent and icon so a card reads at a glance. The colours stay tellable apart
@@ -130,7 +130,7 @@ import back in one go.
 | `rolodex.py` | The whole application (it's a single file). |
 | `contacts.vault` | Your encrypted vault — created on first run. Never shared or committed. |
 | `.rolodex.conf` | Window size plus a few non-secret settings (see below), including the update check. Plain text, no secrets. |
-| `auto-backups/` | The automatic copies of your vault *(next release)*. |
+| `auto-backups/` | The automatic copies of your vault. |
 | `Backups/`, `rolodex_export_*.txt`, `rolodex_export_*.csv` | Backups and exports you create. |
 | `requirements.txt` | The single pip dependency (`cryptography`). |
 | `scripts/` | Tools for the maintainer: release signing, translations, screenshots and update tests. |
