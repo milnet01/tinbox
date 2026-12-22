@@ -44,6 +44,7 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Changed
 
+- **Tinbox has a new icon and logo: a gold tin with a keyhole.** It replaces the Rolodex card file.
 - **The vault file gets a new inside layout, ready for pins, a recycle bin, history, tags,
   expiry dates and attachments.** (ROLO-0116)
   The first save after updating converts it. Older Tinbox versions cannot open it after
