@@ -57,6 +57,13 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Fixed
 
+- **Copied passwords are now wiped on Linux.** (ROLO-0142)
+  With the usual Linux clipboard tools, `wl-copy` and `xclip`, a copy worked but Tinbox took
+  it for a failure: after five seconds it said *Clipboard not available*, and it then never
+  wiped the password. Copying is now instant, and the wipe runs after the delay and on lock.
+- **Copied passwords stay out of KDE's clipboard history.** (ROLO-0126)
+  On Wayland, Tinbox now marks what it copies as sensitive, so KDE does not record it. Before,
+  a password stayed in the history even after it was wiped.
 - **The drag handles on fields and categories show on KDE.** With KDE's Breeze icons they drew
   as a red "missing icon" sign; they now use Breeze's own handle there.
 - **Reveal and Hide no longer select the entry's name.** Clicking either button highlighted

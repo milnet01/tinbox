@@ -24,7 +24,10 @@ describes both how it protects data and how to report a problem.
   server-side rate limiting — an attacker with the file can guess offline as fast as their
   hardware allows (slowed only by the KDF).
 - **Clipboard exposure.** Copied secrets go to the system clipboard, which other applications
-  can read and which may be synced by the desktop environment. Clear it after use.
+  can read and which may be synced by the desktop environment. Tinbox wipes a copied secret after
+  a delay and when it locks. On Wayland it also marks copies as sensitive, so KDE's clipboard
+  history skips them. On X11, Windows and macOS there is no such mark, and a clipboard history can
+  keep a copied secret after the wipe.
 - **Plaintext export.** The *Export (decrypted plaintext)* feature writes an unencrypted file
   by design. Treat that output as radioactive.
 

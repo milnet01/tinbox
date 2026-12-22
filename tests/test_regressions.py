@@ -9,6 +9,7 @@ import base64
 import json
 import os
 import subprocess
+import sys
 
 import pytest
 
@@ -165,7 +166,8 @@ def test_copy_to_clipboard_falls_through_to_the_next_available_tool(monkeypatch)
     monkeypatch.setattr(rolodex.subprocess, "run", fake_run)
 
     assert rolodex.copy_to_clipboard("secret") is True
-    assert invoked == ["wl-copy", "xclip"], "xclip must actually have been invoked after wl-copy failed"
+    # wl-copy twice: with --sensitive, then without it (ROLO-0126).
+    assert invoked == ["wl-copy", "wl-copy", "xclip"], "xclip must have been invoked after wl-copy failed"
 
 
 def test_copy_to_clipboard_returns_false_only_when_every_available_tool_fails(monkeypatch):
@@ -179,6 +181,43 @@ def test_copy_to_clipboard_returns_false_only_when_every_available_tool_fails(mo
     monkeypatch.setattr(rolodex.subprocess, "run", fake_run)
 
     assert rolodex.copy_to_clipboard("secret") is False
+
+
+# --- copy_to_clipboard: a tool that stays behind, and one that hides copies from history ----
+
+
+def _fake_clipboard_tool(tmp_path, monkeypatch, name, script):
+    """Put a stand-in *name* on an otherwise empty PATH, so no real clipboard is touched."""
+    tool = tmp_path / name
+    tool.write_text("#!/bin/sh\n" + script)
+    tool.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path))
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="wl-copy and xclip are Linux tools")
+@pytest.mark.parametrize("name", ["wl-copy", "xclip"])
+def test_ROLO0142_copy_succeeds_when_the_tool_leaves_a_process_behind(tmp_path, monkeypatch, name):
+    """wl-copy and xclip exit at once but leave a child serving the clipboard, and it keeps the
+    stderr it was given. Capturing that stream waited for the child, so every copy hit the
+    five-second timeout, was reported as failed, and was then never wiped.
+    """
+    _fake_clipboard_tool(tmp_path, monkeypatch, name, "/bin/cat >/dev/null\n/bin/sleep 8 &\n")
+    assert rolodex.copy_to_clipboard("made-up") is True
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="wl-copy is a Linux tool")
+@pytest.mark.parametrize("knows_sensitive", [True, False])
+def test_ROLO0126_copy_is_marked_sensitive_where_wl_copy_can(tmp_path, monkeypatch, knows_sensitive):
+    """--sensitive keeps a copy out of KDE's clipboard history. A wl-copy without the option
+    exits non-zero, and the copy must still happen without it.
+    """
+    refuse = "" if knows_sensitive else 'case "$*" in *--sensitive*) exit 1;; esac\n'
+    _fake_clipboard_tool(tmp_path, monkeypatch, "wl-copy",
+                         f'{refuse}echo "$*" >>"{tmp_path}/args"\n/bin/cat >"{tmp_path}/copied"\n')
+    assert rolodex.copy_to_clipboard("made-up") is True
+    assert (tmp_path / "copied").read_text() == "made-up"
+    expected = "--sensitive --trim-newline" if knows_sensitive else "--trim-newline"
+    assert (tmp_path / "args").read_text().splitlines() == [expected]
 
 
 # --- field_is_sensitive: a recognised TOTP seed masks even when sensitive=False ------------

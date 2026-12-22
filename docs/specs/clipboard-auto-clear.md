@@ -20,9 +20,12 @@ Pure layer: `copy_to_clipboard`, `read_clipboard`. GUI layer: `_copy_value`,
 
 ### Copying
 
-- **INV-3** `copy_to_clipboard` tries `pbcopy`, `wl-copy --trim-newline`, `xclip`, `xsel` and
-  `clip.exe` in that order, skipping any tool not on `PATH`. The secret is passed on **stdin**,
-  never as an argument, with a 5-second timeout and no shell.
+- **INV-3** `copy_to_clipboard` tries `pbcopy`, `wl-copy --sensitive --trim-newline`,
+  `wl-copy --trim-newline`, `xclip`, `xsel` and `clip.exe` in that order, skipping any tool not
+  on `PATH`. The secret is passed on **stdin**, never as an argument, with a 5-second timeout and
+  no shell. The tool's output is **discarded, never captured**: `wl-copy` and `xclip` leave a
+  process behind that holds a captured stderr open, so the call would time out and report a copy
+  that worked as failed (ROLO-0142). Test: `test_ROLO0142_copy_succeeds_when_the_tool_leaves_a_process_behind`.
 - **INV-4** A tool that exits non-zero **falls through to the next one**. Returning on first
   invocation meant that merely having wl-clipboard installed under an X11 session — which
   several distributions arrange by default — made every copy fail, because `wl-copy` exits
@@ -32,6 +35,11 @@ Pure layer: `copy_to_clipboard`, `read_clipboard`. GUI layer: `_copy_value`,
 - **INV-6** On success the copied value is recorded as pending **whatever the delay**, any
   previous timer is cancelled first, and a toast confirms. The toast names the delay when there
   is one.
+
+- **INV-16** Every copy, and the wipe, is marked sensitive where `wl-copy` supports it, which
+  keeps it out of KDE's clipboard history. A `wl-copy` that refuses the option is run again
+  without it (ROLO-0126). Copies through `xclip`, `xsel`, `pbcopy` and `clip.exe` carry no mark.
+  Test: `test_ROLO0126_copy_is_marked_sensitive_where_wl_copy_can`.
 
 ### Clearing
 

@@ -1862,8 +1862,12 @@ def read_clipboard() -> str | None:
 
 
 def copy_to_clipboard(text: str) -> bool:
+    """Put *text* on the clipboard with the first tool that works; False if none does."""
     for cmd in [
         ["pbcopy"],  # macOS
+        # --sensitive keeps the copy out of KDE's clipboard history (ROLO-0126). A wl-copy
+        # without the option exits non-zero, and the plain form below then runs.
+        ["wl-copy", "--sensitive", "--trim-newline"],
         ["wl-copy", "--trim-newline"],
         ["xclip", "-selection", "clipboard"],
         ["xsel", "--clipboard", "--input"],
@@ -1871,7 +1875,12 @@ def copy_to_clipboard(text: str) -> bool:
     ]:
         if shutil.which(cmd[0]):
             try:
-                proc = subprocess.run(cmd, input=text.encode("utf-8"), capture_output=True,
+                # Never capture the output: wl-copy and xclip leave a process behind to serve the
+                # clipboard, and it holds a captured stderr open. run() then waited for it, timed
+                # out, and reported a copy that had worked as failed, so it was never wiped
+                # (ROLO-0142).
+                proc = subprocess.run(cmd, input=text.encode("utf-8"),
+                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                       timeout=5, check=False)
                 # Fall through to the next tool on a non-zero exit, exactly as read_clipboard
                 # does. Returning here unconditionally meant that wl-clipboard merely being
