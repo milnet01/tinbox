@@ -35,3 +35,4 @@ __pycache__/
 
 # Editor / OS cruft
 .claude/settings.local.json
+.venv/

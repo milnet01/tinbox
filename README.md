@@ -1,15 +1,17 @@
 # Tinbox
 
-Genre: instructions
-Status: active
-
 **A safe, simple place to keep your passwords, keys, and private notes — on your own computer.**
 
-Tinbox tucks all your logins, API keys, and secret notes inside a single encrypted file. One
-master password unlocks it. There's no cloud, no account to sign up for, and no tracking — your
-data never leaves your machine. It runs on Linux, Windows, and macOS.
+Tinbox is a free password manager for one person. It keeps all your logins, keys and secret
+notes inside a single encrypted file: a file that is scrambled until you type your one master
+password. There's no cloud, no account to sign up for, and no tracking — your data never leaves
+your machine. It runs on Linux, Windows, and macOS.
 
-![Tinbox application icon.](rolodex.png)
+**[Download it](#download--run)** — one file, nothing else to install.
+
+![Tinbox showing a made-up email entry: a hidden password, a live two-factor code with a countdown ring, and a web address.](docs/screenshots/detail.png)
+
+Features marked *(next release)* are finished but not in a download yet.
 
 ## What it does
 
@@ -25,12 +27,15 @@ data never leaves your machine. It runs on Linux, Windows, and macOS.
   ask. Tinbox recognises sensitive-looking fields on its own.
 - **Built-in password generator.** Create a strong random password in a click, with control
   over its length and which kinds of characters to include. Or make one from words, like
-  `maple-river-cloud-seven`, which is easier to type and remember.
-- **Live 2FA codes.** Store an authenticator secret (a `otpauth://` link or the plain setup
-  key) and Tinbox shows the rotating 6-digit login code right on the card, with a countdown
-  ring and one-click copy — no separate phone app needed.
-- **Safer copying.** Copy a password with one click — and Tinbox wipes it from the clipboard a
-  few seconds later, so it doesn't sit there for other apps to read.
+  `maple-river-cloud-seven`, which is easier to type and remember *(next release)*.
+- **Password health check.** See your passwords listed from weakest to strongest, with any you
+  have used more than once marked.
+- **Live two-factor (2FA) codes.** These are the short login codes that change every 30 seconds
+  or so. Give Tinbox the setup key a website shows you (or its `otpauth://` link) and the
+  current code appears right on the card, with a countdown ring and one-click copy — no
+  separate phone app needed.
+- **Safer copying.** Copy a password with one click — and Tinbox wipes it from the clipboard
+  20 seconds later, so it doesn't sit there for other apps to read.
 - **Auto-locks when you step away.** After a stretch of inactivity (or instantly with the Lock
   button or `Ctrl+L`), Tinbox re-locks and forgets your master password until you unlock again.
 - **Import your existing list** from a plain text file, or from a CSV file that Bitwarden,
@@ -38,7 +43,7 @@ data never leaves your machine. It runs on Linux, Windows, and macOS.
   skip-duplicates step.
 - **Backup & restore**, plus a plain-text or CSV export if you ever want to move your data
   elsewhere. Tinbox reads its own CSV export back with nothing lost.
-- **Automatic backups.** Each time you unlock and make a change, Tinbox first copies your
+- **Automatic backups** *(next release)*. Each time you unlock and make a change, Tinbox first copies your
   vault into an `auto-backups` folder beside it, keeping the five newest. Each copy opens with
   the master password the vault had when it was copied.
 - **Change your master password** whenever you like.
@@ -48,6 +53,8 @@ data never leaves your machine. It runs on Linux, Windows, and macOS.
 - **Your choice of look.** *Preferences* (`Ctrl+,`) offers Automatic (follows your desktop's
   light or dark setting), Dark, Light and High contrast themes. The accent colour follows your
   desktop, or you can pick Blue, Teal, Green, Orange, Pink, Purple or Slate.
+- **Your language.** Tinbox follows your system's language in German, French, Spanish, Simplified
+  Chinese, Japanese, Hebrew and Arabic, and shows English otherwise.
 
 ## Download & run
 
@@ -59,7 +66,8 @@ with everything bundled inside — there's nothing else to install.
 |-------------|----------|-----------------|
 | **Linux** (x86-64) | [`tinbox-linux-x86_64`](https://github.com/milnet01/tinbox/releases/latest/download/tinbox-linux-x86_64) | Make it runnable — `chmod +x tinbox-linux-x86_64` — then run it. Works on most current Linux systems. |
 | **Windows** (64-bit) | [`tinbox-windows-x86_64.exe`](https://github.com/milnet01/tinbox/releases/latest/download/tinbox-windows-x86_64.exe) | Double-click it. It isn't signed yet, so Windows may show a blue "protected your PC" box — click **More info → Run anyway**. |
-| **macOS** (Apple Silicon) | [`tinbox-macos-arm64`](https://github.com/milnet01/tinbox/releases/latest/download/tinbox-macos-arm64) | It isn't signed yet, so the first time **right-click → Open**, then confirm. After that it opens normally. |
+| **macOS** (Apple Silicon) | [`tinbox-macos-arm64`](https://github.com/milnet01/tinbox/releases/latest/download/tinbox-macos-arm64) | In Terminal, go to the folder it is in and run `chmod +x tinbox-macos-arm64`, then `./tinbox-macos-arm64`. It isn't signed yet, so macOS may block it: open **System Settings → Privacy & Security**, choose **Open Anyway**, then start it again. |
+| **Linux**, as a Flatpak | [`tinbox.flatpak`](https://github.com/milnet01/tinbox/releases/latest/download/tinbox.flatpak) | In a terminal, run `flatpak install --user tinbox.flatpak`. Tinbox then appears in your app menu. |
 
 Your vault is saved in your personal data folder (`~/.local/share/Rolodex` on Linux,
 `~/Library/Application Support/Rolodex` on macOS, `%LOCALAPPDATA%\Rolodex` on Windows), not next to
@@ -86,51 +94,6 @@ characters). This one password protects everything.
 > ⚠️ **There is no way to recover a forgotten master password.** It is never saved anywhere —
 > it's the only key to your data. If you lose it, the data is gone for good. Make a backup you
 > can restore from (menu → *Backup vault…*) and keep your master password somewhere safe.
-
-## Run from source instead (optional)
-
-Prefer to run the code directly? You'll need a few things first:
-
-- Python 3.10 or newer
-- GTK 4.12 or newer and libadwaita 1.5 or newer — the desktop toolkit Tinbox is built with —
-  via PyGObject. Older releases (Debian 12's, for example) are too old; Tinbox says so and exits.
-- The Python [`cryptography`](https://pypi.org/project/cryptography/) package
-
-Install the toolkit from your system's package manager:
-
-```bash
-# openSUSE
-sudo zypper install python3-gobject gtk4 libadwaita python3-cryptography
-
-# Debian / Ubuntu
-sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 python3-cryptography
-
-# Fedora
-sudo dnf install python3-gobject gtk4 libadwaita python3-cryptography
-```
-
-The desktop toolkit has to come from your system (it isn't on PyPI). The one remaining piece,
-`cryptography`, can also be installed with pip — always the latest version:
-
-```bash
-pip install -U -r requirements.txt
-```
-
-Then start it:
-
-```bash
-python3 rolodex.py
-```
-
-## Add it to your app menu (Linux)
-
-A `rolodex.desktop` launcher is included. Point it at your copy of the repo and install it:
-
-```bash
-# from the folder where you cloned this repo:
-sed -i "s|/path/to/tinbox|$PWD|g" rolodex.desktop   # point it at this copy
-cp rolodex.desktop ~/.local/share/applications/
-```
 
 ## Importing a list
 
@@ -167,10 +130,11 @@ import back in one go.
 | `rolodex.py` | The whole application (it's a single file). |
 | `contacts.vault` | Your encrypted vault — created on first run. Never shared or committed. |
 | `.rolodex.conf` | Window size plus a few non-secret settings (see below), including the update check. Plain text, no secrets. |
+| `auto-backups/` | The automatic copies of your vault *(next release)*. |
 | `Backups/`, `rolodex_export_*.txt`, `rolodex_export_*.csv` | Backups and exports you create. |
 | `requirements.txt` | The single pip dependency (`cryptography`). |
-| `scripts/` | Maintainer tooling — currently just the release-signing keygen. |
-| `rolodex.desktop` | The app-menu launcher (edit its paths — see above). |
+| `scripts/` | Tools for the maintainer: release signing, translations, screenshots and update tests. |
+| `rolodex.desktop` | The app-menu launcher (edit its paths — see below). |
 | `rolodex.png` | The app icon. |
 
 ## Security & privacy
@@ -192,11 +156,59 @@ import back in one go.
   nothing from your vault, and it will only install a download that carries a valid signature
   from the Tinbox release key. You are always shown what changed and asked first — it never
   installs on its own. In-app updating applies to the downloadable builds; if you run from
-  source, use `git pull`. On Windows it works from the first release after 2.0.0, so if you
-  have 2.0.0 or older, download that release by hand once.
+  source, use `git pull`. On Windows it works from version 2.1.0, so if you
+  have an older one, download the latest release by hand once.
 - This is a personal-use tool, not audited security software. It's one readable file — feel free
   to look before trusting it with anything critical. The nuts-and-bolts of the vault format are
   documented in [`docs/specs/vault-format-and-crypto.md`](docs/specs/vault-format-and-crypto.md).
+
+## Run from source instead (optional)
+
+Prefer to run the code directly? You'll need a few things first:
+
+- Python 3.10 or newer
+- GTK 4.12 or newer and libadwaita 1.5 or newer — the desktop toolkit Tinbox is built with —
+  via PyGObject. Older releases (Debian 12's, for example) are too old; Tinbox says so and exits.
+- The Python [`cryptography`](https://pypi.org/project/cryptography/) package, version 44 or newer
+
+Install the toolkit from your system's package manager:
+
+```bash
+# openSUSE
+sudo zypper install python3-gobject typelib-1_0-Gtk-4_0 typelib-1_0-Adw-1 python3-cryptography
+
+# Debian / Ubuntu
+sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 python3-cryptography
+
+# Fedora
+sudo dnf install python3-gobject gtk4 libadwaita python3-cryptography
+```
+
+Then, from the folder where you cloned this repo, start it:
+
+```bash
+python3 rolodex.py
+```
+
+**On Debian 13 and Ubuntu 24.04** the packaged `cryptography` is older than version 44, so
+Tinbox will not start with it. Install a newer one with pip, in a private Python environment that
+can still see your system's desktop toolkit (it needs the `python3-venv` package):
+
+```bash
+python3 -m venv --system-site-packages .venv
+.venv/bin/pip install -U -r requirements.txt
+.venv/bin/python rolodex.py
+```
+
+## Add it to your app menu (Linux)
+
+A `rolodex.desktop` launcher is included. Point it at your copy of the repo and install it:
+
+```bash
+# from the folder where you cloned this repo:
+sed -i "s|/path/to/tinbox|$PWD|g" rolodex.desktop   # point it at this copy
+cp rolodex.desktop ~/.local/share/applications/
+```
 
 ## Contributing
 
@@ -208,6 +220,6 @@ issues privately.
 
 [MIT](LICENSE) © 2026 Anthony Schemel
 
-The passphrase word list (`data/wordlist.txt`) is the
+The word list for passwords made from words (`data/wordlist.txt`) is the
 [EFF large word list](https://www.eff.org/dice) by the Electronic Frontier Foundation, under
 [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/).
