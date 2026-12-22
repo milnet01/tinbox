@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: ROLO=125 -->
+<!-- ants-roadmap-id-high-water: ROLO=141 -->
 
 # Rolodex Roadmap
 
@@ -973,7 +973,7 @@ Wanted work not yet promised to any release.
   Source: user-request-2026-12-09 (password-manager feature survey).
   Blocked-by: ROLO-0116.
 
-- 📋 [ROLO-0118] **Keep earlier values of each entry's fields so a bad edit can be undone.**
+- 🚧 [ROLO-0118] **Keep earlier values of each entry's fields so a bad edit can be undone.**
   Seen in KeePassXC and Bitwarden. Needs a cap on versions and a
   clear-history action. Build step 4.
   **Layman:** Each entry remembers its old passwords, so you can go back after a bad change.
@@ -1030,6 +1030,157 @@ Wanted work not yet promised to any release.
   **Layman:** Tinbox can tell you if a password appears in known leaks, without sending anything online.
   Kind: security.
   Source: user-request-2026-12-09 (password-manager feature survey).
+
+- 📋 [ROLO-0126] **Keep copied passwords out of the desktop's clipboard history.**
+  copy_to_clipboard runs wl-copy or xclip with no hint that the text is
+  secret, so a clipboard manager such as KDE's Klipper can record it, and
+  the auto-clear (ROLO-0003) wipes only the live clipboard. KeePassXC
+  marks its copies with the x-kde-passwordManagerHint type, which Klipper
+  skips. wl-copy has a --sensitive option (seen in 2.3.0's --help); an
+  older one may refuse it, so fall back to a plain copy. Find the
+  equivalent for xclip, Windows and macOS, and say where there is none.
+
+  Done when: on KDE, a copied password never appears in Klipper's
+  history, and an ordinary copy still does.
+  **Layman:** A password you copy no longer stays behind in your desktop's clipboard history after Tinbox wipes it.
+  Kind: security.
+  Source: user-request-2026-12-22 (second feature survey).
+
+- 📋 [ROLO-0127] **Lock the vault when the computer sleeps or its screen locks.**
+  Today only the idle timer, Ctrl+L or closing locks it. Other password
+  managers offer this. On Linux: logind's PrepareForSleep signal and the
+  screen saver's ActiveChanged, over Gio's D-Bus. Find out what Windows
+  and macOS offer from Python; a Linux-only first step is fine. Must do
+  nothing, quietly, where the signal is missing (the Flatpak sandbox).
+  **Layman:** Closing the laptop lid or locking the screen locks Tinbox too, instead of waiting for its timer.
+  Kind: security.
+  Source: user-request-2026-12-22 (second feature survey).
+
+- 📋 [ROLO-0128] **Show passwords and codes in large type.**
+  Seen in 1Password ("Show in Large Type"). A window with the value in
+  large, numbered, evenly spaced characters; letters, digits and symbols
+  told apart by more than colour. Works for any field and the live 2FA
+  code. Closes on lock and drops its text, as HistoryDialog does.
+  **Layman:** Click a password or code to see it big, one character per box, so it is easy to read or type elsewhere.
+  Kind: accessibility.
+  Source: user-request-2026-12-22 (second feature survey).
+
+- 📋 [ROLO-0129] **Add a text-size setting.**
+  KeePassXC added one in 2.7.10. In Preferences beside theme and accent,
+  kept in .rolodex.conf. Check the narrow layout (ROLO-0024) and every
+  dialog at the largest size.
+  **Layman:** Make all of Tinbox's text bigger without changing the rest of the desktop.
+  Kind: accessibility.
+  Source: user-request-2026-12-22 (second feature survey).
+
+- 📋 [ROLO-0130] **Put the auto-lock and clipboard-clear times in Preferences.**
+  Both exist only as idle_lock_seconds and clipboard_clear_seconds in
+  .rolodex.conf. Amends auto-lock.md INV-1, which says there is no
+  preferences UI. Offer sensible choices, "Never" included, and apply a
+  change at once.
+  **Layman:** Choose how soon Tinbox locks, and how soon it wipes a copied password, without editing a settings file.
+  Kind: ux.
+  Source: user-request-2026-12-22 (second feature survey).
+
+- 📋 [ROLO-0131] **Open an entry's web address in the browser.**
+  KeePassXC and Secrets have it. A button beside url fields, plus a
+  shortcut. Only http:// and https:// may open: a vault or an imported
+  file can hold any scheme, and handing those to the desktop could start
+  another program. Tinbox itself still makes no network request.
+  **Layman:** Click a button beside a web address to open that site.
+  Kind: feature.
+  Source: user-request-2026-12-22 (second feature survey).
+
+- 📋 [ROLO-0132] **Add shortcuts for copying the username, the 2FA code and the web address, and for editing.**
+  Today only the password has one (Ctrl+Shift+C). KeePassXC has one for
+  each. Add them to ShortcutsDialog. Avoid Ctrl+C, which copies selected
+  text.
+  **Layman:** Do the common things from the keyboard: copy a username or code, or start editing.
+  Kind: ux.
+  Source: user-request-2026-12-22 (second feature survey).
+
+- 📋 [ROLO-0133] **Duplicate an entry.**
+  KeePassXC (Clone Entry) and Secrets have it. On the entry's right-click
+  menu. The copy gets a new id, a name that says it is a copy, fresh
+  created and modified stamps, and no history (ROLO-0118).
+  **Layman:** Make a copy of an entry and change only what differs.
+  Kind: feature.
+  Source: user-request-2026-12-22 (second feature survey).
+
+- 📋 [ROLO-0134] **Start a new entry from a template.**
+  Proton Pass and Enpass offer these. Today every new entry starts with
+  Username and Password. A template only fills in field labels and their
+  Hide setting, so the vault layout does not change. Keep the list short
+  and Login the default.
+  **Layman:** Pick Login, Card, Wi-Fi, Bank account or ID document, and the right boxes are already there.
+  Kind: feature.
+  Source: user-request-2026-12-22 (second feature survey).
+
+- 📋 [ROLO-0135] **Make a printable emergency sheet.**
+  Seen in 1Password (Emergency Kit). A forgotten master password cannot be
+  recovered, so this is the safety net. It says where the vault and its
+  backups are and how to open them, with a blank line to write the master
+  password by hand. Tinbox must never fill that line in or save it.
+  Mention a key file if ROLO-0124 ships.
+  **Layman:** Print a page that tells you, or someone you trust, how to open your vault if you cannot.
+  Kind: feature.
+  Source: user-request-2026-12-22 (second feature survey).
+
+- 📋 [ROLO-0136] **Check that a backup opens, without restoring it.**
+  Our own idea. The only test today is a restore, which replaces the live
+  vault. Reuse the restore path's decrypt and migrate steps, on a
+  background thread, and report the date and entry count. Never writes.
+  **Layman:** Test a backup with its password and see how many entries it holds. Your vault is not touched.
+  Kind: feature.
+  Source: user-request-2026-12-22 (second feature survey).
+
+- 📋 [ROLO-0137] **Offer to delete the unencrypted file after an import.**
+  Our own idea. A CSV exported from a browser holds every password in
+  plain text, and the import says nothing about it. After a successful
+  import and save, name the file and offer to delete it, never without
+  asking. Say honestly that deleting does not scrub the disk. The two
+  plaintext exports deserve the same reminder.
+  **Layman:** After importing passwords from another app, Tinbox reminds you to delete the unprotected file they came from.
+  Kind: security.
+  Source: user-request-2026-12-22 (second feature survey).
+
+- 📋 [ROLO-0138] **Show a field as a QR code for a phone to scan.**
+  KeePassXC shows a 2FA seed this way and 1Password does Wi-Fi. Two uses:
+  joining Wi-Fi, and moving a 2FA seed to a phone. Needs a QR generator:
+  choose between a small pure-Python package and our own code, by
+  docs/dependency-management-standards.md. Hidden until asked for, as the
+  seed itself is.
+  **Layman:** Show your Wi-Fi password or a 2FA setup code as a square a phone can scan.
+  Kind: feature.
+  Source: user-request-2026-12-22 (second feature survey).
+
+- 💭 [ROLO-0139] **Add a 2FA code by reading its QR image.**
+  1Password scans them. Decoding needs a compiled library (zxing-cpp has
+  Python wheels) in every build, which weighs against "trivially
+  auditable" in DESIGN.md. Settle whether the convenience is worth the
+  dependency before planning it.
+  **Layman:** Set up a sign-in code from a picture of the site's QR code instead of typing the long key.
+  Kind: research.
+  Source: user-request-2026-12-22 (second feature survey).
+
+- 💭 [ROLO-0140] **Unlock again with a fingerprint or the computer's own password.**
+  Secrets has quick unlock and fingerprint support; KeePassXC 2.8 added
+  Polkit on Linux. The cost: the vault key must stay in memory while
+  locked, which breaks today's promise that a lock forgets it. Needs the
+  user's decision, then its own spec.
+  **Layman:** After the first unlock, reopen Tinbox with your fingerprint instead of the long master password.
+  Kind: research.
+  Source: user-request-2026-12-22 (second feature survey).
+
+- 💭 [ROLO-0141] **Merge entries from another copy of the vault.**
+  KeePassXC merges databases. Today a vault changed elsewhere offers
+  Reload or Overwrite, and either loses one side's changes. Sync is a
+  non-goal in DESIGN.md; this would be a one-off merge the user starts.
+  Expensive to get wrong, so it needs a spec first. History (ROLO-0118)
+  could hold the losing side of a conflict.
+  **Layman:** If you changed the vault on two computers, combine both sets of changes instead of losing one.
+  Kind: research.
+  Source: user-request-2026-12-22 (second feature survey).
 
 ## High priority
 
