@@ -1154,32 +1154,37 @@ Wanted work not yet promised to any release.
   Kind: feature.
   Source: user-request-2026-12-22 (second feature survey).
 
-- 💭 [ROLO-0139] **Add a 2FA code by reading its QR image.**
+- 🚫 [ROLO-0139] **Add a 2FA code by reading its QR image.**
   1Password scans them. Decoding needs a compiled library (zxing-cpp has
   Python wheels) in every build, which weighs against "trivially
-  auditable" in DESIGN.md. Settle whether the convenience is worth the
-  dependency before planning it.
+  auditable" in DESIGN.md. Dropped 2026-12-22, the user leaving
+  the choice to Claude: pasting the key does the same job, and it is not
+  worth a compiled image decoder in the app that holds the passwords.
   **Layman:** Set up a sign-in code from a picture of the site's QR code instead of typing the long key.
   Kind: research.
   Source: user-request-2026-12-22 (second feature survey).
 
-- 💭 [ROLO-0140] **Unlock again with a fingerprint or the computer's own password.**
+- 🚫 [ROLO-0140] **Unlock again with a fingerprint or the computer's own password.**
   Secrets has quick unlock and fingerprint support; KeePassXC 2.8 added
   Polkit on Linux. The cost: the vault key must stay in memory while
-  locked, which breaks today's promise that a lock forgets it. Needs the
-  user's decision, then its own spec.
+  locked, which breaks today's promise that a lock forgets it. Dropped
+  2026-12-22, the user leaving the choice to Claude: that promise matters
+  more than the time saved. A longer auto-lock time (ROLO-0130) eases the
+  retyping.
   **Layman:** After the first unlock, reopen Tinbox with your fingerprint instead of the long master password.
   Kind: research.
   Source: user-request-2026-12-22 (second feature survey).
 
-- 💭 [ROLO-0141] **Merge entries from another copy of the vault.**
+- 📋 [ROLO-0141] **Merge entries from another copy of the vault.**
   KeePassXC merges databases. Today a vault changed elsewhere offers
   Reload or Overwrite, and either loses one side's changes. Sync is a
   non-goal in DESIGN.md; this would be a one-off merge the user starts.
   Expensive to get wrong, so it needs a spec first. History (ROLO-0118)
-  could hold the losing side of a conflict.
+  could hold the losing side of a conflict. Planned 2026-12-22, the user
+  leaving the choice to Claude: "hard to lose data" is a DESIGN.md goal,
+  and both choices offered today lose some.
   **Layman:** If you changed the vault on two computers, combine both sets of changes instead of losing one.
-  Kind: research.
+  Kind: feature.
   Source: user-request-2026-12-22 (second feature survey).
 
 ## High priority
