@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: ROLO=141 -->
+<!-- ants-roadmap-id-high-water: ROLO=143 -->
 
 # Rolodex Roadmap
 
@@ -1035,7 +1035,7 @@ Wanted work not yet promised to any release.
   Kind: security.
   Source: user-request-2026-12-09 (password-manager feature survey).
 
-- 📋 [ROLO-0126] **Keep copied passwords out of the desktop's clipboard history.**
+- ✅ [ROLO-0126] **Keep copied passwords out of the desktop's clipboard history.**
   copy_to_clipboard runs wl-copy or xclip with no hint that the text is
   secret, so a clipboard manager such as KDE's Klipper can record it, and
   the auto-clear (ROLO-0003) wipes only the live clipboard. KeePassXC
@@ -1046,6 +1046,9 @@ Wanted work not yet promised to any release.
 
   Done when: on KDE, a copied password never appears in Klipper's
   history, and an ordinary copy still does.
+  Built for wl-copy. Checked 2026-12-22 against the real Klipper history
+  on a private display: the copy is absent, an ordinary copy is present.
+  xclip, Windows and macOS are a separate item.
   **Layman:** A password you copy no longer stays behind in your desktop's clipboard history after Tinbox wipes it.
   Kind: security.
   Source: user-request-2026-12-22 (second feature survey).
@@ -1190,6 +1193,31 @@ Wanted work not yet promised to any release.
   **Layman:** If you changed the vault on two computers, combine both sets of changes instead of losing one.
   Kind: feature.
   Source: user-request-2026-12-22 (second feature survey).
+
+- ✅ [ROLO-0142] **A copy on Linux is reported as failed, so the password is never wiped.**
+  copy_to_clipboard captured the output of wl-copy and xclip. Both leave a
+  process behind that keeps the captured stderr open, so subprocess.run
+  waited out its five-second timeout and the copy was reported as failed.
+  No wipe was then armed, nor done on lock. Measured with wl-clipboard
+  2.3.0 and xclip 0.13; the same call is in every tag from v1.1.0 to
+  v2.3.0. Fixed by discarding the output.
+  **Layman:** On Linux, Tinbox said a copy had failed when it had worked, and then left the password on the clipboard.
+  Kind: fix.
+  Source: session-2026-12-22 (found while building ROLO-0126).
+
+- 📋 [ROLO-0143] **Keep copied passwords out of clipboard history on Windows, macOS and X11.**
+  ROLO-0126 covers wl-copy only. clip.exe, pbcopy, xclip and xsel are run
+  with no mark, and the wipe does not reach a history. Check first, from
+  their own documentation, which clipboard formats Windows clipboard
+  history and macOS clipboard managers honour, and whether an X11 copy can
+  offer the KDE hint beside the text. Where there is no way, say so in
+  SECURITY.md.
+
+  Done when: on Windows, a copied password does not appear in the Win+V
+  history, and each other platform is either covered or named as not.
+  **Layman:** On Windows, Macs and older Linux desktops, a copied password can still stay in the clipboard history.
+  Kind: security.
+  Source: session-2026-12-22 (found while building ROLO-0126).
 
 ## High priority
 
