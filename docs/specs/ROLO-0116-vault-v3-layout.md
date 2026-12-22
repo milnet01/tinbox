@@ -118,6 +118,9 @@ vault["version"] = VAULT_VERSION
 ```
 
 A non-list `history` or `attachments` reads as empty, as a non-list `fields` already does.
+Each kept version gets the entry's own backfill of `name`, `notes` and `fields`
+(`_fill_text_and_fields`), and a missing `modified` becomes `""`, so restoring a hand-edited
+version cannot break the editor.
 A string `expires` is left as stored; `entry_expiry` (§ 4.6) decides what it means.
 Migration does not decode attachments.
 
@@ -143,7 +146,8 @@ delete calls `trash_entries`, Undo calls `restore_from_trash`. ROLO-0117 removed
 `update_entry` gains the snapshot. Before it writes, when the call would change `name`,
 `fields` or `notes` (compared by value), it appends a deep copy of the entry's current
 `name`, `fields`, `notes` and `modified` to `history`, then drops the oldest until
-`len(history) <= HISTORY_KEEP`. A category, tag, expiry or pin change takes no snapshot.
+`len(history) <= HISTORY_KEEP`. An entry with no `modified` stamp gives a version whose
+`modified` is `""`. A category, tag, expiry or pin change takes no snapshot.
 
 ```python
 def restore_version(vault, entry_id: str, index: int) -> None  # via update_entry, so the

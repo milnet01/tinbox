@@ -60,6 +60,7 @@ a = Analysis(
         "gi.repository.Gdk",
         "gi.repository.Gio",
         "gi.repository.GLib",
+        "gi.repository.Pango",
     ],
     hookspath=[],
     # PyInstaller's gi.repository.Gtk hook collects GTK 3.0 unless told otherwise, so every

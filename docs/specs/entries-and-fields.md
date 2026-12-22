@@ -21,7 +21,8 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
   with a UTC offset; vaults from before ROLO-0048 hold offset-less values, which are left
   unchanged, so every reader accepts both forms.
 - **INV-2** `add_entry` sets `created` and `modified` to the same current time. Any mutation
-  via `update_entry` or a category move updates `modified` only.
+  via `update_entry` or a category move updates `modified` and leaves `created` alone. A changed
+  name, field or note also adds an earlier version (INV-21).
 - **INV-3** A field is `{"label": str, "value": str, "sensitive": bool}` (canonical data-model
   definition in `CLAUDE.md`). Fields are an ordered list; their order is preserved as authored.
 
@@ -77,7 +78,8 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
 ### Detail view & delete
 
 - **INV-15** The detail view shows name, fields (each with a type icon and a copy button),
-  notes (only if present), Reveal/Edit/Delete actions, and created/modified timestamps.
+  notes (only if present), Reveal/Edit/Delete actions, created/modified timestamps, and, when
+  the entry has earlier versions, a button that opens them (INV-21).
 - **INV-16** Copying a field puts its raw value on the clipboard and shows a "Copied <label>"
   toast; if no clipboard tool is available it shows "Clipboard not available".
 - **INV-17** Delete requires confirmation via an `Adw.AlertDialog`; on confirm the entry moves
@@ -113,6 +115,15 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
   `test_ROLO0013_undo_brings_a_deleted_entry_back_and_saves`,
   `test_ROLO0013_undo_does_nothing_once_the_vault_was_replaced`,
   `test_ROLO0117_a_restore_dismisses_every_pending_undo`.
+- **INV-21** `HistoryDialog` lists an entry's earlier versions, newest first
+  (`ROLO-0116-vault-v3-layout.md` § 4.5). Sensitive values are masked until Reveal is clicked
+  there, whatever the detail pane shows. Restore goes through `restore_version` and saves. It
+  asks nothing, because the replaced values become the newest version. Clear History asks first,
+  then saves. Closing the dialog, a lock included, drops the old values from its widgets. Tests:
+  `test_ROLO0118_history_restores_a_version_and_saves`,
+  `test_ROLO0118_history_masks_old_secrets_until_revealed`,
+  `test_ROLO0118_clearing_history_asks_first_and_saves`,
+  `test_ROLO0118_a_lock_drops_the_old_values_from_an_open_history`.
 
 ## Notes
 

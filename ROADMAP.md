@@ -973,9 +973,13 @@ Wanted work not yet promised to any release.
   Source: user-request-2026-12-09 (password-manager feature survey).
   Blocked-by: ROLO-0116.
 
-- 🚧 [ROLO-0118] **Keep earlier values of each entry's fields so a bad edit can be undone.**
+- ✅ [ROLO-0118] **Keep earlier values of each entry's fields so a bad edit can be undone.**
   Seen in KeePassXC and Bitwarden. Needs a cap on versions and a
   clear-history action. Build step 4.
+  Built 2026-12-22 to docs/specs/ROLO-0116-vault-v3-layout.md § 4.5:
+  update_entry keeps ten versions, restore_version and clear_history act
+  on them, and Earlier Versions, under an entry, shows, copies, restores
+  and clears them. Unreleased: ships with the next version.
   **Layman:** Each entry remembers its old passwords, so you can go back after a bad change.
   Kind: feature.
   Source: user-request-2026-12-09 (password-manager feature survey).

@@ -32,6 +32,12 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
   Deleting an entry now moves it to the bin instead of erasing it. Open *Recycle bin…* from
   the menu to put an entry back, delete it for good, or empty the bin. Entries stay in the bin
   until you empty it.
+- **Earlier versions of an entry.** (ROLO-0118)
+  When you change an entry's name, fields or notes, Tinbox keeps what was there before, up to
+  ten versions. Open them from the *earlier versions* button under the entry to see or copy an
+  old password, or to restore a version. Restoring keeps the replaced values too, so you can go
+  back again. *Clear History* deletes them for good. Old passwords stay inside the encrypted
+  vault until you clear them or ten newer changes push them out.
 - **Undo after deleting.** (ROLO-0013)
   Deleting entries or a category shows an *Undo* button for a few seconds, which puts
   everything back as it was.

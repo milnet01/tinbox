@@ -7,14 +7,14 @@ temporary directory that is removed on exit. Run it under a private display, e.g
     demoreel shot -o docs/screenshots/detail.png -s 1280x800 -- \
         python3 scripts/demo-screenshots.py detail
 
-Scenes: detail (an entry with a live 2FA code), health, edit, unlock, preferences, and
+Scenes: detail (an entry with a live 2FA code), health, edit, history, unlock, preferences, and
 narrow and narrow-detail, the list and the entry page of a phone-width window (ROLO-0024),
 and select and narrow-select, every entry selected with the bulk bar showing (ROLO-0025).
 Optional second and third arguments pick the theme and the accent (ROLO-0015), e.g.
 `detail light teal`.
 
 `demoreel shot` takes the picture as soon as the main window draws, which is before any scene
-that opens something on a timer has opened it. For those (health, edit, preferences,
+that opens something on a timer has opened it. For those (health, edit, history, preferences,
 narrow-detail, select, narrow-select) add `-a 'wait 6'`: at two seconds the edit dialog was
 still fading in. The narrow scenes also need a narrow display, `-s 400x800`.
 """
@@ -108,6 +108,17 @@ def main():
                 GLib.timeout_add(500, lambda: rolodex.PasswordHealthDialog(win).present(win))
             elif scene == "edit":
                 GLib.timeout_add(500, lambda: win._on_edit(None, first))
+            elif scene == "history":  # the entry's earlier versions, the newest unfolded
+                rolodex.update_entry(vault, first, fields=[
+                    f("Email", "sam.rivers@example.com"), f("Password", "Lantern!Moss!Cobalt!8")])
+                rolodex.update_entry(vault, first, notes="Recovery codes moved to the desk.")
+                win._show_detail(first)
+
+                def open_history():
+                    dialog = rolodex.HistoryDialog(win, first)
+                    dialog.present(win)
+                    dialog.box.get_first_child().get_row_at_index(0).set_expanded(True)
+                GLib.timeout_add(500, open_history)
             elif scene == "preferences":
                 GLib.timeout_add(500, lambda: win._on_preferences())
 

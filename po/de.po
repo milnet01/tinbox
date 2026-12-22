@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 09:37+0200\n"
+"POT-Creation-Date: 2026-12-22 18:51+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -601,6 +601,13 @@ msgstr "Erstellt: {date}"
 #, python-brace-format
 msgid "Modified: {date}"
 msgstr "Geändert: {date}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} earlier version"
+msgid_plural "{n} earlier versions"
+msgstr[0] "{n} frühere Version"
+msgstr[1] "{n} frühere Versionen"
 
 #: rolodex.py
 msgid "Code"
@@ -1470,8 +1477,12 @@ msgstr "Papierkorb leeren?"
 #, python-brace-format
 msgid "{n} entry will be deleted forever. This cannot be undone."
 msgid_plural "{n} entries will be deleted forever. This cannot be undone."
-msgstr[0] "{n} Eintrag wird endgültig gelöscht. Dies kann nicht rückgängig gemacht werden."
-msgstr[1] "{n} Einträge werden endgültig gelöscht. Dies kann nicht rückgängig gemacht werden."
+msgstr[0] ""
+"{n} Eintrag wird endgültig gelöscht. Dies kann nicht rückgängig gemacht "
+"werden."
+msgstr[1] ""
+"{n} Einträge werden endgültig gelöscht. Dies kann nicht rückgängig gemacht "
+"werden."
 
 #: rolodex.py
 msgid "Delete forever?"
@@ -1480,7 +1491,8 @@ msgstr "Endgültig löschen?"
 #: rolodex.py
 #, python-brace-format
 msgid "\"{name}\" will be deleted forever. This cannot be undone."
-msgstr "„{name}“ wird endgültig gelöscht. Dies kann nicht rückgängig gemacht werden."
+msgstr ""
+"„{name}“ wird endgültig gelöscht. Dies kann nicht rückgängig gemacht werden."
 
 #: rolodex.py
 #, python-brace-format
@@ -1488,6 +1500,41 @@ msgid "{n} entry deleted forever"
 msgid_plural "{n} entries deleted forever"
 msgstr[0] "{n} Eintrag endgültig gelöscht"
 msgstr[1] "{n} Einträge endgültig gelöscht"
+
+#: rolodex.py
+msgid "Earlier Versions"
+msgstr "Frühere Versionen"
+
+#: rolodex.py
+msgid "Clear History"
+msgstr "Verlauf löschen"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restore the version from {date}"
+msgstr "Version vom {date} wiederherstellen"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restored the version from {date}"
+msgstr "Version vom {date} wiederhergestellt"
+
+#: rolodex.py
+msgid "Clear the history?"
+msgstr "Verlauf löschen?"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The earlier versions of \"{name}\" will be deleted forever. This cannot be "
+"undone."
+msgstr ""
+"Die früheren Versionen von „{name}“ werden endgültig gelöscht. Dies kann "
+"nicht rückgängig gemacht werden."
+
+#: rolodex.py
+msgid "History cleared"
+msgstr "Verlauf gelöscht"
 
 #: rolodex.py
 msgid "Password Health"

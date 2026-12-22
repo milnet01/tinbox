@@ -1534,3 +1534,93 @@ def test_ROLO0116_no_save_without_the_pre_v3_copy(app, tmp_path, monkeypatch):
     # Once the copy can be written, the save goes through.
     assert win._save()
     assert (folder / "v_pre_v3.vault").exists()
+
+
+# --- ROLO-0118: the Earlier Versions window -----------------------------------------------
+
+
+def _walk(widget):
+    child = widget.get_first_child()
+    while child is not None:
+        yield child
+        yield from _walk(child)
+        child = child.get_next_sibling()
+
+
+def _texts(widget):
+    from gi.repository import Gtk
+    return [w.get_text() for w in _walk(widget) if isinstance(w, Gtk.Label)]
+
+
+def _edited_window(app, tmp_path, monkeypatch):
+    """A window on "Steam", whose password went from "old-secret" to "new-secret"."""
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    steam = next(e for e, v in win.vault["entries"].items() if v["name"] == "Steam")
+    for value in ("old-secret", "new-secret"):
+        win._finish_edit(steam, "Steam", [{"label": "Password", "value": value,
+                                           "sensitive": True}], "")
+    return win, steam
+
+
+def test_ROLO0118_history_restores_a_version_and_saves(app, tmp_path, monkeypatch):
+    win, steam = _edited_window(app, tmp_path, monkeypatch)
+    assert "2 earlier versions" in _texts(win.detail_box)
+    dlg = rolodex.HistoryDialog(win, steam)
+    dlg._restore(1)
+    assert win.vault["entries"][steam]["fields"][0]["value"] == "old-secret"
+    on_disk, _salt = rolodex.load_vault(PW, str(tmp_path / "v.vault"))
+    assert on_disk["entries"][steam]["fields"][0]["value"] == "old-secret"
+    assert on_disk["entries"][steam]["history"][-1]["fields"][0]["value"] == "new-secret"
+    assert "3 earlier versions" in _texts(win.detail_box), "the entry pane follows"
+
+
+def test_ROLO0118_history_masks_old_secrets_until_revealed(app, tmp_path, monkeypatch):
+    win, steam = _edited_window(app, tmp_path, monkeypatch)
+    dlg = rolodex.HistoryDialog(win, steam)
+    assert "old-secret" not in _texts(dlg.box) and rolodex.MASK in _texts(dlg.box)
+    dlg.reveal_btn.emit("clicked")
+    assert "old-secret" in _texts(dlg.box)
+    dlg.reveal_btn.emit("clicked")
+    assert "old-secret" not in _texts(dlg.box)
+    dlg.reveal_btn.emit("clicked")
+    dlg._on_closed()
+    assert _texts(dlg.box) == [] and dlg._secrets == [], "closing drops the old values"
+
+
+def test_ROLO0118_clearing_history_asks_first_and_saves(app, tmp_path, monkeypatch):
+    win, steam = _edited_window(app, tmp_path, monkeypatch)
+    dlg = rolodex.HistoryDialog(win, steam)
+    dlg._on_clear_response(None, "cancel")
+    assert len(win.vault["entries"][steam]["history"]) == 2
+    dlg._on_clear_response(None, "clear")
+    on_disk, _salt = rolodex.load_vault(PW, str(tmp_path / "v.vault"))
+    assert on_disk["entries"][steam]["history"] == []
+    assert not any("earlier version" in t for t in _texts(win.detail_box))
+
+
+def test_ROLO0118_a_lock_drops_the_old_values_from_an_open_history(app, tmp_path, monkeypatch):
+    """The lock closes the window straight after the dialog, so the dialog's own close must have
+    dropped the old values by then (entries-and-fields INV-21)."""
+    monkeypatch.setattr(rolodex.UnlockDialog, "present", lambda self: None)
+    win, steam = _edited_window(app, tmp_path, monkeypatch)
+    win.present()
+    dlg = rolodex.HistoryDialog(win, steam)
+    dlg.present(win)
+    dlg.reveal_btn.emit("clicked")
+    assert "old-secret" in _texts(dlg.box)
+    win._lock()
+    assert _texts(dlg.box) == [] and dlg._secrets == []
+
+
+def test_ROLO0118_versions_a_second_apart_or_undated_are_told_apart(app, tmp_path, monkeypatch):
+    win, steam = _edited_window(app, tmp_path, monkeypatch)
+    history = win.vault["entries"][steam]["history"]
+    history[0]["modified"], history[1]["modified"] = "2026-12-22T10:00:01", "2026-12-22T10:00:02"
+    shown = [t for t in _texts(rolodex.HistoryDialog(win, steam).box) if "2026" in t]
+    assert len(set(shown)) == 2
+    history[0]["modified"] = ""
+    toasts = []
+    dlg = rolodex.HistoryDialog(win, steam)
+    monkeypatch.setattr(dlg, "_toast", toasts.append)
+    dlg._restore(0)
+    assert toasts == ['Restored "Steam"']

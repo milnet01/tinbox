@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 09:37+0200\n"
+"POT-Creation-Date: 2026-12-22 18:51+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -591,6 +591,12 @@ msgstr "作成日時: {date}"
 #, python-brace-format
 msgid "Modified: {date}"
 msgstr "変更日時: {date}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} earlier version"
+msgid_plural "{n} earlier versions"
+msgstr[0] "以前のバージョン {n} 件"
 
 #: rolodex.py
 msgid "Code"
@@ -1461,6 +1467,40 @@ msgstr "「{name}」を完全に削除します。この操作は元に戻せま
 msgid "{n} entry deleted forever"
 msgid_plural "{n} entries deleted forever"
 msgstr[0] "{n} 件のエントリーを完全に削除しました"
+
+#: rolodex.py
+msgid "Earlier Versions"
+msgstr "以前のバージョン"
+
+#: rolodex.py
+msgid "Clear History"
+msgstr "履歴を消去"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restore the version from {date}"
+msgstr "{date} のバージョンを復元"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restored the version from {date}"
+msgstr "{date} のバージョンを復元しました"
+
+#: rolodex.py
+msgid "Clear the history?"
+msgstr "履歴を消去しますか？"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The earlier versions of \"{name}\" will be deleted forever. This cannot be "
+"undone."
+msgstr ""
+"「{name}」の以前のバージョンを完全に削除します。この操作は元に戻せません。"
+
+#: rolodex.py
+msgid "History cleared"
+msgstr "履歴を消去しました"
 
 #: rolodex.py
 msgid "Password Health"

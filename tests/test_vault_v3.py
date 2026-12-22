@@ -200,3 +200,96 @@ def test_INV8_the_bin_keeps_old_deletions(tmp_path):
     assert rolodex.purge_trash(loaded, [eid, "no-such-id"]) == 1
     assert list(loaded["trash"]) == [other]
     assert rolodex.purge_trash(loaded) == 1 and loaded["trash"] == {}
+
+
+# --- ROLO-0118: earlier versions of an entry (INV-9 to INV-11) -------------------------------
+
+
+def _password(value):
+    return [{"label": "Password", "value": value, "sensitive": True}]
+
+
+def _vault_with_history(*values):
+    """One entry whose password took each of *values* in turn."""
+    vault = rolodex.migrate_vault({"version": 2, "categories": [], "entries": {}})
+    eid = rolodex.add_entry(vault, "Steam", _password(values[0]))
+    for value in values[1:]:
+        rolodex.update_entry(vault, eid, fields=_password(value))
+    return vault, eid
+
+
+def test_INV9_history_snapshots_and_caps():
+    vault, eid = _vault_with_history("p0")
+    entry = vault["entries"][eid]
+    entry["modified"] = "2020-01-01T00:00:00+00:00"
+    rolodex.update_entry(vault, eid, name="Steam 2", notes="n")
+    assert entry["history"] == [{"name": "Steam", "fields": _password("p0"), "notes": "",
+                                 "modified": "2020-01-01T00:00:00+00:00"}]
+    # A version is a copy: the live fields, which that call left alone, can change in place.
+    entry["fields"][0]["value"] = "edited in place"
+    assert entry["history"][0]["fields"] == _password("p0")
+    entry["fields"][0]["value"] = "p0"
+
+    # Nothing kept changed, or only the category did: no version.
+    rolodex.update_entry(vault, eid, name="Steam 2", fields=_password("p0"), notes="n")
+    rolodex.update_entry(vault, eid, category="Games")
+    assert len(entry["history"]) == 1
+
+    vault, eid = _vault_with_history(*(f"p{i}" for i in range(13)))   # twelve changes
+    kept = [v["fields"][0]["value"] for v in vault["entries"][eid]["history"]]
+    assert kept == [f"p{i}" for i in range(2, 12)], "ten kept, the oldest dropped first"
+
+
+def test_ROLO0118_an_entry_without_a_modified_stamp_can_still_be_edited():
+    vault = rolodex.migrate_vault({"entries": {"x": {"name": "Old"}}})
+    rolodex.update_entry(vault, "x", notes="n")
+    assert vault["entries"]["x"]["history"] == [{"name": "Old", "fields": [], "notes": "",
+                                                 "modified": ""}]
+
+
+def test_INV10_old_passwords_are_not_searched_or_rated():
+    vault = rolodex.migrate_vault({"version": 2, "categories": [], "entries": {}})
+    old = [*_password("hunter2"), {"label": "URL", "value": "http://old.example",
+                                   "sensitive": False}]
+    eid = rolodex.add_entry(vault, "Steam", old)
+    assert rolodex.search_entries(vault, "hunter2") and rolodex.audit_entries(vault)["insecure_url"]
+    rolodex.update_entry(vault, eid, fields=[*_password("maple-River-cloud-seven-92"), {
+        "label": "URL", "value": "https://new.example", "sensitive": False}])
+    assert vault["entries"][eid]["history"][0]["fields"] == old
+    assert rolodex.search_entries(vault, "hunter2") == []
+    assert [f["strength"] for f in rolodex.audit_passwords(vault)] == [4]
+    assert rolodex.audit_entries(vault)["insecure_url"] == []
+
+
+def test_INV11_restore_version_keeps_what_it_replaces():
+    vault, eid = _vault_with_history("p0", "p1", "p2")
+    entry = vault["entries"][eid]
+    rolodex.restore_version(vault, eid, 0)
+    assert entry["fields"] == _password("p0")
+    assert [v["fields"][0]["value"] for v in entry["history"]] == ["p0", "p1", "p2"]
+    # The restored fields are a copy, so a later in-place edit cannot reach into history.
+    entry["fields"][0]["value"] = "edited in place"
+    assert entry["history"][0]["fields"] == _password("p0")
+
+    # With history full, restoring the oldest still restores it, though the cap then drops it.
+    vault, eid = _vault_with_history(*(f"p{i}" for i in range(11)))
+    rolodex.restore_version(vault, eid, 0)
+    assert vault["entries"][eid]["fields"] == _password("p0")
+    assert len(vault["entries"][eid]["history"]) == rolodex.HISTORY_KEEP
+
+    rolodex.clear_history(vault, eid)
+    assert vault["entries"][eid]["history"] == []
+
+
+def test_ROLO0118_migrate_fills_a_malformed_version():
+    """A hand-edited version missing keys must not break the history window, nor the editor
+    once it is restored."""
+    vault = _v2_vault()
+    vault["entries"]["a"]["history"] = [{"fields": "not a list"}, {"name": "Old", "fields": [
+        {"label": "Password"}, "not a field"]}, "not a version"]
+    rolodex.migrate_vault(vault)
+    first, second = vault["entries"]["a"]["history"]
+    assert first == {"name": "", "fields": [], "notes": "", "modified": ""}
+    assert second["fields"] == _password("")
+    once = copy.deepcopy(vault)
+    assert rolodex.migrate_vault(vault) == once

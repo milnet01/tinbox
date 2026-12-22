@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 09:37+0200\n"
+"POT-Creation-Date: 2026-12-22 18:51+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -612,6 +612,17 @@ msgstr "أُنشئ: {date}"
 #, python-brace-format
 msgid "Modified: {date}"
 msgstr "عُدّل: {date}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} earlier version"
+msgid_plural "{n} earlier versions"
+msgstr[0] "{n} إصدار سابق"
+msgstr[1] "{n} إصدار سابق"
+msgstr[2] "{n} إصداران سابقان"
+msgstr[3] "{n} إصدارات سابقة"
+msgstr[4] "{n} إصدارًا سابقًا"
+msgstr[5] "{n} إصدار سابق"
 
 #: rolodex.py
 msgid "Code"
@@ -1541,6 +1552,39 @@ msgstr[2] "حُذف {n} مدخلان نهائيًا"
 msgstr[3] "حُذفت {n} مدخلات نهائيًا"
 msgstr[4] "حُذف {n} مدخلًا نهائيًا"
 msgstr[5] "حُذف {n} مدخل نهائيًا"
+
+#: rolodex.py
+msgid "Earlier Versions"
+msgstr "الإصدارات السابقة"
+
+#: rolodex.py
+msgid "Clear History"
+msgstr "مسح السجل"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restore the version from {date}"
+msgstr "استعادة الإصدار المؤرخ {date}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restored the version from {date}"
+msgstr "استُعيد الإصدار المؤرخ {date}"
+
+#: rolodex.py
+msgid "Clear the history?"
+msgstr "أتمسح السجل؟"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The earlier versions of \"{name}\" will be deleted forever. This cannot be "
+"undone."
+msgstr "ستُحذف الإصدارات السابقة من «{name}» نهائيًا. لا يمكن التراجع عن هذا."
+
+#: rolodex.py
+msgid "History cleared"
+msgstr "مُسح السجل"
 
 #: rolodex.py
 msgid "Password Health"

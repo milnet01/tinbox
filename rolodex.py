@@ -2,6 +2,7 @@
 """Tinbox - Encrypted credential manager with GTK4/Adwaita GUI."""
 
 import base64
+import copy
 import csv
 import gettext
 import hashlib
@@ -37,7 +38,7 @@ import gi
 # cannot sit at the top of the file; E402 is silenced on exactly those lines.
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from cryptography.fernet import Fernet, InvalidToken  # noqa: E402
 from cryptography.hazmat.primitives.kdf.argon2 import Argon2id  # noqa: E402
@@ -606,6 +607,7 @@ def adopt_vault_file(source: str, path: str) -> str | None:
 
 
 VAULT_VERSION = 3  # the decrypted vault's layout (docs/specs/ROLO-0116-vault-v3-layout.md)
+HISTORY_KEEP = 10  # earlier versions kept per entry (ROLO-0118)
 
 
 def layout_version(vault: Any) -> int:
@@ -625,6 +627,24 @@ def normalize_tags(tags: Any) -> list[str]:
         if isinstance(tag, str) and tag.strip():
             kept.setdefault(tag.strip().casefold(), tag.strip())
     return list(kept.values())
+
+
+def _fill_text_and_fields(record: dict) -> None:
+    """Give an entry, or an earlier version of one, the name, notes and well-formed fields that
+    the editor, search and the password audit index directly. A legacy or hand-edited vault can
+    lack them, which surfaced as a dead Edit button rather than an error (ROLO-0071). Filling
+    the gaps once, at load, is what lets every reader stay simple. Nothing present is
+    overwritten, so this stays idempotent."""
+    record.setdefault("name", "")
+    record.setdefault("notes", "")
+    fields = record.get("fields")
+    if not isinstance(fields, list):
+        fields = []
+    record["fields"] = [f for f in fields if isinstance(f, dict)]
+    for f in record["fields"]:
+        f.setdefault("label", "")
+        f.setdefault("value", "")
+        f.setdefault("sensitive", is_sensitive_label(str(f["label"])))
 
 
 def migrate_vault(vault: dict) -> dict:
@@ -658,20 +678,7 @@ def migrate_vault(vault: dict) -> dict:
             raise ValueError(_("Vault contents are not a valid vault"))
         if "category" not in entry:
             entry["category"] = ""
-        # A legacy or hand-edited vault can lack a key that the editor, search and the password
-        # audit index directly, which surfaced as a dead Edit button rather than an error
-        # (ROLO-0071). Filling the gaps here -- once, at load -- is what lets every reader stay
-        # simple. Nothing present is overwritten, so this stays idempotent.
-        entry.setdefault("name", "")
-        entry.setdefault("notes", "")
-        fields = entry.get("fields")
-        if not isinstance(fields, list):
-            fields = []
-        entry["fields"] = [f for f in fields if isinstance(f, dict)]
-        for f in entry["fields"]:
-            f.setdefault("label", "")
-            f.setdefault("value", "")
-            f.setdefault("sensitive", is_sensitive_label(str(f["label"])))
+        _fill_text_and_fields(entry)
         # v3 (ROLO-0116 § 4.3): every entry, live or binned, carries the five new keys, so
         # readers index them directly. A wrong-typed value reads as the empty one.
         entry["pinned"] = entry.get("pinned") is True
@@ -681,6 +688,9 @@ def migrate_vault(vault: dict) -> dict:
         history = entry.get("history")
         entry["history"] = ([v for v in history if isinstance(v, dict)]
                             if isinstance(history, list) else [])
+        for version in entry["history"]:
+            _fill_text_and_fields(version)
+            version.setdefault("modified", "")
         attachments = entry.get("attachments")
         entry["attachments"] = ([a for a in attachments if isinstance(a, dict)]
                                 if isinstance(attachments, list) else [])
@@ -1175,7 +1185,18 @@ def add_entry(vault: dict, name: str, fields: list[dict], notes: str = "", categ
 def update_entry(vault: dict, entry_id: str, name: str | None = None,
                  fields: list[dict] | None = None, notes: str | None = None,
                  category: str | None = None) -> None:
+    """Change the given parts of an entry; None leaves a part alone. When the name, fields or
+    notes would really change, the values they replace join the entry's history first, which
+    keeps the newest HISTORY_KEEP versions (ROLO-0118)."""
     entry = vault["entries"][entry_id]
+    if any(new is not None and new != entry[part]
+           for part, new in (("name", name), ("fields", fields), ("notes", notes))):
+        # Deep-copied, so a later in-place edit of the live fields cannot rewrite the past.
+        # A legacy entry can lack a modified stamp; migrate_vault does not invent one.
+        entry["history"].append(copy.deepcopy(
+            {**{part: entry[part] for part in ("name", "fields", "notes")},
+             "modified": entry.get("modified", "")}))
+        del entry["history"][:-HISTORY_KEEP]
     if name is not None:
         entry["name"] = name
     if fields is not None:
@@ -1185,6 +1206,19 @@ def update_entry(vault: dict, entry_id: str, name: str | None = None,
     if category is not None:
         entry["category"] = category
     entry["modified"] = now_iso()
+
+
+def restore_version(vault: dict, entry_id: str, index: int) -> None:
+    """Make version *index* of an entry's history current again. It goes through update_entry,
+    so the values it replaces become the newest version and the restore can itself be undone."""
+    version = copy.deepcopy(vault["entries"][entry_id]["history"][index])
+    update_entry(vault, entry_id, name=version["name"], fields=version["fields"],
+                 notes=version["notes"])
+
+
+def clear_history(vault: dict, entry_id: str) -> None:
+    """Forget every earlier version of an entry, for good."""
+    vault["entries"][entry_id]["history"] = []
 
 
 def trash_entries(vault: dict, entry_ids: list[str]) -> list[str]:
@@ -4222,6 +4256,14 @@ class MainWindow(Adw.ApplicationWindow):
         ts_box.append(ts_modified)
         vbox.append(ts_box)
 
+        if entry["history"]:
+            n = len(entry["history"])
+            history_btn = Gtk.Button(
+                label=ngettext("{n} earlier version", "{n} earlier versions", n).format(n=n),
+                halign=Gtk.Align.START)
+            history_btn.connect("clicked", self._on_history, entry_id)
+            vbox.append(history_btn)
+
         clamp.set_child(vbox)
         self.detail_box.append(clamp)
 
@@ -4339,37 +4381,39 @@ class MainWindow(Adw.ApplicationWindow):
             future.add_done_callback(lambda f: GLib.idle_add(then, f.result()))
         return future
 
-    def _copy_value(self, value, label):
-        """Copy a secret to the clipboard with the auto-clear timer + toast (ROLO-0003)."""
+    def _copy_value(self, value, label, toast=None):
+        """Copy a secret to the clipboard with the auto-clear timer + toast (ROLO-0003). A
+        dialog passes its own *toast*, since this window's would show underneath it."""
         # Remember what was copied whatever the delay: with clipboard_clear_seconds = 0 there is
         # no timer at all, and a lock still has to be able to wipe it (ROLO-0003). Set before
         # the copy runs, so a lock that lands mid-copy still queues the wipe behind it.
         self._cancel_clipboard_timer()
         self._clipboard_pending_value = value
         self._clipboard_submit(copy_to_clipboard, value,
-                               then=lambda ok: self._after_copy(ok, value, label))
+                               then=lambda ok: self._after_copy(ok, value, label, toast))
 
-    def _after_copy(self, ok, value, label):
+    def _after_copy(self, ok, value, label, toast=None):
+        toast = toast or self._toast
         if self.vault is None:
             return False  # locked while the copy ran; the lock already queued the wipe
         if not ok:
             if self._clipboard_pending_value == value:
                 self._clipboard_pending_value = None
-            self._toast(_("Clipboard not available"))
+            toast(_("Clipboard not available"))
             return False
         if self._clipboard_pending_value != value:
             return False  # a later copy superseded this one
         delay = self._clipboard_clear_s
         if delay > 0:
             # Translators: {label} is a field's name, e.g. "Password"; "s" abbreviates "seconds".
-            self._toast(_("Copied {label} — clipboard clears in {seconds}s").format(
+            toast(_("Copied {label} — clipboard clears in {seconds}s").format(
                 label=label, seconds=delay))
             self._clipboard_timer_id = GLib.timeout_add_seconds(
                 delay, self._clear_clipboard_if_unchanged, value
             )
         else:
             # Translators: {label} is a field's name, e.g. "Password".
-            self._toast(_("Copied {label}").format(label=label))
+            toast(_("Copied {label}").format(label=label))
         return False
 
     def _make_copy_handler(self, value, label):
@@ -4816,6 +4860,9 @@ class MainWindow(Adw.ApplicationWindow):
         self._refresh_list(select_id=entry_id)
         self._show_detail(entry_id)
         self._toast(_("Entry updated"))
+
+    def _on_history(self, _btn, entry_id):
+        HistoryDialog(self, entry_id).present(self)
 
     # ------------------------------------------------------------------
     # Import
@@ -6937,6 +6984,156 @@ class RecycleBinDialog(Adw.Dialog):
             self._toast(ngettext("{n} entry deleted forever", "{n} entries deleted forever",
                                  n).format(n=n))
         self._rebuild()
+
+
+class HistoryDialog(Adw.Dialog):
+    """An entry's earlier versions, newest first, each with its fields and Restore, plus Clear
+    History (ROLO-0118). The detail pane offers it only while the entry has a version."""
+
+    def __init__(self, main_win, entry_id):
+        super().__init__()
+        self.main_win = main_win
+        self.entry_id = entry_id
+        self._revealed = False
+        self._secrets = []   # (label widget, value) of each sensitive field shown
+        header, clamp = make_dialog_scaffold(
+            self, _("Earlier Versions"), width=460, height=520, clamp_max=440, margin=16,
+            scrolled=True)
+        # Its own toast overlay, for the reason RecycleBinDialog gives.
+        toolbar = self.get_child()
+        self.set_child(None)
+        self._toast_overlay = Adw.ToastOverlay(child=toolbar)
+        self.set_child(self._toast_overlay)
+        clear_btn = Gtk.Button(label=_("Clear History"))
+        clear_btn.add_css_class("destructive-action")
+        clear_btn.connect("clicked", self._on_clear)
+        header.pack_end(clear_btn)
+        self.reveal_btn = Gtk.Button(halign=Gtk.Align.START)
+        self.reveal_btn.add_css_class("reveal-btn")
+        self.reveal_btn.connect("clicked", self._on_toggle_reveal)
+        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        body.append(self.reveal_btn)
+        body.append(self.box)
+        clamp.set_child(body)
+        self.connect("closed", self._on_closed)
+        self._rebuild()
+
+    _toast = MainWindow._toast   # these two use only what this dialog has too
+    _confirm_destructive = MainWindow._confirm_destructive
+
+    @staticmethod
+    def _when(version):
+        # str(): a hand-edited vault can hold anything here. To the second, as the detail pane
+        # shows it: two edits inside one minute must not read alike.
+        return str(version["modified"])[:19].replace("T", " ")
+
+    def _rebuild(self):
+        clear_container(self.box)
+        self._secrets = []
+        listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        listbox.add_css_class("boxed-list")
+        history = self.main_win.vault["entries"][self.entry_id]["history"]
+        for index in reversed(range(len(history))):
+            listbox.append(self._version_row(index, history[index]))
+        self.box.append(listbox)
+        self._apply_reveal()
+
+    def _version_row(self, index, version):
+        """One version, folded: its name and date. Unfolding shows its fields and notes."""
+        when = self._when(version)
+        # Row titles and subtitles are Pango markup, so a name like "AT&T" must be escaped.
+        row = Adw.ExpanderRow(
+            title=GLib.markup_escape_text(str(version["name"])),
+            subtitle=GLib.markup_escape_text(_("Modified: {date}").format(date=when)))
+        restore_btn = a11y_label(
+            Gtk.Button(icon_name="edit-undo-symbolic", valign=Gtk.Align.CENTER,
+                       tooltip_text=_("Restore")),
+            _("Restore the version from {date}").format(date=when) if when else _("Restore"))
+        restore_btn.add_css_class("flat")
+        restore_btn.connect("clicked", lambda _b: self._restore(index))
+        row.add_suffix(restore_btn)
+        for field in version["fields"]:
+            row.add_row(self._field_row(field))
+        if version["notes"]:
+            row.add_row(Adw.ActionRow(title=_("Notes"),
+                                      subtitle=GLib.markup_escape_text(str(version["notes"]))))
+        return row
+
+    def _field_row(self, field):
+        label, value = str(field["label"]), str(field["value"])
+        row = Adw.ActionRow(title=GLib.markup_escape_text(label))
+        # A long value wraps, since the dialog has no sideways scrolling; NaturalWrapMode.NONE
+        # keeps one that fits, and the mask, on one line.
+        val_label = keep_digit_order(Gtk.Label(
+            label=value, selectable=True, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR,
+            natural_wrap_mode=Gtk.NaturalWrapMode.NONE, xalign=1))
+        row.add_suffix(val_label)
+        if field_is_sensitive(field):
+            self._secrets.append((val_label, value))
+        copy_btn = a11y_label(
+            Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER,
+                       tooltip_text=_("Copy {label}").format(label=label)),
+            _("Copy {label}").format(label=label))
+        copy_btn.add_css_class("flat")
+        copy_btn.connect("clicked",
+                         lambda _b: self.main_win._copy_value(value, label, self._toast))
+        row.add_suffix(copy_btn)
+        return row
+
+    def _apply_reveal(self):
+        """Mask or show the sensitive values where they stand: a rebuild would fold the row the
+        user has open."""
+        self.reveal_btn.set_label(_("Hide sensitive") if self._revealed else _("Reveal sensitive"))
+        self.reveal_btn.set_visible(bool(self._secrets))
+        for val_label, value in self._secrets:
+            val_label.set_text(value if self._revealed else MASK)
+            # Otherwise a screen reader spells out eight bullet characters (ROLO-0017).
+            a11y_label(val_label, value if self._revealed else _("Hidden value"))
+
+    def _on_toggle_reveal(self, _btn):
+        self._revealed = not self._revealed
+        self._apply_reveal()
+
+    def _restore(self, index):
+        win = self.main_win
+        version = win.vault["entries"][self.entry_id]["history"][index]
+        when, name = self._when(version), str(version["name"])
+        restore_version(win.vault, self.entry_id, index)
+        saved = win._save()   # a failed save reports itself
+        self._refresh_window()
+        self._rebuild()
+        if saved:
+            self._toast(_("Restored the version from {date}").format(date=when) if when
+                        else _('Restored "{name}"').format(name=name))
+
+    def _refresh_window(self):
+        self.main_win._refresh_list(select_id=self.entry_id)
+        self.main_win._show_detail(self.entry_id)
+
+    def _on_clear(self, _btn):
+        name = self.main_win.vault["entries"][self.entry_id]["name"]
+        self._confirm_destructive(
+            _("Clear the history?"),
+            _('The earlier versions of "{name}" will be deleted forever. This cannot be '
+              'undone.').format(name=name),
+            "clear", _("Clear History"), self._on_clear_response)
+
+    def _on_clear_response(self, _dialog, response):
+        win = self.main_win
+        if response != "clear" or win.vault is None:
+            return
+        clear_history(win.vault, self.entry_id)
+        saved = win._save()   # a failed save reports itself
+        self._refresh_window()
+        self.close()   # nothing left to list
+        if saved:
+            win._toast(_("History cleared"))
+
+    def _on_closed(self, *_args):
+        """Drop the old values: the labels and copy closures hold them as plain text."""
+        clear_container(self.box)
+        self._secrets = []
 
 
 class PasswordHealthDialog(Adw.Dialog):

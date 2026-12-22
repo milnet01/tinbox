@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 09:37+0200\n"
+"POT-Creation-Date: 2026-12-22 20:23+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -578,6 +578,13 @@ msgstr ""
 #, python-brace-format
 msgid "Modified: {date}"
 msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} earlier version"
+msgid_plural "{n} earlier versions"
+msgstr[0] ""
+msgstr[1] ""
 
 #: rolodex.py
 msgid "Code"
@@ -1432,6 +1439,39 @@ msgid "{n} entry deleted forever"
 msgid_plural "{n} entries deleted forever"
 msgstr[0] ""
 msgstr[1] ""
+
+#: rolodex.py
+msgid "Earlier Versions"
+msgstr ""
+
+#: rolodex.py
+msgid "Clear History"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restore the version from {date}"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Restored the version from {date}"
+msgstr ""
+
+#: rolodex.py
+msgid "Clear the history?"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The earlier versions of \"{name}\" will be deleted forever. This cannot be "
+"undone."
+msgstr ""
+
+#: rolodex.py
+msgid "History cleared"
+msgstr ""
 
 #: rolodex.py
 msgid "Password Health"

@@ -64,7 +64,7 @@ the name a screen reader speaks) — that is presentational and unrelated to the
 flag or the user-defined `categories`.
 
 **Migration** — `migrate_vault()` upgrades older vaults in place (adds `categories`, backfills
-`entry["category"]`, stamps `version: 2`). It is idempotent and MUST be called after every
+`entry["category"]`, stamps `VAULT_VERSION`). It is idempotent and MUST be called after every
 successful load. Not after `load_vault` — nothing calls that; the app calls
 `unlock_vault` / `load_vault_with_key` / `create_vault_with_key`, and unlock, restore and create each migrate
 before the data is used. If you change the on-disk shape, bump the
