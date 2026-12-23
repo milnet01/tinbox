@@ -6177,6 +6177,27 @@ class FieldRow(Gtk.ListBoxRow):
         return True
 
 
+class EntryTemplate(NamedTuple):
+    """Starting fields for a new entry (ROLO-0134): (label, hidden) pairs. The labels stay in
+    English like every stored label, because FIELD_CATEGORIES and SENSITIVE_KEYWORDS match
+    English words."""
+    name: str
+    fields: tuple[tuple[str, bool], ...]
+
+
+ENTRY_TEMPLATES = (  # the first is the default
+    EntryTemplate(_("Login"), (("Username", False), ("Password", True))),
+    EntryTemplate(_("Payment card"), (("Cardholder", False), ("Card number", True),
+                                      ("Expiry date", False), ("Security code", True),
+                                      ("PIN", True))),
+    EntryTemplate(_("Wi-Fi"), (("Network name", False), ("Password", True))),
+    EntryTemplate(_("Bank account"), (("Account holder", False), ("Account number", False),
+                                      ("IBAN", False), ("BIC", False))),
+    EntryTemplate(_("ID document"), (("Full name", False), ("Document number", True),
+                                     ("Issue date", False), ("Expiry date", False))),
+)
+
+
 class AddEditDialog(Adw.Dialog):
     def __init__(self, main_win, title, entry_id=None, entry=None):
         super().__init__()
@@ -6204,6 +6225,13 @@ class AddEditDialog(Adw.Dialog):
             self.name_entry.set_text(entry["name"])
         self.name_entry.connect("changed", lambda e: e.remove_css_class("error"))
         name_group.add(self.name_entry)
+        self.template_row = None
+        if entry is None:
+            self.template_row = Adw.ComboRow(
+                title=_("Template"), model=Gtk.StringList.new([t.name for t in ENTRY_TEMPLATES]))
+            show_whole_value(self.template_row)
+            self.template_row.connect("notify::selected", self._on_template)
+            name_group.add(self.template_row)
         vbox.append(name_group)
 
         # Category dropdown
@@ -6251,8 +6279,7 @@ class AddEditDialog(Adw.Dialog):
                 row = FieldRow(self, field["label"], field["value"], field_is_sensitive(field))
                 self.fields_listbox.append(row)
         else:
-            self.fields_listbox.append(FieldRow(self, "Username", ""))
-            self.fields_listbox.append(FieldRow(self, "Password", "", sensitive=True))
+            self._add_template_fields(ENTRY_TEMPLATES[0])
 
         vbox.append(self.fields_listbox)
 
@@ -6291,6 +6318,23 @@ class AddEditDialog(Adw.Dialog):
         self.narrow = narrow
         for row in self._get_field_rows():
             row.set_narrow(narrow)
+
+    def _add_template_fields(self, template: EntryTemplate) -> None:
+        """Add the template's fields, except one whose label is already there."""
+        present = {name_key(r.label_entry.get_text()) for r in self._get_field_rows()}
+        for label, hidden in template.fields:
+            if name_key(label) not in present:
+                self.fields_listbox.append(FieldRow(self, label, "", sensitive=hidden))
+
+    def _on_template(self, row, _pspec):
+        """Swap the empty fields for the chosen template's. One with a value in it stays."""
+        clean = not self._is_dirty()
+        for field_row in self._get_field_rows():
+            if not field_row.value_entry.get_text():
+                self.fields_listbox.remove(field_row)
+        self._add_template_fields(ENTRY_TEMPLATES[row.get_selected()])
+        if clean:  # choosing a template is not an edit worth a "Discard changes?"
+            self._initial_snapshot = self._snapshot()
 
     def _snapshot(self) -> tuple:
         """A comparable signature of the whole form — name, category, notes, and every field

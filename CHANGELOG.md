@@ -11,6 +11,9 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Added
 
+- **Templates for new entries.** (ROLO-0134)
+  Pick Login, Payment card, Wi-Fi, Bank account or ID document, and the right boxes are there.
+
 - **Check that a backup opens.** (ROLO-0136)
   *Check a backup* in the menu tests a backup with its password and says how many entries it
   holds. Your vault is not touched.

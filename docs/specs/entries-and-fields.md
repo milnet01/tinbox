@@ -28,8 +28,11 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
 
 ### Add / edit dialog
 
-- **INV-4** A new entry's editor starts with two fields: "Username" (not sensitive) and
-  "Password" (sensitive).
+- **INV-4** A new entry's editor starts with the first of `ENTRY_TEMPLATES`, Login:
+  "Username" (not sensitive) and "Password" (sensitive). Choosing another template replaces the
+  fields that hold no value, keeps the rest, and adds no label twice (ROLO-0134). The vault
+  stores no trace of a template. Test:
+  `test_ROLO0134_a_template_swaps_the_empty_fields_and_keeps_filled_ones`.
 - **INV-5** On save, a field is kept only if its label OR value is non-empty; an empty label
   on a kept field becomes "Unlabeled".
 - **INV-6** Saving with an empty entry name is a no-op (the dialog does not commit).

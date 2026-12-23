@@ -2047,6 +2047,41 @@ def test_ROLO0128_the_button_is_on_each_value_that_can_be_read_off(app, tmp_path
     assert tips == [f"Show {label} in large type" for label in ("Username", "TOTP", "2FA code")]
 
 
+# --- Entry templates (ROLO-0134) -----------------------------------------------------------
+
+
+def _fields(dlg):
+    return [(r.label_entry.get_text(), r.value_entry.get_text(), r.sens_check.get_active())
+            for r in dlg._get_field_rows()]
+
+
+def test_ROLO0134_a_template_swaps_the_empty_fields_and_keeps_filled_ones():
+    dlg = rolodex.AddEditDialog(FakeMainWindow(), "Add")
+    assert _fields(dlg) == [("Username", "", False), ("Password", "", True)]
+    dlg.template_row.set_selected(1)
+    assert _fields(dlg) == [("Cardholder", "", False), ("Card number", "", True),
+                            ("Expiry date", "", False), ("Security code", "", True),
+                            ("PIN", "", True)]
+    assert not dlg._is_dirty(), "a template alone must not ask before closing"
+    dlg.template_row.set_selected(0)
+    dlg._get_field_rows()[1].value_entry.set_text("pw")
+    dlg.template_row.set_selected(2)
+    # The typed password survives, and the template's own Password is not added beside it.
+    assert _fields(dlg) == [("Password", "pw", True), ("Network name", "", False)]
+    assert dlg._is_dirty()
+
+
+def test_ROLO0134_no_template_stores_a_secret_in_the_open():
+    for template in rolodex.ENTRY_TEMPLATES:
+        for label, hidden in template.fields:
+            assert hidden or not rolodex.is_sensitive_label(label), label
+
+
+def test_ROLO0134_editing_an_entry_offers_no_template():
+    entry = {"name": "Mail", "fields": [], "notes": "", "category": ""}
+    assert rolodex.AddEditDialog(FakeMainWindow(), "Edit", "id", entry).template_row is None
+
+
 # --- Check a backup (ROLO-0136) ------------------------------------------------------------
 
 
@@ -2362,6 +2397,7 @@ def test_ROLO0129_every_dialog_fits_a_narrow_window(app, tmp_path, monkeypatch, 
     row = ["Mail", "sam@example.com", "pw"]
     dialogs = {
         "edit": lambda: rolodex.AddEditDialog(win, "Edit", eid, entry),
+        "add": lambda: rolodex.AddEditDialog(win, "Add"),
         "import": lambda: rolodex.ImportPreviewDialog(win, [dict(entry)], "/x/a.csv"),
         "csv": lambda: rolodex.CsvMappingDialog(win, ["Service", "user", "password"], [row], "a"),
         "password": lambda: rolodex.ChangePasswordDialog(win),

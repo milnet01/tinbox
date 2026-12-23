@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:19+0200\n"
+"POT-Creation-Date: 2026-12-23 23:22+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1175,6 +1175,26 @@ msgid "Field"
 msgstr ""
 
 #: rolodex.py
+msgid "Login"
+msgstr ""
+
+#: rolodex.py
+msgid "Payment card"
+msgstr ""
+
+#: rolodex.py
+msgid "Wi-Fi"
+msgstr ""
+
+#: rolodex.py
+msgid "Bank account"
+msgstr ""
+
+#: rolodex.py
+msgid "ID document"
+msgstr ""
+
+#: rolodex.py
 msgid "Save"
 msgstr ""
 
@@ -1184,6 +1204,10 @@ msgstr ""
 
 #: rolodex.py
 msgid "System / service name"
+msgstr ""
+
+#: rolodex.py
+msgid "Template"
 msgstr ""
 
 #: rolodex.py

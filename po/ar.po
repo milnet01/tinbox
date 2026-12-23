@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:19+0200\n"
+"POT-Creation-Date: 2026-12-23 23:22+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -956,7 +956,9 @@ msgid ""
 "“{filename}” is not protected: anyone who can open it can read the passwords "
 "in it. To check your imported entries first, choose Cancel and delete the "
 "file yourself later."
-msgstr "الملف «{filename}» غير محمي: يستطيع أي شخص يفتحه قراءة كلمات المرور فيه. للتحقق أولًا من المدخلات المستوردة، اختر «إلغاء» واحذف الملف بنفسك لاحقًا."
+msgstr ""
+"الملف «{filename}» غير محمي: يستطيع أي شخص يفتحه قراءة كلمات المرور فيه. "
+"للتحقق أولًا من المدخلات المستوردة، اختر «إلغاء» واحذف الملف بنفسك لاحقًا."
 
 #: rolodex.py
 #, python-brace-format
@@ -1278,6 +1280,26 @@ msgid "Field"
 msgstr "حقل"
 
 #: rolodex.py
+msgid "Login"
+msgstr "تسجيل دخول"
+
+#: rolodex.py
+msgid "Payment card"
+msgstr "بطاقة دفع"
+
+#: rolodex.py
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: rolodex.py
+msgid "Bank account"
+msgstr "حساب مصرفي"
+
+#: rolodex.py
+msgid "ID document"
+msgstr "وثيقة هوية"
+
+#: rolodex.py
 msgid "Save"
 msgstr "حفظ"
 
@@ -1288,6 +1310,10 @@ msgstr "الاسم"
 #: rolodex.py
 msgid "System / service name"
 msgstr "اسم النظام / الخدمة"
+
+#: rolodex.py
+msgid "Template"
+msgstr "قالب"
 
 #: rolodex.py
 msgid "Category"
