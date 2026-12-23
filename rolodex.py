@@ -1837,6 +1837,123 @@ def generate_passphrase(
 # ---------------------------------------------------------------------------
 
 
+# Windows leaves a copy carrying these formats out of its Win+V history and off the user's other
+# devices. The first needs any data and the others a DWORD of zero, so four zero bytes suit all.
+WINDOWS_PRIVATE_FORMATS = (
+    "ExcludeClipboardContentFromMonitorProcessing",
+    "CanIncludeInClipboardHistory",
+    "CanUploadToCloudClipboard",
+)
+
+
+def _windows_clipboard(text: str | None = None) -> str | None:
+    """Windows only. Put *text* on the clipboard, marked private; with None, read it instead.
+
+    Writing "" just empties the clipboard. Reading returns "" when it holds no text. Raises
+    OSError when Windows refuses. Called directly, not through clip.exe, which cannot set the
+    private marks (ROLO-0143).
+    """
+    if sys.platform != "win32":  # also tells mypy that the rest is Windows-only
+        raise OSError("the Windows clipboard needs Windows")
+    import ctypes
+    from ctypes import wintypes as w
+
+    # Own handles to the libraries, so these signatures cannot clash with other ctypes users.
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+
+    def api(dll: Any, name: str, result: Any, *args: Any) -> Any:
+        fn = getattr(dll, name)
+        fn.restype, fn.argtypes = result, args
+        return fn
+
+    create_window = api(user32, "CreateWindowExW", w.HWND, w.DWORD, w.LPCWSTR, w.LPCWSTR, w.DWORD,
+                        ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                        w.HWND, w.HMENU, w.HINSTANCE, w.LPVOID)
+    destroy_window = api(user32, "DestroyWindow", w.BOOL, w.HWND)
+    open_clipboard = api(user32, "OpenClipboard", w.BOOL, w.HWND)
+    close_clipboard = api(user32, "CloseClipboard", w.BOOL)
+    empty_clipboard = api(user32, "EmptyClipboard", w.BOOL)
+    has_format = api(user32, "IsClipboardFormatAvailable", w.BOOL, w.UINT)
+    get_data = api(user32, "GetClipboardData", w.HANDLE, w.UINT)
+    set_data = api(user32, "SetClipboardData", w.HANDLE, w.UINT, w.HANDLE)
+    register_format = api(user32, "RegisterClipboardFormatW", w.UINT, w.LPCWSTR)
+    global_alloc = api(kernel32, "GlobalAlloc", w.HGLOBAL, w.UINT, ctypes.c_size_t)
+    global_lock = api(kernel32, "GlobalLock", w.LPVOID, w.HGLOBAL)
+    global_unlock = api(kernel32, "GlobalUnlock", w.BOOL, w.HGLOBAL)
+    global_free = api(kernel32, "GlobalFree", w.HGLOBAL, w.HGLOBAL)
+    cf_unicodetext, gmem_moveable, hwnd_message = 13, 0x0002, w.HWND(-3)
+
+    def check(result: Any) -> Any:
+        if not result:
+            raise ctypes.WinError(ctypes.get_last_error())
+        return result
+
+    def put(fmt: int, data: bytes) -> None:
+        handle = check(global_alloc(gmem_moveable, len(data)))
+        try:
+            ctypes.memmove(check(global_lock(handle)), data, len(data))
+            global_unlock(handle)
+            check(set_data(fmt, handle))  # Windows owns the memory from here on
+        except OSError:
+            global_free(handle)
+            raise
+
+    # Emptying the clipboard makes the window that opened it the owner, and setting data fails
+    # with no owner. A message-only window is never shown.
+    window = check(create_window(0, "STATIC", None, 0, 0, 0, 0, 0, hwnd_message, None, None, None))
+    try:
+        # Another program may hold the clipboard for a moment, so try for about a second.
+        for attempt in range(20):
+            if open_clipboard(window):
+                break
+            if attempt == 19:
+                raise ctypes.WinError(ctypes.get_last_error())
+            time.sleep(0.05)
+        try:
+            if text is None:
+                if not has_format(cf_unicodetext):
+                    return ""
+                handle = check(get_data(cf_unicodetext))
+                try:
+                    return ctypes.wstring_at(check(global_lock(handle)))
+                finally:
+                    global_unlock(handle)
+            check(empty_clipboard())
+            if text:
+                # The marks go first: a copy that cannot be marked fails, rather than being kept.
+                for name in WINDOWS_PRIVATE_FORMATS:
+                    put(check(register_format(name)), bytes(4))
+                put(cf_unicodetext, text.encode("utf-16-le", "surrogatepass") + b"\0\0")
+            return None
+        finally:
+            close_clipboard()
+    finally:
+        destroy_window(window)
+
+
+# On macOS, clipboard managers skip a copy that carries org.nspasteboard.ConcealedType
+# (nspasteboard.org), and macOS 26's own history is reported to. pbcopy cannot add it, so this
+# JavaScript for osascript does, writing the text and the mark in one step so that no manager
+# sees one without the other. An error makes osascript exit non-zero, and pbcopy then runs.
+MACOS_PRIVATE_COPY = """
+ObjC.import("AppKit");
+const data = $.NSFileHandle.fileHandleWithStandardInput.readDataToEndOfFile;
+const item = $.NSPasteboardItem.alloc.init;
+if (!item.setDataForType(data, "public.utf8-plain-text")) throw new Error("text refused");
+if (!item.setDataForType($.NSData.data, "org.nspasteboard.ConcealedType")) throw new Error("mark refused");
+const board = $.NSPasteboard.generalPasteboard;
+board.clearContents;
+if (!board.writeObjects($([item]))) throw new Error("copy refused");
+"""
+
+
+def _clipboard_env(tool: str) -> dict[str, str] | None:
+    """The environment for *tool*. pbcopy and pbpaste take their encoding from the locale, and an
+    app opened from Finder has none, so an accented password would come back changed."""
+    return {**os.environ, "LC_ALL": "en_US.UTF-8"} if tool in ("pbcopy", "pbpaste") else None
+
+
 def read_clipboard() -> str | None:
     """Return the current clipboard text, or None if no reader tool is available / it fails.
 
@@ -1844,18 +1961,27 @@ def read_clipboard() -> str | None:
     the writer used for the copy. Used by the auto-clear timer to only wipe the clipboard when
     its contents are still the secret we put there.
     """
+    if sys.platform == "win32":
+        try:
+            return _windows_clipboard()
+        except OSError:
+            return None
     for cmd in [
         ["pbpaste"],  # macOS
         ["wl-paste", "--no-newline"],
         ["xclip", "-selection", "clipboard", "-o"],
         ["xsel", "--clipboard", "--output"],
-        ["powershell.exe", "-NoProfile", "-Command", "Get-Clipboard"],  # Windows
+        ["powershell.exe", "-NoProfile", "-Command", "Get-Clipboard"],  # WSL
     ]:
         if shutil.which(cmd[0]):
             try:
-                proc = subprocess.run(cmd, capture_output=True, timeout=5, check=False)
+                proc = subprocess.run(cmd, capture_output=True, timeout=5, check=False,
+                                      env=_clipboard_env(cmd[0]))
                 if proc.returncode == 0:
-                    return proc.stdout.decode("utf-8", "replace")
+                    text = proc.stdout.decode("utf-8", "replace")
+                    # PowerShell ends its output with a line break of its own. Left on, the text
+                    # never equals what was copied, so it was never wiped (ROLO-0143).
+                    return text.removesuffix("\r\n") if cmd[0] == "powershell.exe" else text
             except (subprocess.TimeoutExpired, OSError):
                 continue
     return None
@@ -1863,7 +1989,14 @@ def read_clipboard() -> str | None:
 
 def copy_to_clipboard(text: str) -> bool:
     """Put *text* on the clipboard with the first tool that works; False if none does."""
+    if sys.platform == "win32":
+        try:
+            _windows_clipboard(text)
+            return True
+        except OSError:
+            return False
     for cmd in [
+        ["osascript", "-l", "JavaScript", "-e", MACOS_PRIVATE_COPY],  # macOS, marked private
         ["pbcopy"],  # macOS
         # --sensitive keeps the copy out of KDE's clipboard history (ROLO-0126). A wl-copy
         # without the option exits non-zero, and the plain form below then runs.
@@ -1871,7 +2004,7 @@ def copy_to_clipboard(text: str) -> bool:
         ["wl-copy", "--trim-newline"],
         ["xclip", "-selection", "clipboard"],
         ["xsel", "--clipboard", "--input"],
-        ["clip.exe"],  # Windows
+        ["clip.exe"],  # WSL
     ]:
         if shutil.which(cmd[0]):
             try:
@@ -1881,7 +2014,7 @@ def copy_to_clipboard(text: str) -> bool:
                 # (ROLO-0142).
                 proc = subprocess.run(cmd, input=text.encode("utf-8"),
                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                      timeout=5, check=False)
+                                      timeout=5, check=False, env=_clipboard_env(cmd[0]))
                 # Fall through to the next tool on a non-zero exit, exactly as read_clipboard
                 # does. Returning here unconditionally meant that wl-clipboard merely being
                 # INSTALLED under an X11 session -- which several distros arrange by default --
@@ -1902,12 +2035,30 @@ def clear_clipboard_if_unchanged(value: str) -> None:
     counts as unchanged too -- otherwise such a value never matches and the secret stays on
     the clipboard for good. No reader available falls through to the wipe deliberately: for a
     credential manager, clearing a clipboard we cannot inspect is the safe direction.
-    Runs helper processes, so the GUI calls it off the main thread (ROLO-0046).
+    On Windows a reader always exists, so None means another program holds the clipboard; the
+    whole check is then tried again, for about ten seconds, so the wipe is not lost (ROLO-0143).
+    It can wait on other programs, so the GUI calls it off the main thread (ROLO-0046).
     """
-    current = read_clipboard()
-    if current is not None and current != value and current != value.rstrip("\n"):
-        return
-    copy_to_clipboard("")
+    if not value:
+        return  # nothing secret was copied, and "" would match a clipboard holding an image
+    on_windows = sys.platform == "win32"
+    for _attempt in range(10 if on_windows else 1):
+        current = read_clipboard()
+        if current is None and on_windows:
+            continue
+        if current is not None and current != value and current != value.rstrip("\n"):
+            return
+        if copy_to_clipboard(""):
+            return
+
+
+def replace_clipboard(value: str, previous: str | None) -> bool:
+    """Copy *value*. If that fails, wipe *previous*, the secret copied before it: its own wipe was
+    cancelled for this copy, and it would otherwise stay on the clipboard (ROLO-0143)."""
+    copied = copy_to_clipboard(value)
+    if not copied and previous:
+        clear_clipboard_if_unchanged(previous)
+    return copied
 
 
 # ---------------------------------------------------------------------------
@@ -4380,8 +4531,8 @@ class MainWindow(Adw.ApplicationWindow):
     def _clipboard_submit(self, fn, *args, then=None):
         """Run a clipboard helper on this window's single clipboard worker (ROLO-0046).
 
-        The helpers shell out with a five-second timeout, so on the GTK main thread a hung
-        wl-paste froze the window for up to ten seconds. ONE worker, not a thread per call, so
+        The helpers can wait for seconds on a hung wl-paste, or on a program holding the Windows
+        clipboard, and on the GTK main thread that froze the window. ONE worker, not a thread per call, so
         a copy and the clear that follows it can never run out of order. *then* receives the
         result back on the main thread.
         """
@@ -4397,8 +4548,8 @@ class MainWindow(Adw.ApplicationWindow):
         # no timer at all, and a lock still has to be able to wipe it (ROLO-0003). Set before
         # the copy runs, so a lock that lands mid-copy still queues the wipe behind it.
         self._cancel_clipboard_timer()
-        self._clipboard_pending_value = value
-        self._clipboard_submit(copy_to_clipboard, value,
+        previous, self._clipboard_pending_value = self._clipboard_pending_value, value
+        self._clipboard_submit(replace_clipboard, value, previous,
                                then=lambda ok: self._after_copy(ok, value, label, toast))
 
     def _after_copy(self, ok, value, label, toast=None):

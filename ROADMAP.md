@@ -1205,7 +1205,7 @@ Wanted work not yet promised to any release.
   Kind: fix.
   Source: session-2026-12-22 (found while building ROLO-0126).
 
-- 📋 [ROLO-0143] **Keep copied passwords out of clipboard history on Windows, macOS and X11.**
+- ✅ [ROLO-0143] **Keep copied passwords out of clipboard history on Windows, macOS and X11.**
   ROLO-0126 covers wl-copy only. clip.exe, pbcopy, xclip and xsel are run
   with no mark, and the wipe does not reach a history. Check first, from
   their own documentation, which clipboard formats Windows clipboard
@@ -1215,6 +1215,16 @@ Wanted work not yet promised to any release.
 
   Done when: on Windows, a copied password does not appear in the Win+V
   history, and each other platform is either covered or named as not.
+  Built 2026-12-23; contract in docs/specs/clipboard-auto-clear.md INV-3,
+  INV-5, INV-8 to INV-10 and INV-16. Windows: native clipboard calls with
+  the three documented exclusion formats; scripts/wintest-clipboard-probe.sh
+  PASS on the Windows test PC, with an ordinary copy present in the history
+  and Tinbox's absent. macOS: org.nspasteboard.ConcealedType through
+  osascript; checked on a GitHub macOS runner (marked, wiped, accents kept).
+  X11 and WSL: not covered, named in SECURITY.md. GTK advertises the KDE
+  hint but cannot deliver it, because its name has no slash.
+  Found and fixed on the way: Windows never wiped a copied secret, because
+  Get-Clipboard adds a line ending and the comparison never matched.
   **Layman:** On Windows, Macs and older Linux desktops, a copied password can still stay in the clipboard history.
   Kind: security.
   Source: session-2026-12-22 (found while building ROLO-0126).

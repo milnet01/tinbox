@@ -83,7 +83,7 @@ subprocesses, or the network and update code:
       handed a command string (`sh -c`, `bash -c`, `powershell -Command`, `cmd /c`) never
       carries user or secret data. Two exist, and neither interpolates any: the updater's
       relaunch (`_relaunch_command`: this process's id and the `shlex.quote`d path of the app's
-      own binary) and the Windows clipboard read (`powershell.exe -Command Get-Clipboard`, a
+      own binary) and the WSL clipboard read (`powershell.exe -Command Get-Clipboard`, a
       fixed string). Secret data goes in over stdin, never as an argument, and anything whose
       output is awaited carries a timeout.
 - [ ] No absolute personal paths are introduced (see file-naming standard).

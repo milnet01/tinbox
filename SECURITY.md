@@ -25,9 +25,11 @@ describes both how it protects data and how to report a problem.
   hardware allows (slowed only by the KDF).
 - **Clipboard exposure.** Copied secrets go to the system clipboard, which other applications
   can read and which may be synced by the desktop environment. Tinbox wipes a copied secret after
-  a delay and when it locks. On Wayland it also marks copies as sensitive, so KDE's clipboard
-  history skips them. On X11, Windows and macOS there is no such mark, and a clipboard history can
-  keep a copied secret after the wipe.
+  a delay and when it locks. It also marks copies as private where the system allows it. On Wayland,
+  KDE's clipboard history skips them. On Windows, the Win+V history skips them, and they are marked
+  not to sync to your other devices. On macOS, clipboard managers that follow the nspasteboard.org
+  convention skip them; others may not. On X11 and WSL there is no mark, and a clipboard history
+  can keep a copied secret after the wipe.
 - **Plaintext export.** The *Export (decrypted plaintext)* feature writes an unencrypted file
   by design. Treat that output as radioactive.
 

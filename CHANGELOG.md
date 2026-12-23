@@ -9,6 +9,21 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ## [Unreleased]
 
+### Fixed
+
+- **On Windows, a copied password was never wiped from the clipboard.** (ROLO-0143)
+  Tinbox checks that the clipboard still holds your password before wiping it, and on
+  Windows that check always failed. The wipe now works, also when another program is
+  briefly using the clipboard.
+
+### Security
+
+- **Copied passwords stay out of clipboard history on Windows and Macs.** (ROLO-0143)
+  On Windows, a copy no longer appears in the Win+V history, and it is marked not to
+  sync to your other devices. On a Mac, clipboard managers that follow the usual
+  convention for passwords skip it. On older Linux desktops (X11) there is still no way
+  to do this, and `SECURITY.md` says so.
+
 ## [2.4.0] - 2026-12-23
 
 **Theme:** Recycle bin, earlier versions, automatic backups and safer copying

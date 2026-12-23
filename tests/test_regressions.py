@@ -831,6 +831,81 @@ def test_ROLO0070_migrate_drops_blank_and_repeated_categories():
     assert vault["categories"] == ["Games", "Email"]
 
 
+# --- ROLO-0143: copies kept out of clipboard history on Windows and macOS -------------------
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="uses stand-in tools on PATH")
+def test_ROLO0143_powershell_line_ending_does_not_stop_the_wipe(tmp_path, monkeypatch):
+    """Get-Clipboard ends its output with CRLF, so the copied value never matched and the secret
+    stayed on the Windows clipboard for good."""
+    _fake_clipboard_tool(tmp_path, monkeypatch, "powershell.exe", "printf 'made-up\\r\\n'\n")
+    assert rolodex.read_clipboard() == "made-up"
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="uses stand-in tools on PATH")
+@pytest.mark.parametrize("osascript_works", [True, False])
+def test_ROLO0143_macos_copy_is_marked_and_falls_back_to_pbcopy(tmp_path, monkeypatch, osascript_works):
+    """The marked copy goes first, with the secret on stdin and never in the arguments."""
+    _fake_clipboard_tool(tmp_path, monkeypatch, "pbcopy", f'/bin/cat >"{tmp_path}/plain"\n')
+    _fake_clipboard_tool(
+        tmp_path, monkeypatch, "osascript",
+        f'echo "$*" >"{tmp_path}/args"\n/bin/cat >"{tmp_path}/marked"\nexit {0 if osascript_works else 1}\n')
+    assert rolodex.copy_to_clipboard("made-up") is True
+    assert (tmp_path / "marked").read_text() == "made-up"
+    args = (tmp_path / "args").read_text()
+    assert "org.nspasteboard.ConcealedType" in args and "made-up" not in args
+    assert (tmp_path / "plain").exists() is not osascript_works
+
+
+def test_ROLO0143_windows_uses_the_native_clipboard_and_never_an_unmarked_tool(monkeypatch):
+    """clip.exe cannot mark a copy private, so a refused native copy fails instead of using it."""
+    calls = []
+    monkeypatch.setattr(rolodex.sys, "platform", "win32")
+    monkeypatch.setattr(rolodex.subprocess, "run", lambda *a, **k: pytest.fail("ran a helper tool"))
+    monkeypatch.setattr(rolodex, "_windows_clipboard", lambda text=None: calls.append(text) or "made-up")
+    assert rolodex.copy_to_clipboard("made-up") is True
+    assert rolodex.read_clipboard() == "made-up"
+    assert calls == ["made-up", None]
+
+    def refuse(text=None):
+        raise OSError("clipboard is held")
+
+    monkeypatch.setattr(rolodex, "_windows_clipboard", refuse)
+    assert rolodex.copy_to_clipboard("made-up") is False
+    assert rolodex.read_clipboard() is None
+
+
+def test_ROLO0143_windows_wipe_waits_for_a_held_clipboard(monkeypatch):
+    """None from the Windows reader means the clipboard is held, not that no reader exists: the
+    wipe is tried again, and never made without checking what is there."""
+    monkeypatch.setattr(rolodex.sys, "platform", "win32")
+    reads, wipes = [None, "made-up", "made-up"], [False, True]
+    done = []
+    monkeypatch.setattr(rolodex, "read_clipboard", lambda: reads.pop(0))
+    monkeypatch.setattr(rolodex, "copy_to_clipboard", lambda t: done.append(t) or wipes.pop(0))
+    rolodex.clear_clipboard_if_unchanged("made-up")
+    assert done == ["", ""] and reads == []
+    reads[:] = [None, "newer copy"]
+    rolodex.clear_clipboard_if_unchanged("made-up")
+    assert done == ["", ""], "a newer copy must survive a clipboard that was held at first"
+
+
+def test_ROLO0143_empty_copy_never_arms_a_wipe(monkeypatch):
+    """A clipboard holding an image reads as "", which an empty copied field would match."""
+    monkeypatch.setattr(rolodex, "read_clipboard", lambda: "")
+    monkeypatch.setattr(rolodex, "copy_to_clipboard", lambda t: pytest.fail("wiped a newer copy"))
+    rolodex.clear_clipboard_if_unchanged("")
+
+
+@pytest.mark.parametrize("copied", [True, False])
+def test_ROLO0143_failed_copy_wipes_the_secret_before_it(monkeypatch, copied):
+    wiped = []
+    monkeypatch.setattr(rolodex, "copy_to_clipboard", lambda t: copied)
+    monkeypatch.setattr(rolodex, "clear_clipboard_if_unchanged", wiped.append)
+    assert rolodex.replace_clipboard("second", "first") is copied
+    assert wiped == ([] if copied else ["first"])
+
+
 # --- ROLO-0046: the clipboard wipe is a pure, thread-safe function -------------------------
 
 
