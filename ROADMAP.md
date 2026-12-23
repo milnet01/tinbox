@@ -1065,11 +1065,13 @@ Wanted work not yet promised to any release.
   Kind: security.
   Source: user-request-2026-12-22 (second feature survey).
 
-- 📋 [ROLO-0128] **Show passwords and codes in large type.**
+- ✅ [ROLO-0128] **Show passwords and codes in large type.**
   Seen in 1Password ("Show in Large Type"). A window with the value in
   large, numbered, evenly spaced characters; letters, digits and symbols
   told apart by more than colour. Works for any field and the live 2FA
   code. Closes on lock and drops its text, as HistoryDialog does.
+  A button on each value of 1 to 128 characters and on the live 2FA
+  code.
   **Layman:** Click a password or code to see it big, one character per box, so it is easy to read or type elsewhere.
   Kind: accessibility.
   Source: user-request-2026-12-22 (second feature survey).
@@ -1117,10 +1119,11 @@ Wanted work not yet promised to any release.
   Kind: ux.
   Source: user-request-2026-12-22 (second feature survey).
 
-- 📋 [ROLO-0133] **Duplicate an entry.**
+- ✅ [ROLO-0133] **Duplicate an entry.**
   KeePassXC (Clone Entry) and Secrets have it. On the entry's right-click
   menu. The copy gets a new id, a name that says it is a copy, fresh
   created and modified stamps, and no history (ROLO-0118).
+  Right-click menu and Ctrl+D.
   **Layman:** Make a copy of an entry and change only what differs.
   Kind: feature.
   Source: user-request-2026-12-22 (second feature survey).
