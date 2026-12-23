@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 22:18+0200\n"
+"POT-Creation-Date: 2026-12-23 22:54+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -579,6 +579,11 @@ msgstr "ערך מוסתר"
 
 #: rolodex.py
 #, python-brace-format
+msgid "Open {label} in the browser"
+msgstr "פתיחת {label} בדפדפן"
+
+#: rolodex.py
+#, python-brace-format
 msgid "Copy {label}"
 msgstr "העתקת {label}"
 
@@ -723,6 +728,26 @@ msgstr "יש לבחור רשומה תחילה"
 #: rolodex.py
 msgid "No sensitive field to copy"
 msgstr "אין שדה רגיש להעתקה"
+
+#: rolodex.py
+msgid "No username to copy"
+msgstr "אין שם משתמש להעתקה"
+
+#: rolodex.py
+msgid "No 2FA code to copy"
+msgstr "אין קוד 2FA להעתקה"
+
+#: rolodex.py
+msgid "No web address to copy"
+msgstr "אין כתובת אינטרנט להעתקה"
+
+#: rolodex.py
+msgid "No web address starting with http:// or https://"
+msgstr "אין כתובת אינטרנט שמתחילה ב-http:// או ב-https://"
+
+#: rolodex.py
+msgid "Could not open the web address"
+msgstr "לא ניתן היה לפתוח את כתובת האינטרנט"
 
 #: rolodex.py
 msgid "Delete entry?"
@@ -1594,6 +1619,22 @@ msgstr "מעבר לחיפוש"
 #: rolodex.py
 msgid "Copy password / secret"
 msgstr "העתקת סיסמה / סוד"
+
+#: rolodex.py
+msgid "Copy username"
+msgstr "העתקת שם המשתמש"
+
+#: rolodex.py
+msgid "Copy web address"
+msgstr "העתקת כתובת האינטרנט"
+
+#: rolodex.py
+msgid "Open web address"
+msgstr "פתיחת כתובת האינטרנט"
+
+#: rolodex.py
+msgid "Edit entry"
+msgstr "עריכת הרשומה"
 
 #: rolodex.py
 msgid "Clear search"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 22:18+0200\n"
+"POT-Creation-Date: 2026-12-23 22:54+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -568,6 +568,11 @@ msgstr "隐藏的值"
 
 #: rolodex.py
 #, python-brace-format
+msgid "Open {label} in the browser"
+msgstr "在浏览器中打开 {label}"
+
+#: rolodex.py
+#, python-brace-format
 msgid "Copy {label}"
 msgstr "复制{label}"
 
@@ -710,6 +715,26 @@ msgstr "请先选择一个条目"
 #: rolodex.py
 msgid "No sensitive field to copy"
 msgstr "没有可复制的敏感字段"
+
+#: rolodex.py
+msgid "No username to copy"
+msgstr "没有可复制的用户名"
+
+#: rolodex.py
+msgid "No 2FA code to copy"
+msgstr "没有可复制的 2FA 验证码"
+
+#: rolodex.py
+msgid "No web address to copy"
+msgstr "没有可复制的网址"
+
+#: rolodex.py
+msgid "No web address starting with http:// or https://"
+msgstr "没有以 http:// 或 https:// 开头的网址"
+
+#: rolodex.py
+msgid "Could not open the web address"
+msgstr "无法打开网址"
 
 #: rolodex.py
 msgid "Delete entry?"
@@ -1561,6 +1586,22 @@ msgstr "聚焦搜索"
 #: rolodex.py
 msgid "Copy password / secret"
 msgstr "复制密码 / 密钥"
+
+#: rolodex.py
+msgid "Copy username"
+msgstr "复制用户名"
+
+#: rolodex.py
+msgid "Copy web address"
+msgstr "复制网址"
+
+#: rolodex.py
+msgid "Open web address"
+msgstr "打开网址"
+
+#: rolodex.py
+msgid "Edit entry"
+msgstr "编辑条目"
 
 #: rolodex.py
 msgid "Clear search"

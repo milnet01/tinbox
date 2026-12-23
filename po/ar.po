@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 22:18+0200\n"
+"POT-Creation-Date: 2026-12-23 22:54+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -610,6 +610,11 @@ msgstr "قيمة مخفية"
 
 #: rolodex.py
 #, python-brace-format
+msgid "Open {label} in the browser"
+msgstr "فتح {label} في المتصفح"
+
+#: rolodex.py
+#, python-brace-format
 msgid "Copy {label}"
 msgstr "نسخ {label}"
 
@@ -758,6 +763,26 @@ msgstr "اختر مدخلًا أولًا"
 #: rolodex.py
 msgid "No sensitive field to copy"
 msgstr "لا يوجد حقل حساس لنسخه"
+
+#: rolodex.py
+msgid "No username to copy"
+msgstr "لا يوجد اسم مستخدم لنسخه"
+
+#: rolodex.py
+msgid "No 2FA code to copy"
+msgstr "لا يوجد رمز 2FA لنسخه"
+
+#: rolodex.py
+msgid "No web address to copy"
+msgstr "لا يوجد عنوان ويب لنسخه"
+
+#: rolodex.py
+msgid "No web address starting with http:// or https://"
+msgstr "لا يوجد عنوان ويب يبدأ بـ http:// أو https://"
+
+#: rolodex.py
+msgid "Could not open the web address"
+msgstr "تعذّر فتح عنوان الويب"
 
 #: rolodex.py
 msgid "Delete entry?"
@@ -1703,6 +1728,22 @@ msgstr "التركيز على البحث"
 #: rolodex.py
 msgid "Copy password / secret"
 msgstr "نسخ كلمة المرور / السر"
+
+#: rolodex.py
+msgid "Copy username"
+msgstr "نسخ اسم المستخدم"
+
+#: rolodex.py
+msgid "Copy web address"
+msgstr "نسخ عنوان الويب"
+
+#: rolodex.py
+msgid "Open web address"
+msgstr "فتح عنوان الويب"
+
+#: rolodex.py
+msgid "Edit entry"
+msgstr "تحرير المدخل"
 
 #: rolodex.py
 msgid "Clear search"

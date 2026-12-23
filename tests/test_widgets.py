@@ -1759,6 +1759,164 @@ def test_ROLO0127_a_lock_during_the_changed_vault_question_runs_once(app, tmp_pa
     assert rolodex.load_config()[rolodex.LAST_ENTRY_KEY] == entry
 
 
+# --- Open a web address (ROLO-0131), and shortcuts for common actions (ROLO-0132) ----------
+
+
+@pytest.mark.parametrize("value,opens", [
+    ("https://example.com/login", True), ("http://example.com", True), ("HTTPS://EXAMPLE.COM", True),
+    ("  https://example.com  ", True), ("example.com", False), ("", False), ("https://", False),
+    ("file:///etc/passwd", False), ("javascript:alert(1)", False), ("steam://run/1", False),
+    ("mailto:a@example.com", False), ("//example.com", False), ("https://exa\nmple.com", False),
+    ("ht\ttps://example.com", False), ("https://[::1", False), ("see https://example.com", False),
+])
+def test_ROLO0131_only_a_web_address_may_be_opened(value, opens):
+    assert rolodex.web_url(value) == (value.strip() if opens else None)
+
+
+def _entry_window(app, tmp_path, monkeypatch, fields):
+    """A window open on one entry, with what it copied, opened and said in place of doing so."""
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    eid = rolodex.add_entry(win.vault, "Shop", [
+        {"label": label, "value": value, "sensitive": hidden} for label, value, hidden in fields])
+    win._refresh_list(select_id=eid)
+    did = []
+    monkeypatch.setattr(win, "_copy_value", lambda value, label: did.append(("copy", value, label)))
+    monkeypatch.setattr(win, "_open_url", lambda url: did.append(("open", url)))
+    monkeypatch.setattr(win, "_toast", lambda text: did.append(("say", text)))
+    return win, did
+
+
+SHOP = [("Email", "sam@example.com", False), ("Username", "sam", False), ("Password", "pw", True),
+        ("TOTP", "JBSWY3DPEHPK3PXP", True), ("Admin link", "https://hidden.example.com", True),
+        ("Files", "file:///etc/passwd", False), ("Site", "https://example.com/login", False)]
+
+
+def test_ROLO0131_the_open_button_stands_beside_web_addresses_only(app, tmp_path, monkeypatch):
+    from gi.repository import Gtk
+    win, did = _entry_window(app, tmp_path, monkeypatch, SHOP)
+    buttons = []
+
+    def collect(widget):
+        if isinstance(widget, Gtk.Button) and widget.get_icon_name() == "adw-external-link-symbolic":
+            buttons.append(widget)
+        child = widget.get_first_child()
+        while child is not None:
+            collect(child)
+            child = child.get_next_sibling()
+    collect(win.detail_box)
+    assert [b.get_tooltip_text() for b in buttons] == ["Open Site in the browser"]
+    Adw.init()  # adds libadwaita's own icons, as starting the app does
+    theme = Gtk.IconTheme.get_for_display(win.get_display())
+    assert theme.has_icon("adw-external-link-symbolic")
+    buttons[0].emit("clicked")
+    assert did == [("open", "https://example.com/login")]
+
+
+def test_ROLO0131_the_browser_gets_the_address_and_a_failure_is_said(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    said, sent = [], []
+    monkeypatch.setattr(win, "_toast", said.append)
+    monkeypatch.setattr(rolodex.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(rolodex, "BUNDLE_DIR", "/bundle")
+    monkeypatch.setenv("LD_LIBRARY_PATH", "/bundle")
+    monkeypatch.setenv("LD_LIBRARY_PATH_ORIG", "/before")
+
+    class FakeAppInfo:
+        @staticmethod
+        def launch_default_for_uri_async(url, context, _cancel, done):
+            sent.append((url, [v for v in context.get_environment()
+                               if v.startswith("LD_LIBRARY_PATH=")]))
+            done(None, None)
+
+        @staticmethod
+        def launch_default_for_uri_finish(_result):
+            raise GLib.Error("no browser")
+    monkeypatch.setattr(rolodex.Gio, "AppInfo", FakeAppInfo)
+    win._open_url("https://example.com")
+    # A packaged build's library path must not reach the browser.
+    assert sent == [("https://example.com", ["LD_LIBRARY_PATH=/before"])]
+    assert said == ["Could not open the web address"]
+
+
+def test_ROLO0132_each_shortcut_acts_on_the_open_entry(app, tmp_path, monkeypatch):
+    win, did = _entry_window(app, tmp_path, monkeypatch, SHOP)
+    monkeypatch.setattr(rolodex.time, "time", lambda: 59.0)
+    monkeypatch.setattr(win, "_on_edit", lambda _b, eid: did.append(("edit", eid)))
+    for action in ("copy-username", "copy-code", "copy-url", "open-url", "edit"):
+        win.lookup_action(action).activate(None)
+    code = rolodex.totp_code(rolodex.parse_totp_field("TOTP", "JBSWY3DPEHPK3PXP")["secret"], 59.0)
+    assert did == [("copy", "sam", "Username"), ("copy", code, "2FA code"),
+                   ("copy", "https://example.com/login", "Site"),
+                   ("open", "https://example.com/login"), ("edit", win._current_entry_id)]
+
+
+def test_ROLO0132_a_shortcut_with_nothing_to_act_on_says_so(app, tmp_path, monkeypatch):
+    win, did = _entry_window(app, tmp_path, monkeypatch, [("Password", "pw", True), ("URL", "", False)])
+    actions = ("copy-username", "copy-code", "copy-url", "open-url")
+    for action in actions:
+        win.lookup_action(action).activate(None)
+    assert did == [("say", "No username to copy"), ("say", "No 2FA code to copy"),
+                   ("say", "No web address to copy"),
+                   ("say", "No web address starting with http:// or https://")]
+    did.clear()
+    win._current_entry_id = None
+    for action in (*actions, "edit"):
+        win.lookup_action(action).activate(None)
+    assert did == [("say", "Select an entry first")] * 5
+
+
+def test_ROLO0131_only_what_the_bundle_changed_is_taken_out_of_the_environment():
+    env = {"LD_LIBRARY_PATH": "/b/lib", "LD_LIBRARY_PATH_ORIG": "/before", "GIO_MODULE_DIR": "/b/gio",
+           "XDG_DATA_DIRS": os.pathsep.join(["/b/share", "/usr/share"]), "LD_PRELOAD": "/usr/mine.so"}
+    assert rolodex.env_without_bundle(env, "/b") == {
+        "LD_LIBRARY_PATH": "/before", "GIO_MODULE_DIR": None, "XDG_DATA_DIRS": "/usr/share"}
+
+
+def test_ROLO0132_an_entry_hidden_by_a_search_is_left_alone(app, tmp_path, monkeypatch):
+    win, did = _entry_window(app, tmp_path, monkeypatch, SHOP)
+    win.search_entry.set_text("Wi-Fi")
+    win._refresh_list()
+    for action in ("copy-username", "copy-code", "copy-url", "open-url", "edit"):
+        win.lookup_action(action).activate(None)
+    assert did == [("say", "Select an entry first")] * 5
+
+
+def test_ROLO0132_a_keyword_inside_another_word_does_not_win(app, tmp_path, monkeypatch):
+    win, did = _entry_window(app, tmp_path, monkeypatch, [
+        ("Provider", "Acme", False), ("Email", "sam@example.com", False),
+        ("Shopping website", "example.com", False)])
+    win._copy_username()
+    win._copy_url()
+    assert did == [("copy", "sam@example.com", "Email"), ("copy", "example.com", "Shopping website")]
+
+
+def test_ROLO0132_an_address_without_https_can_be_copied(app, tmp_path, monkeypatch):
+    win, did = _entry_window(app, tmp_path, monkeypatch, [("Website", "example.com", False)])
+    win._copy_url()
+    assert did == [("copy", "example.com", "Website")]
+
+
+def test_ROLO0132_the_shortcuts_do_nothing_behind_a_dialog(app, tmp_path, monkeypatch):
+    win, did = _entry_window(app, tmp_path, monkeypatch, SHOP)
+    win.present()
+    win._on_edit(None, win._current_entry_id)
+    assert win.get_visible_dialog() is not None
+    monkeypatch.setattr(win, "_on_edit", lambda *_a: did.append("edit"))
+    for action in ("copy-username", "copy-code", "copy-url", "open-url", "edit"):
+        win.lookup_action(action).activate(None)
+    assert did == []
+    win.destroy()
+
+
+def test_ROLO0132_every_window_shortcut_is_listed_with_its_own_keys(app, tmp_path, monkeypatch):
+    bound = []
+    monkeypatch.setattr(app, "set_accels_for_action", lambda _name, accels: bound.extend(accels),
+                        raising=False)
+    _window_with(app, tmp_path, monkeypatch, [])
+    assert len(bound) == len(set(bound)), "two actions share keys"
+    assert set(bound) <= {accel for accel, _desc in rolodex.ShortcutsDialog.SHORTCUTS}
+
+
 # --- Security times in Preferences (ROLO-0130) --------------------------------------------
 
 

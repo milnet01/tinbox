@@ -77,7 +77,8 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
 
 ### Detail view & delete
 
-- **INV-15** The detail view shows name, fields (each with a type icon and a copy button),
+- **INV-15** The detail view shows name, fields (each with a type icon and a copy button, and
+  a web address with a button that opens it, INV-22),
   notes (only if present), Reveal/Edit/Delete actions, created/modified timestamps, and, when
   the entry has earlier versions, a button that opens them (INV-21).
 - **INV-16** Copying a field puts its raw value on the clipboard and shows a "Copied <label>"
@@ -124,6 +125,21 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
   `test_ROLO0118_history_masks_old_secrets_until_revealed`,
   `test_ROLO0118_clearing_history_asks_first_and_saves`,
   `test_ROLO0118_a_lock_drops_the_old_values_from_an_open_history`.
+- **INV-22** Only a field that is not hidden and whose value `web_url` accepts can be opened in
+  the browser: `http://` or `https://`, with a host, and no space or control character. Every
+  route to the browser checks it first, because the desktop would start whatever program claims
+  another scheme. A packaged build takes its own folder out of the browser's environment.
+  Tinbox itself makes no network request. Tests:
+  `test_ROLO0131_only_a_web_address_may_be_opened`,
+  `test_ROLO0131_the_open_button_stands_beside_web_addresses_only`,
+  `test_ROLO0131_the_browser_gets_the_address_and_a_failure_is_said`,
+  `test_ROLO0131_only_what_the_bundle_changed_is_taken_out_of_the_environment`.
+- **INV-23** The shortcuts for the username, the 2FA code, the web address and editing
+  (ROLO-0132) act only on the entry on show, never on one a search has hidden, and do nothing
+  behind a dialog. `ShortcutsDialog` lists every shortcut the window binds. Tests:
+  `test_ROLO0132_an_entry_hidden_by_a_search_is_left_alone`,
+  `test_ROLO0132_the_shortcuts_do_nothing_behind_a_dialog`,
+  `test_ROLO0132_every_window_shortcut_is_listed_with_its_own_keys`.
 
 ## Notes
 

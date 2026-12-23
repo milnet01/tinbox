@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 22:18+0200\n"
+"POT-Creation-Date: 2026-12-23 22:54+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -579,6 +579,11 @@ msgstr "非表示の値"
 
 #: rolodex.py
 #, python-brace-format
+msgid "Open {label} in the browser"
+msgstr "{label} をブラウザーで開く"
+
+#: rolodex.py
+#, python-brace-format
 msgid "Copy {label}"
 msgstr "{label} をコピー"
 
@@ -724,6 +729,26 @@ msgstr "先にエントリーを選択してください"
 #: rolodex.py
 msgid "No sensitive field to copy"
 msgstr "コピーできる機密フィールドがありません"
+
+#: rolodex.py
+msgid "No username to copy"
+msgstr "コピーするユーザー名がありません"
+
+#: rolodex.py
+msgid "No 2FA code to copy"
+msgstr "コピーする 2FA コードがありません"
+
+#: rolodex.py
+msgid "No web address to copy"
+msgstr "コピーするウェブアドレスがありません"
+
+#: rolodex.py
+msgid "No web address starting with http:// or https://"
+msgstr "http:// または https:// で始まるウェブアドレスがありません"
+
+#: rolodex.py
+msgid "Could not open the web address"
+msgstr "ウェブアドレスを開けませんでした"
 
 #: rolodex.py
 msgid "Delete entry?"
@@ -1589,6 +1614,22 @@ msgstr "検索欄にフォーカス"
 #: rolodex.py
 msgid "Copy password / secret"
 msgstr "パスワード / シークレットをコピー"
+
+#: rolodex.py
+msgid "Copy username"
+msgstr "ユーザー名をコピー"
+
+#: rolodex.py
+msgid "Copy web address"
+msgstr "ウェブアドレスをコピー"
+
+#: rolodex.py
+msgid "Open web address"
+msgstr "ウェブアドレスを開く"
+
+#: rolodex.py
+msgid "Edit entry"
+msgstr "エントリーを編集"
 
 #: rolodex.py
 msgid "Clear search"

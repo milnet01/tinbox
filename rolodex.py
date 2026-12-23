@@ -24,7 +24,7 @@ import time
 import urllib.parse
 import uuid
 from datetime import datetime, timezone
-from typing import IO, TYPE_CHECKING, Any, Callable, ClassVar, Collection, Iterable, NamedTuple, NoReturn
+from typing import IO, TYPE_CHECKING, Any, Callable, ClassVar, Collection, Iterable, Mapping, NamedTuple, NoReturn
 
 if TYPE_CHECKING:  # for annotations only: INV-12 keeps these network modules out at runtime
     import ssl
@@ -728,6 +728,43 @@ def field_category(label: str) -> str:
         if any(kw in label_lower for kw in keywords):
             return category
     return "other"
+
+
+def web_url(value: str) -> str | None:
+    """The address in *value* when it is a web address Tinbox may hand to the browser, else None
+    (ROLO-0131). Only http:// and https:// with a host: a vault or an imported file can hold any
+    scheme, and the desktop would start whatever program claims it. Pure, and never raises."""
+    url = value.strip()
+    # urlsplit drops tabs and newlines without saying so, and would check another address.
+    if any(c.isspace() or not c.isprintable() for c in url):
+        return None
+    try:
+        parts = urllib.parse.urlsplit(url)
+        return url if parts.scheme in ("http", "https") and parts.hostname else None
+    except ValueError:  # such as an unclosed [ in the host
+        return None
+
+
+def web_url_of_field(field: dict) -> str | None:
+    """web_url() for a field that is not hidden. A hidden one never goes to another program."""
+    return None if field_is_sensitive(field) else web_url(field["value"])
+
+
+def first_field_of(fields: list[dict], category: str) -> dict | None:
+    """The first filled-in field of *category* that is not hidden (ROLO-0132). A label holding
+    one of its keywords as a whole word comes first: field_category matches inside words too, so
+    it calls "Provider" an identity, for its "id"."""
+    keywords = dict(FIELD_CATEGORIES)[category]
+    shown = [f for f in fields if f["value"] and not field_is_sensitive(f)]
+    return next((f for f in shown if keywords & set(re.findall(r"\w+", f["label"].lower()))),
+                next((f for f in shown if field_category(f["label"]) == category), None))
+
+
+def username_field(fields: list[dict]) -> dict | None:
+    """The field to copy as an entry's username: the first labelled as a user name, else the
+    first other field that says who the user is, such as an email address."""
+    users = [f for f in fields if "user" in f["label"].lower()]
+    return first_field_of(users, "identity") or first_field_of(fields, "identity")
 
 
 # The non-colour half of the field-category cue (ROLO-0016). Colour alone fails WCAG 1.4.1,
@@ -2821,6 +2858,19 @@ def download_and_verify(info: UpdateInfo, *,
         raise UpdateError(_("could not stage the update: {error}").format(error=exc)) from exc
 
 
+def env_without_bundle(environ: Mapping[str, str], bundle: str) -> dict[str, str | None]:
+    """What to change in *environ* before starting another program from a packaged build, so it
+    does not load the libraries and data unpacked in *bundle*: each variable naming that folder,
+    with the value it had before the build started, or None to unset it (ROLO-0131)."""
+    changes: dict[str, str | None] = {}
+    for var, value in environ.items():
+        parts = value.split(os.pathsep)
+        kept = [p for p in parts if p != bundle and not p.startswith(bundle + os.sep)]
+        if len(kept) < len(parts):
+            changes[var] = environ.get(f"{var}_ORIG") or os.pathsep.join(kept) or None
+    return changes
+
+
 def _relaunch_env() -> dict:
     """The environment for the relaunch waiter (D9).
 
@@ -3846,6 +3896,11 @@ class MainWindow(Adw.ApplicationWindow):
             ("focus-search", self._focus_search, ["<Control>f"]),
             ("add", self._on_add, ["<Control>n"]),
             ("copy-secret", self._copy_secret, ["<Control><Shift>c"]),
+            ("copy-username", self._copy_username, ["<Control>b"]),
+            ("copy-code", self._copy_code, ["<Control>t"]),
+            ("copy-url", self._copy_url, ["<Control>u"]),
+            ("open-url", self._open_first_url, ["<Control>o"]),
+            ("edit", self._edit_current, ["<Control>e"]),
             ("shortcuts", self._show_shortcuts, ["<Control>question"]),
             ("preferences", self._on_preferences, ["<Control>comma"]),
         ]:
@@ -4450,6 +4505,15 @@ class MainWindow(Adw.ApplicationWindow):
                 val_label.add_css_class("field-revealed-sensitive")
             row.add_suffix(val_label)
 
+            url = web_url_of_field(field)
+            if url:
+                name = _("Open {label} in the browser").format(label=field["label"])
+                open_btn = a11y_label(Gtk.Button(icon_name="adw-external-link-symbolic", tooltip_text=name,
+                                                 valign=Gtk.Align.CENTER), name)
+                open_btn.add_css_class("flat")
+                open_btn.connect("clicked", lambda _b, u=url: self._open_url(u))
+                row.add_suffix(open_btn)
+
             # Copy button
             copy_btn = Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER,
                                   tooltip_text=_("Copy {label}").format(label=field["label"]))
@@ -4906,6 +4970,84 @@ class MainWindow(Adw.ApplicationWindow):
             self._toast(_("No sensitive field to copy"))
             return
         self._copy_value(field["value"], field["label"])
+
+    def _shortcut_entry(self) -> dict | None:
+        """The entry on show, for a shortcut that acts on it. None, after saying so, when there is
+        none; None in silence under a dialog, which hides the entry and any message here."""
+        if self.get_visible_dialog() is not None:
+            return None
+        # A search can hide the entry and still keep it as the current one.
+        on_show = self.detail_stack.get_visible_child_name() == "detail"
+        entry = self.vault["entries"].get(self._current_entry_id) if on_show else None
+        if entry is None:
+            self._toast(_("Select an entry first"))
+        return entry
+
+    def _copy_username(self, *_args):
+        entry = self._shortcut_entry()
+        if entry is None:
+            return
+        field = username_field(entry["fields"])
+        if field is None:
+            self._toast(_("No username to copy"))
+            return
+        self._copy_value(field["value"], field["label"])
+
+    def _copy_code(self, *_args):
+        entry = self._shortcut_entry()
+        if entry is None:
+            return
+        cfg = next(filter(None, (parse_totp_field(f["label"], f["value"])
+                                 for f in entry["fields"])), None)
+        if cfg is None:
+            self._toast(_("No 2FA code to copy"))
+            return
+        code = totp_code(cfg["secret"], time.time(), cfg["digits"], cfg["period"],
+                         cfg["algorithm"])
+        self._copy_value(code, _("2FA code"))
+
+    def _copy_url(self, *_args):
+        entry = self._shortcut_entry()
+        if entry is None:
+            return
+        # An address typed without https:// cannot be opened, but can still be copied.
+        field = (next((f for f in entry["fields"] if web_url_of_field(f)), None)
+                 or first_field_of(entry["fields"], "url"))
+        if field is None:
+            self._toast(_("No web address to copy"))
+            return
+        self._copy_value(field["value"], field["label"])
+
+    def _open_first_url(self, *_args):
+        entry = self._shortcut_entry()
+        if entry is None:
+            return
+        url = next(filter(None, map(web_url_of_field, entry["fields"])), None)
+        if url is None:
+            self._toast(_("No web address starting with http:// or https://"))
+            return
+        self._open_url(url)
+
+    def _edit_current(self, *_args):
+        if self._shortcut_entry() is not None:
+            self._on_edit(None, self._current_entry_id)
+
+    def _open_url(self, url):
+        """Hand *url*, which web_url() has passed, to the desktop's browser (ROLO-0131)."""
+        context = self.get_display().get_app_launch_context()
+        if getattr(sys, "frozen", False):
+            for var, value in env_without_bundle(os.environ, BUNDLE_DIR).items():
+                if value is None:
+                    context.unsetenv(var)
+                else:
+                    context.setenv(var, value)
+
+        def launched(_source, result):
+            try:
+                Gio.AppInfo.launch_default_for_uri_finish(result)
+            except GLib.Error:
+                self._toast(_("Could not open the web address"))
+        Gio.AppInfo.launch_default_for_uri_async(url, context, None, launched)
 
     def _show_shortcuts(self, *_args):
         ShortcutsDialog().present(self)
@@ -7556,6 +7698,11 @@ class ShortcutsDialog(Adw.Dialog):
         ("<Control>f", _("Focus search")),
         ("<Control>n", _("Add entry")),
         ("<Control><Shift>c", _("Copy password / secret")),
+        ("<Control>b", _("Copy username")),
+        ("<Control>t", _("Copy 2FA code")),
+        ("<Control>u", _("Copy web address")),
+        ("<Control>o", _("Open web address")),
+        ("<Control>e", _("Edit entry")),
         ("<Control>l", _("Lock vault")),
         ("Escape", _("Clear search")),
         ("<Control>a", _("Select every entry in the list")),

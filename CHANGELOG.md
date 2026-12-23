@@ -11,6 +11,14 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Added
 
+- **Open a web address from its entry.** (ROLO-0131)
+  A button beside the address, or `Ctrl+O`, opens it in your browser. Only addresses starting
+  with `http://` or `https://` open.
+
+- **More keyboard shortcuts.** (ROLO-0132)
+  `Ctrl+B` copies the username, `Ctrl+T` the 2FA code, `Ctrl+U` the web address, and `Ctrl+E`
+  edits the entry.
+
 - **Make Tinbox's text bigger.** (ROLO-0129)
   *Text size* in Preferences goes up to 200% of the size your desktop uses, and changes nothing
   outside Tinbox. Every window was checked at the largest size.

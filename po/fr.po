@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 22:18+0200\n"
+"POT-Creation-Date: 2026-12-23 22:54+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -588,6 +588,11 @@ msgstr "Valeur masquée"
 
 #: rolodex.py
 #, python-brace-format
+msgid "Open {label} in the browser"
+msgstr "Ouvrir {label} dans le navigateur"
+
+#: rolodex.py
+#, python-brace-format
 msgid "Copy {label}"
 msgstr "Copier {label}"
 
@@ -736,6 +741,26 @@ msgstr "Sélectionnez d’abord une entrée"
 #: rolodex.py
 msgid "No sensitive field to copy"
 msgstr "Aucun champ sensible à copier"
+
+#: rolodex.py
+msgid "No username to copy"
+msgstr "Aucun nom d’utilisateur à copier"
+
+#: rolodex.py
+msgid "No 2FA code to copy"
+msgstr "Aucun code 2FA à copier"
+
+#: rolodex.py
+msgid "No web address to copy"
+msgstr "Aucune adresse web à copier"
+
+#: rolodex.py
+msgid "No web address starting with http:// or https://"
+msgstr "Aucune adresse web commençant par http:// ou https://"
+
+#: rolodex.py
+msgid "Could not open the web address"
+msgstr "Impossible d’ouvrir l’adresse web"
 
 #: rolodex.py
 msgid "Delete entry?"
@@ -1625,6 +1650,22 @@ msgstr "Activer la recherche"
 #: rolodex.py
 msgid "Copy password / secret"
 msgstr "Copier le mot de passe ou le secret"
+
+#: rolodex.py
+msgid "Copy username"
+msgstr "Copier le nom d’utilisateur"
+
+#: rolodex.py
+msgid "Copy web address"
+msgstr "Copier l’adresse web"
+
+#: rolodex.py
+msgid "Open web address"
+msgstr "Ouvrir l’adresse web"
+
+#: rolodex.py
+msgid "Edit entry"
+msgstr "Modifier l’entrée"
 
 #: rolodex.py
 msgid "Clear search"
