@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: ROLO=146 -->
+<!-- ants-roadmap-id-high-water: ROLO=158 -->
 
 # Rolodex Roadmap
 
@@ -1275,9 +1275,116 @@ Wanted work not yet promised to any release.
   in CHANGELOG.md: locking on sleep and screen lock, text size, lock and
   clipboard times, large type, web addresses, shortcuts, duplicating,
   checking a backup, and deleting an imported file.
+  Now also holds the restore fix (ROLO-0147): every release since 1.4.0
+  cannot restore a backup, which makes this release more urgent.
   **Layman:** Put the finished features in the hands of people who download Tinbox.
   Kind: release.
   Source: session-2026-12-23.
+
+- ✅ [ROLO-0147] **Restoring a backup stops at "Decrypting...".**
+  The restore dialog called a method libadwaita does not have, in every
+  release since 1.4.0; the old test supplied the method itself. Reproduced
+  through the open dialog, then fixed. Enter, refused backups and the old
+  vault's values left in the pane are fixed with it.
+  **Layman:** Restoring a backup works again.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 1 — the recovery path of an app with no other one.
+
+- ✅ [ROLO-0148] **The wrong password copied or shown.**
+  Ctrl+Shift+C copied from an entry a search had hidden, or an empty field.
+  Large type mirrored brackets in Hebrew and Arabic windows.
+  **Layman:** The copy shortcut and large type always give the password you see.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 1 — a wrong password can be pasted into another site.
+
+- ✅ [ROLO-0149] **An update discards an open editor.**
+  The install waits until no dialog is open, and wipes a copied password
+  from the clipboard before the restart.
+  **Layman:** An update never throws away what you are typing.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 1 — loses typed data.
+
+- ✅ [ROLO-0150] **A CSV with an unclosed quote loses entries in silence.**
+  It is now refused with the row's number. A web address that cannot be
+  parsed no longer stops a Firefox import.
+  **Layman:** A damaged import file is refused instead of partly read.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 1 — the app then offered to delete the file.
+
+- ✅ [ROLO-0151] **Safety copies of the vault lost or hidden.**
+  Rotation after a clock change, files the user named, a failed adopt, a
+  drive without file locking, and an unreadable backup folder.
+  **Layman:** Automatic backups are kept when they should be.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 2 — touches the only copies of the vault.
+
+- ✅ [ROLO-0152] **Gaps in locking and wiping.**
+  A still pointer, a value copied twice, an open editor and the category
+  Undo each left something behind or held off the lock.
+  **Layman:** Locking clears everything it should.
+  Kind: security.
+  Source: review-code-2026-12-23.
+  Priority: 2 — weakens the lock.
+
+- ✅ [ROLO-0153] **Edits that lose data in silence.**
+  Values over 65,534 characters, a renamed category and the bin, a category
+  named like "(None)", and a settings file that cannot be read.
+  **Layman:** An edit no longer loses anything without telling you.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 2 — silent data loss, each in a rare case.
+
+- ✅ [ROLO-0154] **Passwords and 2FA seeds shown in clear.**
+  Password labels in the shipped languages, otpauth addresses that make no
+  code, padded seeds, and the rating of letters without capitals. Password
+  Health no longer rates keys and 2FA seeds.
+  **Layman:** Passwords in more languages are hidden by themselves.
+  Kind: security.
+  Source: review-code-2026-12-23.
+  Priority: 2 — secrets on screen.
+
+- ✅ [ROLO-0155] **Updates on a bad connection or from an odd folder.**
+  A cut download, a trickling server, a curly quote in the Windows path, an
+  unreadable version, and the old build's folders in the environment. The
+  curly quote is not yet tried on Windows: add a leg to the helper probe.
+  **Layman:** Updates cope with more situations.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 2 — an update that fails closed can still confuse.
+
+- 📋 [ROLO-0156] **Release workflow findings of the code review.**
+  A re-run release can stay a draft, the runner versions float, the signing
+  job installs without hashes, and two Windows test scripts can pass when
+  they should fail. Settle each against today's files, then fix.
+  **Layman:** Make publishing a release more dependable.
+  Kind: review-fix.
+  Source: review-code-2026-12-23.
+  Priority: 2 — a bad release reaches every user.
+
+- 📋 [ROLO-0157] **Medium findings of the code review still open.**
+  Backups and exports to a folder with no local path are skipped in
+  silence, a failed save still says it worked, long category names widen
+  the sidebar, dialog text contrast in the Dark theme, a slow Ctrl-click
+  and rows kept after a rebuild (both unconfirmed), clipboard tools in the
+  packaged build, a failed window start, and the Windows display language.
+  Confirm each before fixing.
+  **Layman:** Smaller faults found by the review, waiting their turn.
+  Kind: review-fix.
+  Source: review-code-2026-12-23.
+  Priority: 3 — none loses data by itself.
+
+- 📋 [ROLO-0158] **Low findings of the code review.**
+  About 70 small ones, some of them documents that no longer match the
+  code. Confirm each before fixing.
+  **Layman:** Small faults and outdated notes found by the review.
+  Kind: review-fix.
+  Source: review-code-2026-12-23.
+  Priority: 4 — each is small.
 
 ## High priority
 
