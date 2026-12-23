@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:36+0200\n"
+"POT-Creation-Date: 2026-12-24 00:28+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -211,6 +211,10 @@ msgstr ""
 
 #: rolodex.py
 msgid "the update server is too slow; try again later"
+msgstr ""
+
+#: rolodex.py
+msgid "the download was cut short; try again later"
 msgstr ""
 
 #: rolodex.py
@@ -734,11 +738,11 @@ msgid "Update failed"
 msgstr ""
 
 #: rolodex.py
-msgid "Select an entry first"
+msgid "No sensitive field to copy"
 msgstr ""
 
 #: rolodex.py
-msgid "No sensitive field to copy"
+msgid "Select an entry first"
 msgstr ""
 
 #: rolodex.py
@@ -1115,6 +1119,10 @@ msgstr ""
 
 #: rolodex.py
 msgid "Field value"
+msgstr ""
+
+#: rolodex.py
+msgid "Too long to edit here. It is kept as it is."
 msgstr ""
 
 #: rolodex.py

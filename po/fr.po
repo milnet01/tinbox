@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:35+0200\n"
+"POT-Creation-Date: 2026-12-24 00:28+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -217,6 +217,10 @@ msgstr "aucun hôte"
 #: rolodex.py
 msgid "the update server is too slow; try again later"
 msgstr "le serveur de mise à jour est trop lent ; réessayez plus tard"
+
+#: rolodex.py
+msgid "the download was cut short; try again later"
+msgstr "le téléchargement a été interrompu ; réessayez plus tard"
 
 #: rolodex.py
 msgid "download exceeds the size cap"
@@ -764,12 +768,12 @@ msgid "Update failed"
 msgstr "Échec de la mise à jour"
 
 #: rolodex.py
-msgid "Select an entry first"
-msgstr "Sélectionnez d’abord une entrée"
-
-#: rolodex.py
 msgid "No sensitive field to copy"
 msgstr "Aucun champ sensible à copier"
+
+#: rolodex.py
+msgid "Select an entry first"
+msgstr "Sélectionnez d’abord une entrée"
 
 #: rolodex.py
 msgid "No username to copy"
@@ -1168,6 +1172,10 @@ msgstr "Valeur"
 #: rolodex.py
 msgid "Field value"
 msgstr "Valeur du champ"
+
+#: rolodex.py
+msgid "Too long to edit here. It is kept as it is."
+msgstr "Trop long pour être modifié ici. La valeur est conservée telle quelle."
 
 #: rolodex.py
 msgid "Generate a strong password"

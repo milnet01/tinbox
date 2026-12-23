@@ -56,6 +56,33 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Fixed
 
+- **Updates cope better with a bad connection.** (ROLO-0155)
+  A dropped download was reported as a wrongly signed one. Updating also works on Windows from a
+  folder with a curly apostrophe in its name.
+
+- **An edit no longer loses data without a word.** (ROLO-0153)
+  Values over 65,534 characters were cut short on saving. Entries in the recycle bin now follow
+  a renamed category. A settings file with a typing mistake is kept beside the new one.
+
+- **Automatic backups are safer.** (ROLO-0151)
+  A computer clock set back no longer makes Tinbox delete its newest copy, and files you named
+  yourself in that folder are left alone. A vault on a drive without file locking opens again.
+
+- **A damaged CSV file is refused instead of partly imported.** (ROLO-0150)
+  A missing quotation mark could make Tinbox skip the rest of the file without saying so.
+
+- **An update no longer throws away what you are typing.** (ROLO-0149)
+  It waits until you have closed the window you are editing in. It also wipes a copied password
+  from the clipboard before restarting.
+
+- **`Ctrl+Shift+C` no longer copies the password of an entry you cannot see.** (ROLO-0148)
+  After a search it could still copy the entry you had open before. It also skips empty fields.
+
+- **Restoring a backup works again.** (ROLO-0147)
+  Since version 1.4.0 every restore stopped at *Decrypting...* and changed nothing. Your backup
+  files were never the problem. *Enter* now starts a restore, and a backup Tinbox cannot use says
+  why.
+
 - **The Edit window fits a narrow window.** (ROLO-0129)
   Its *Save* button was cut off at the edge. A field's boxes now go one above the other there.
 
@@ -73,6 +100,14 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
   It happened when Tinbox locked while asking about a vault changed elsewhere.
 
 ### Security
+
+- **Passwords and 2FA secrets that were shown are now hidden.** (ROLO-0154)
+  Fields named *password* in Spanish, Chinese, Japanese, Hebrew or Arabic, and 2FA addresses
+  Tinbox cannot make a code from, were visible. A 2FA secret ending in `=` now gives its code.
+
+- **Locking clears more.** (ROLO-0152)
+  A mouse pointer resting on the window no longer counts as activity, copying the same password
+  twice no longer stops a lock wiping the clipboard, and an open editor is emptied.
 
 - **Tinbox locks when the computer sleeps or its screen locks (Linux).** (ROLO-0127)
   The auto-lock timer stops while a computer is asleep, so a vault left open could still be
