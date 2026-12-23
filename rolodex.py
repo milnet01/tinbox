@@ -4376,6 +4376,22 @@ class MainWindow(Adw.ApplicationWindow):
             self._category_filter = self._filter_options[pos]
             self._refresh_list()
 
+    def _clear_rows(self):
+        old = list(self.listbox)
+        clear_container(self.listbox)
+        # A row and the gestures on it hold on to each other, and Python cannot see that ring,
+        # so without this no row was ever freed. Later, as one of them may be what called here.
+        # Normal priority: an animation can keep the idle one waiting for as long as it runs.
+        GLib.idle_add(self._free_rows, old, priority=GLib.PRIORITY_DEFAULT)
+
+    @staticmethod
+    def _free_rows(rows):
+        for row in rows:
+            for controller in list(row.observe_controllers()):
+                row.remove_controller(controller)
+        rows.clear()
+        return False
+
     def _refresh_list(self, select_id=None):
         query = self.search_entry.get_text().strip()
         categories = self.vault.get("categories", [])
@@ -4386,7 +4402,7 @@ class MainWindow(Adw.ApplicationWindow):
         # _on_row_selected would otherwise wipe _current_entry_id on every rebuild -- before the
         # re-selection pass below ever gets to look for it (search.md INV-7).
         self._rebuilding = True
-        clear_container(self.listbox)
+        self._clear_rows()
 
         self._update_expiry_notice()
         rows: dict[str, EntryRow] = {}  # entry id -> its row, for the re-selection below
@@ -5219,9 +5235,10 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _duplicate(self, entry_id):
         new_id = duplicate_entry(self.vault, entry_id)
-        self._save()
+        saved = self._save()
         self._refresh_list(select_id=new_id)
-        self._toast(_('Added "{name}"').format(name=self.vault["entries"][new_id]["name"]))
+        if saved:
+            self._toast(_('Added "{name}"').format(name=self.vault["entries"][new_id]["name"]))
 
     def _open_url(self, url):
         """Hand *url*, which web_url() has passed, to the desktop's browser (ROLO-0131)."""
@@ -5370,6 +5387,8 @@ class MainWindow(Adw.ApplicationWindow):
         # and one copy closure per field, so clearing self.vault alone leaves them reachable.
         save_config({LAST_ENTRY_KEY: self._current_entry_id})  # ROLO-0026
         clear_container(self.detail_box)
+        self._rebuilding = True  # losing the selected row is not the user choosing none
+        self._clear_rows()  # the entry names
         self.detail_stack.set_visible_child_name("empty")
         self._current_entry_id = None
         self._drop_undo()
@@ -5440,12 +5459,13 @@ class MainWindow(Adw.ApplicationWindow):
         if response != "delete" or self.vault is None:
             return
         moved = trash_entries(self.vault, entry_ids)
-        self._save()
+        saved = self._save()
         self._current_entry_id = None
         self.detail_stack.set_visible_child_name("empty")
         self._refresh_list()
-        self._toast_undo(ngettext("{n} entry deleted", "{n} entries deleted",
-                                  len(moved)).format(n=len(moved)), self.vault, moved)
+        if saved:
+            self._toast_undo(ngettext("{n} entry deleted", "{n} entries deleted",
+                                      len(moved)).format(n=len(moved)), self.vault, moved)
 
     def _on_bulk_move(self, btn):
         ids = self._selected_entry_ids()
@@ -5454,7 +5474,9 @@ class MainWindow(Adw.ApplicationWindow):
         self._category_menu(btn, None, lambda cat: self._bulk_move_to(ids, cat)).popup()
 
     def _bulk_move_to(self, entry_ids, category):
-        self._say_moved(self._move_entries_to_category(entry_ids, category), category)
+        n = self._move_entries_to_category(entry_ids, category)
+        if n:
+            self._say_moved(n, category)
 
     def _say_moved(self, n, category):
         self._toast(ngettext("Moved {n} entry to {category}", "Moved {n} entries to {category}",
@@ -5463,11 +5485,12 @@ class MainWindow(Adw.ApplicationWindow):
     def _on_delete_response(self, dialog, response, entry_id):
         if response == "delete":
             moved = trash_entries(self.vault, [entry_id])
-            self._save()
+            saved = self._save()
             self._current_entry_id = None
             self.detail_stack.set_visible_child_name("empty")
             self._refresh_list()
-            self._toast_undo(_("Entry deleted"), self.vault, moved)
+            if saved:
+                self._toast_undo(_("Entry deleted"), self.vault, moved)
 
     def _drop_undo(self):
         """Dismiss a pending Undo toast and drop it: its closure holds the vault, which a lock
@@ -5495,9 +5518,10 @@ class MainWindow(Adw.ApplicationWindow):
         n = restore_from_trash(vault, entry_ids)
         if not n:   # the bin window already restored or purged them
             return
-        self._save()
+        saved = self._save()
         self._refresh_list()
-        self._toast(ngettext("{n} entry restored", "{n} entries restored", n).format(n=n))
+        if saved:
+            self._toast(ngettext("{n} entry restored", "{n} entries restored", n).format(n=n))
 
     # ------------------------------------------------------------------
     # Add entry dialog
@@ -5509,9 +5533,10 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _finish_add(self, name, fields, notes, category="", expires=""):
         eid = add_entry(self.vault, name, fields, notes, category=category, expires=expires)
-        self._save()
+        saved = self._save()
         self._refresh_list(select_id=eid)
-        self._toast(_('Added "{name}"').format(name=name))
+        if saved:
+            self._toast(_('Added "{name}"').format(name=name))
 
     # ------------------------------------------------------------------
     # Edit entry dialog
@@ -5525,10 +5550,11 @@ class MainWindow(Adw.ApplicationWindow):
     def _finish_edit(self, entry_id, name, fields, notes, category="", expires=""):
         update_entry(self.vault, entry_id, name=name, fields=fields, notes=notes,
                      category=category, expires=expires)
-        self._save()
+        saved = self._save()
         self._refresh_list(select_id=entry_id)
         self._show_detail(entry_id)
-        self._toast(_("Entry updated"))
+        if saved:
+            self._toast(_("Entry updated"))
 
     def _on_history(self, _btn, entry_id):
         HistoryDialog(self, entry_id).present(self)
@@ -5699,7 +5725,7 @@ class MainWindow(Adw.ApplicationWindow):
             gfile = chooser.save_finish(result)
         except GLib.Error:
             return
-        filepath = gfile.get_path()
+        filepath = self._local_path(gfile)
         if not filepath:
             return
         # write_private_file rather than copy2 + chmod: copyfile creates the destination through
@@ -5746,7 +5772,7 @@ class MainWindow(Adw.ApplicationWindow):
             gfile = chooser.open_finish(result)
         except GLib.Error:
             return
-        filepath = gfile.get_path()
+        filepath = self._local_path(gfile)
         if not filepath:
             return
         if self.vault is None:
@@ -5824,14 +5850,22 @@ class MainWindow(Adw.ApplicationWindow):
         save_dialog.save(self, None, on_chosen)
 
     def _export_path(self, chooser, result):
-        """The path the save dialog chose, or None when it was cancelled, had no local path,
-        or the idle lock fired while the file dialog held the input grab."""
+        """The path the save dialog chose, or None when it was cancelled, had no local path
+        (the user is told), or the idle lock fired while the file dialog held the input grab."""
         try:
             gfile = chooser.save_finish(result)
         except GLib.Error:
             return None
-        filepath = gfile.get_path()
-        return filepath if filepath and self.vault is not None else None
+        return self._local_path(gfile) if self.vault is not None else None
+
+    def _local_path(self, gfile) -> str | None:
+        """The file's path, or None after saying that Tinbox cannot reach it: a phone or a
+        server opened in the file manager may have none."""
+        path = gfile.get_path()
+        if not path:
+            self._show_message(_("Choose Another Folder"), _(
+                "Tinbox can only use a folder on this computer. Nothing was read or written."))
+        return path
 
     def _write_export(self, filepath, content, count):
         try:
@@ -5936,19 +5970,21 @@ class MainWindow(Adw.ApplicationWindow):
             self._say_moved(1, category)  # a pinned row stays at the top, so nothing shows it
 
     def _move_entries_to_category(self, entry_ids, category):
-        """Move entries to a category with one save, returning how many moved (ROLO-0025)."""
-        moved = [eid for eid in entry_ids if eid in self.vault["entries"]]
+        """Move entries to a category with one save, returning how many moved and were saved
+        (ROLO-0025). One already there is left alone: a move sets its edited time."""
+        moved = [eid for eid in entry_ids if eid in self.vault["entries"]
+                 and self.vault["entries"][eid]["category"] != category]
         if not moved:
             return 0
         stamp = now_iso()
         for eid in moved:
             self.vault["entries"][eid]["category"] = category
             self.vault["entries"][eid]["modified"] = stamp
-        self._save()
+        saved = self._save()
         self._refresh_list()
         if self._current_entry_id in moved:
             self._show_detail(self._current_entry_id)
-        return len(moved)
+        return len(moved) if saved else 0
 
     def _move_entry_to_category_idle(self, entry_id, category):
         if self.vault is not None:  # locked between the drop and this callback

@@ -2131,9 +2131,9 @@ def test_ROLO0014_a_pinned_entry_goes_above_everything_once(app, tmp_path, monke
     assert saved["entries"][ids["Zed"]]["pinned"] is True
     said = []
     monkeypatch.setattr(win, "_toast", said.append)
-    win._move_entry_to_category(ids["Zed"], "")
-    win._move_entry_to_category(ids["Mid"], "")
-    assert said == ["Moved 1 entry to Uncategorised"], "only the pinned row does not move"
+    win._move_entry_to_category(ids["Zed"], "Other")
+    win._move_entry_to_category(ids["Mid"], "Other")
+    assert said == ["Moved 1 entry to Other"], "only the pinned row does not move"
     win._move_entry_to_category(ids["Zed"], (categories or [""])[-1])
     win._move_entry_to_category(ids["Mid"], (categories or [""])[-1])
     win.lookup_action("pin").activate(None)
@@ -2806,3 +2806,64 @@ def test_ROLO0153_a_category_named_like_the_placeholder_is_kept():
     saved = _saved_after_opening({"name": "A", "category": "(None)", "notes": "", "expires": "",
                                   "fields": []}, ["(None)", "Work"])
     assert saved[4] == "(None)"
+
+
+# --- Old rows are freed (ROLO-0157) ---------------------------------------------------------
+
+
+@pytest.mark.parametrize("empty", ["_refresh_list", "_lock"])
+def test_ROLO0157_old_rows_do_not_stay_in_memory(app, tmp_path, monkeypatch, empty):
+    import gc
+    import weakref
+    win = _window_with(app, tmp_path, monkeypatch, ["Games"])
+    monkeypatch.setattr(rolodex.UnlockDialog, "present", lambda self: None)
+    win.present()
+    _settle(lambda: False, seconds=1)  # until the window is drawn it holds a row itself
+    refs = [weakref.ref(row) for row in list(win.listbox)]
+    assert len(refs) >= 3
+    getattr(win, empty)()
+
+    def freed():
+        gc.collect()
+        return not any(ref() for ref in refs)
+    assert _settle(freed, seconds=5)
+
+
+def test_ROLO0157_a_failed_save_never_says_it_worked(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, ["Games"])
+    said = []
+    monkeypatch.setattr(win, "_toast", said.append)
+    monkeypatch.setattr(win, "_toast_undo", lambda message, *_a: said.append(message))
+    monkeypatch.setattr(win, "_save", lambda: False)
+    eid = next(iter(win.vault["entries"]))
+    win._finish_add("New", [], "")
+    win._finish_edit(eid, "Steam", [], "")
+    win._duplicate(eid)
+    win._bulk_move_to([eid], "Games")
+    win._on_delete_response(None, "delete", eid)
+    win._undo_delete(win.vault, [eid])
+    win._on_bulk_delete_response(None, "delete", [eid])
+    assert said == []
+
+
+def test_ROLO0157_a_move_to_the_same_category_is_no_edit(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, ["Games"])
+    eid = next(i for i, e in win.vault["entries"].items() if e["category"] == "Games")
+    win.vault["entries"][eid]["modified"] = "2020-01-01T00:00:00+00:00"
+    assert win._move_entries_to_category([eid], "Games") == 0
+    assert win.vault["entries"][eid]["modified"] == "2020-01-01T00:00:00+00:00"
+
+
+def test_ROLO0157_a_place_with_no_local_path_is_said(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    shown = []
+    monkeypatch.setattr(win, "_show_message", lambda heading, _body: shown.append(heading))
+
+    class Chooser:
+        def save_finish(self, _result):
+            return Gio.File.new_for_uri("mtp://phone/backup.vault")
+        open_finish = save_finish
+    win._on_backup_file_chosen(Chooser(), None)
+    win._on_backup_chosen(Chooser(), None, rolodex.CheckBackupDialog)
+    assert win._export_path(Chooser(), None) is None
+    assert shown == ["Choose Another Folder"] * 3
