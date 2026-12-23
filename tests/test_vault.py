@@ -7,6 +7,7 @@ whole app is one file, so these run where GTK 4 is installed.
 Run with: pytest tests/
 """
 
+import errno
 import os
 from datetime import datetime, timedelta, timezone
 
@@ -722,3 +723,55 @@ def test_parse_text_file_colon_without_space_becomes_notes(tmp_path):
     (entry,) = rolodex.parse_text_file(str(path))
     assert entry["fields"] == []
     assert entry["notes"] == "foo:bar"
+
+
+# --- Safety copies (ROLO-0151) --------------------------------------------------------------
+
+
+def test_ROLO0151_a_copy_made_after_the_clock_went_back_is_kept(tmp_path):
+    vault_path = tmp_path / "contacts.vault"
+    vault_path.write_bytes(b"x")
+    for day in range(10, 15):
+        rolodex.auto_backup(str(vault_path), now=datetime(2026, 12, day, tzinfo=timezone.utc))
+    made = rolodex.auto_backup(str(vault_path), now=datetime(2026, 1, 1, tzinfo=timezone.utc))
+    assert os.path.exists(made)
+    assert len(list((tmp_path / "auto-backups").iterdir())) == rolodex.AUTO_BACKUP_KEEP
+
+
+def test_ROLO0151_rotation_leaves_files_the_user_named(tmp_path):
+    vault_path = tmp_path / "contacts.vault"
+    vault_path.write_bytes(b"x")
+    folder = tmp_path / "auto-backups"
+    folder.mkdir()
+    mine = ["contacts_auto_20200101_000000 (copy).vault", "contacts_auto_before-trip.vault"]
+    for name in mine:
+        (folder / name).write_bytes(b"mine")
+    for day in range(1, 8):
+        rolodex.auto_backup(str(vault_path), now=datetime(2026, 12, day, tzinfo=timezone.utc))
+    names = {p.name for p in folder.iterdir()}
+    assert names >= set(mine) and len(names) == len(mine) + rolodex.AUTO_BACKUP_KEEP
+
+
+def test_ROLO0151_a_failed_adopt_puts_the_old_vault_back(tmp_path, monkeypatch):
+    backup = str(tmp_path / "backup.vault")
+    rolodex.create_vault("pw", backup)
+    live = tmp_path / "contacts.vault"
+    live.write_bytes(b"old")
+
+    def full(_path, _data):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(rolodex, "write_private_file", full)
+    with pytest.raises(OSError):
+        rolodex.adopt_vault_file(backup, str(live))
+    assert live.read_bytes() == b"old"
+
+
+def test_ROLO0151_only_a_held_lock_reads_as_another_window(tmp_path, monkeypatch):
+    lock = rolodex.VaultLock(str(tmp_path / "v.vault"))
+
+    def unsupported(_fd):
+        raise OSError(errno.ENOLCK, "No locks available")
+    monkeypatch.setattr(rolodex, "_lock_fd", unsupported)
+    with pytest.raises(OSError) as caught:
+        lock.acquire()
+    assert not isinstance(caught.value, rolodex.VaultBusyError) and not lock.held

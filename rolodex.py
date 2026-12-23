@@ -327,11 +327,14 @@ def auto_backup(vault_path: str, now: datetime | None = None,
         clash += 1
         target = os.path.join(folder, f"{prefix}{stamp}_{clash}.vault")
     write_private_file(target, data)
+    ours = re.compile(re.escape(prefix) + r"(\d{8}_\d{6})(?:_(\d+))?\.vault")
     try:
-        ours = sorted(name for name in os.listdir(folder)
-                      if name.startswith(prefix) and name.endswith(".vault"))
-        for old in ours[:-keep]:
-            os.unlink(os.path.join(folder, old))
+        others = [m for m in map(ours.fullmatch, os.listdir(folder))
+                  if m and m[0] != os.path.basename(target)]
+        others.sort(key=lambda m: (m[1], int(m[2] or 1)), reverse=True)
+        # The new copy counts as one of *keep* even when a clock set back makes it sort oldest.
+        for old in others[keep - 1:]:
+            os.unlink(os.path.join(folder, old[0]))
     except OSError:
         pass
     return target
@@ -393,9 +396,12 @@ class VaultLock:
         fd = os.open(self.path, os.O_RDWR | os.O_CREAT, 0o600)
         try:
             _lock_fd(fd)
-        except OSError:
+        except (BlockingIOError, PermissionError):
             os.close(fd)
             raise VaultBusyError(_("This vault is already open in another Tinbox window.")) from None
+        except OSError:  # this drive has no file locking; the caller goes on without
+            os.close(fd)
+            raise
         self._fd = fd
 
     def release(self) -> None:
@@ -578,7 +584,11 @@ def set_aside_vault(path: str) -> str | None:
     if not os.path.exists(path):
         return None
     real = os.path.realpath(path)
-    aside = f"{real}.unreadable-{datetime.now().astimezone().strftime('%Y%m%d-%H%M%S')}"
+    base = aside = f"{real}.unreadable-{datetime.now().astimezone().strftime('%Y%m%d-%H%M%S')}"
+    clash = 1
+    while os.path.exists(aside):
+        clash += 1
+        aside = f"{base}_{clash}"
     os.replace(real, aside)
     return aside
 
@@ -605,7 +615,12 @@ def adopt_vault_file(source: str, path: str) -> str | None:
     if header.tell() == len(data):  # a header and no ciphertext
         raise ValueError(_("That file is not a Tinbox vault."))
     aside = set_aside_vault(path)
-    write_private_file(path, data)
+    try:
+        write_private_file(path, data)
+    except OSError:
+        if aside is not None:
+            os.replace(aside, os.path.realpath(path))  # as it was, not a missing vault
+        raise
     return aside
 
 
@@ -5842,7 +5857,13 @@ class MainWindow(Adw.ApplicationWindow):
         self.salt = new_salt
         self._key = new_key
         folder = os.path.join(os.path.dirname(os.path.abspath(self.vault_path)), AUTO_BACKUP_DIR)
-        if os.path.isdir(folder) and os.listdir(folder):
+        try:
+            has_copies = bool(os.listdir(folder))
+        except FileNotFoundError:
+            has_copies = False
+        except OSError:
+            has_copies = True  # cannot tell, so warn
+        if has_copies:
             # A user changing a leaked password must know these still open with it (ROLO-0115).
             self._show_message(_("Master Password Changed"), _(
                 "Automatic backups made before the change still open with the old password. "
