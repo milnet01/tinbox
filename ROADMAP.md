@@ -1370,13 +1370,15 @@ Wanted work not yet promised to any release.
   Source: review-code-2026-12-23.
   Priority: 2 — a bad release reaches every user.
 
-- 📋 [ROLO-0157] **Medium findings of the code review still open.**
+- ✅ [ROLO-0157] **Medium findings of the code review still open.**
   Backups and exports to a folder with no local path are skipped in
   silence, a failed save still says it worked, long category names widen
   the sidebar, dialog text contrast in the Dark theme, a slow Ctrl-click
   and rows kept after a rebuild (both unconfirmed), clipboard tools in the
   packaged build, a failed window start, and the Windows display language.
   Confirm each before fixing.
+  Two did not hold: Dark dialogs have enough contrast (measured on a
+  screenshot), and a slow Ctrl-click keeps the selection (simulated).
   **Layman:** Smaller faults found by the review, waiting their turn.
   Kind: review-fix.
   Source: review-code-2026-12-23.
