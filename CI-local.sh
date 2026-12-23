@@ -59,9 +59,15 @@ sys.exit(1 if links else 0)'
     echo "$checker not found -- running the full gate instead." >&2
 fi
 
+# Tells `quiet-machine queue` how far a queued run is; does nothing where the tool is missing.
+tasks() { if command -v quiet-machine >/dev/null; then quiet-machine tasks "$1" || true; fi; }
+tasks 4  # ruff, mypy, pytest, build
+
 echo "==> [1/3] ruff (lint) and mypy (types) — same invocations as ci.yml"
 ruff check rolodex.py tests/
+tasks +1
 mypy rolodex.py
+tasks +1
 
 echo
 echo "==> [2/3] pytest"
@@ -75,6 +81,7 @@ if python3 -c 'import xdist' 2>/dev/null; then
 else
     python3 -m pytest tests/ -q
 fi
+tasks +1
 
 echo
 echo "==> [3/3] Linux build + self-test (mirrors the ubuntu-latest CI job)"
@@ -87,6 +94,7 @@ python3 -c 'import certifi' 2>/dev/null || {
     exit 1
 }
 bash packaging/linux-build.sh
+tasks +1
 
 echo
 echo "All local CI checks passed. Windows/macOS build on their native runners:"
