@@ -1667,12 +1667,14 @@ def read_csv_file(filepath: str) -> tuple[list[str], list[list[str]]]:
             raise ValueError(_IMPORT_TOO_LARGE)
     # The default limit (131072 characters) would refuse a long note export_csv wrote.
     csv.field_size_limit(MAX_IMPORT_BYTES)
-    reader = csv.reader(io.StringIO(content, newline=""))
+    # strict: otherwise an unclosed quote swallows every later row into one cell, in silence.
+    records = []
     try:
-        records = list(reader)
+        for record in csv.reader(io.StringIO(content, newline=""), strict=True):
+            records.append(record)
     except csv.Error as e:
         raise ValueError(_("Row {row} of the CSV file is malformed: {error}").format(
-            row=reader.line_num, error=e)) from None
+            row=len(records) + 1, error=e)) from None
     if not records:
         return [], []
     header, rows = records[0], []
@@ -1768,7 +1770,10 @@ def _row_to_entry(targets: list[str], header: list[str], row: list[str]) -> dict
             # The first segment is the root group, whose name is translated (not always "Root").
             category = "/".join(cell.split("/")[1:])
         elif target == "ff_url":
-            name = urllib.parse.urlsplit(cell).hostname or ""
+            try:
+                name = urllib.parse.urlsplit(cell).hostname or ""
+            except ValueError:  # such as http://[bad
+                name = cell
             fields.append(_csv_field("URL", cell))
         elif target == "bw_fields":
             for line in cell.splitlines():

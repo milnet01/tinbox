@@ -290,3 +290,14 @@ def test_INV13_export_warns_over_import_limits():
     one = _vault_of(1)
     next(iter(one["entries"].values()))["notes"] = "x" * (rolodex.MAX_IMPORT_BYTES + 1)
     assert rolodex.csv_export_exceeds_import_limits(one)
+
+
+def test_ROLO0150_an_unclosed_quote_is_refused_by_row(tmp_path):
+    path = _write(tmp_path, 'name,note\nA,"two\nlines"\nB,"open\nC,x\nD,y\n')
+    with pytest.raises(ValueError, match="Row 3 "):
+        rolodex.read_csv_file(str(path))
+
+
+def test_ROLO0150_an_unreadable_address_still_imports():
+    entry = rolodex._row_to_entry(["ff_url"], ["url"], ["http://[bad"])
+    assert entry["name"] == "http://[bad"
