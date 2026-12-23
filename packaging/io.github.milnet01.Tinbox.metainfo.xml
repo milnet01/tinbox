@@ -72,6 +72,15 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="2.4.1" date="2026-12-23">
+      <description>
+        <p>Copied passwords are wiped on Windows and kept out of clipboard history.</p>
+        <ul>
+          <li>On Windows, a copied password was never wiped from the clipboard. The wipe now works, also when another program is briefly using the clipboard.</li>
+          <li>On Windows, copies no longer appear in the Win+V clipboard history, and are marked not to sync to your other devices. On a Mac, clipboard managers that follow the usual convention for passwords skip them. On older Linux desktops (X11) there is still no way to do this.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.4.0" date="2026-12-23">
       <description>
         <p>Recycle bin, earlier versions, automatic backups and safer copying.</p>

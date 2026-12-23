@@ -9,6 +9,10 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-23
+
+**Theme:** Copied passwords are wiped on Windows and kept out of clipboard history
+
 ### Fixed
 
 - **On Windows, a copied password was never wiped from the clipboard.** (ROLO-0143)
@@ -668,7 +672,8 @@ app reached this state, not a tagged release.)
 - Encrypted backup & restore, plaintext export, and master-password change.
 - Vault schema migration (v1 → v2) applied on load.
 
-[Unreleased]: https://github.com/milnet01/tinbox/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/milnet01/tinbox/compare/v2.4.1...HEAD
+[2.4.1]: https://github.com/milnet01/tinbox/releases/tag/v2.4.1
 [2.4.0]: https://github.com/milnet01/tinbox/releases/tag/v2.4.0
 [2.3.0]: https://github.com/milnet01/tinbox/releases/tag/v2.3.0
 [2.2.0]: https://github.com/milnet01/rolodex/releases/tag/v2.2.0
