@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 18:51+0200\n"
+"POT-Creation-Date: 2026-12-23 12:47+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -133,6 +133,24 @@ msgstr "Wählen Sie höchstens eine Spalte als Kategorie."
 #: rolodex.py
 msgid "Choose at most one column as the Notes."
 msgstr "Wählen Sie höchstens eine Spalte als Notizen."
+
+#: rolodex.py
+msgid "Never"
+msgstr "Nie"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "{n} Sekunde"
+msgstr[1] "{n} Sekunden"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} Minute"
+msgstr[1] "{n} Minuten"
 
 #: rolodex.py
 msgid "Automatic"
@@ -1659,6 +1677,31 @@ msgstr ""
 #: rolodex.py
 msgid "Accent colour"
 msgstr "Akzentfarbe"
+
+#: rolodex.py
+msgid "Security"
+msgstr "Sicherheit"
+
+#: rolodex.py
+msgid "Lock automatically after"
+msgstr "Automatisch sperren nach"
+
+#: rolodex.py
+msgid ""
+"\"Never\" also stops Tinbox locking when the computer sleeps or its screen locks"
+msgstr "Bei „Nie“ sperrt Tinbox auch nicht, wenn der Computer in den Ruhezustand geht oder sein Bildschirm gesperrt wird"
+
+#: rolodex.py
+msgid "Clear the clipboard after"
+msgstr "Zwischenablage leeren nach"
+
+#: rolodex.py
+msgid "Locking or closing Tinbox also clears anything copied with a copy button"
+msgstr "Auch beim Sperren oder Schließen von Tinbox wird gelöscht, was mit einer Kopierschaltfläche kopiert wurde"
+
+#: rolodex.py
+msgid "Could not save this setting. It applies until Tinbox locks."
+msgstr "Diese Einstellung konnte nicht gespeichert werden. Sie gilt, bis Tinbox gesperrt wird."
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."

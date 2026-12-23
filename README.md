@@ -145,12 +145,12 @@ import back in one go.
   master password** — pick a strong one.
 - The vault file can be read only by your own user account, and your master password is never
   written to disk.
-- Two safety timers can be tuned in `.rolodex.conf` (plain text, no secrets): how long before it
-  auto-locks (`idle_lock_seconds`, default 300 seconds; set `0` to turn off, which also stops it
-  locking on sleep or screen lock) and how soon a
-  copied password is wiped from the clipboard (`clipboard_clear_seconds`, default 20; `0` to
-  turn off). The theme and accent chosen in *Preferences* are stored there too (`theme`,
-  `accent`).
+- *Preferences* (`Ctrl+,`) sets two safety timers: how long before Tinbox auto-locks (5 minutes
+  unless you change it; *Never* also stops it locking on sleep or screen lock) and how soon a
+  copied password is wiped from the clipboard (20 seconds unless you change it). They are stored
+  in `.rolodex.conf` (plain text, no secrets) as `idle_lock_seconds` and
+  `clipboard_clear_seconds`, where you can set any other number of seconds. The theme and accent
+  are stored there too (`theme`, `accent`).
 - **Tinbox works offline, with one optional exception.** It can check GitHub for a newer
   version, and it **never does so on its own unless you turn it on** — tick *Check for updates
   automatically* in the app menu, or set `check_for_updates` to `true` in `.rolodex.conf`.

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 18:51+0200\n"
+"POT-Creation-Date: 2026-12-23 12:47+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -132,6 +132,24 @@ msgstr "Choisissez au plus une colonne comme Catégorie."
 #: rolodex.py
 msgid "Choose at most one column as the Notes."
 msgstr "Choisissez au plus une colonne comme Notes."
+
+#: rolodex.py
+msgid "Never"
+msgstr "Jamais"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "{n} seconde"
+msgstr[1] "{n} secondes"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minute"
+msgstr[1] "{n} minutes"
 
 #: rolodex.py
 msgid "Automatic"
@@ -1654,6 +1672,31 @@ msgstr ""
 #: rolodex.py
 msgid "Accent colour"
 msgstr "Couleur d’accentuation"
+
+#: rolodex.py
+msgid "Security"
+msgstr "Sécurité"
+
+#: rolodex.py
+msgid "Lock automatically after"
+msgstr "Verrouiller automatiquement après"
+
+#: rolodex.py
+msgid ""
+"\"Never\" also stops Tinbox locking when the computer sleeps or its screen locks"
+msgstr "Avec « Jamais », Tinbox ne se verrouille pas non plus quand l’ordinateur se met en veille ou que son écran se verrouille"
+
+#: rolodex.py
+msgid "Clear the clipboard after"
+msgstr "Effacer le presse-papiers après"
+
+#: rolodex.py
+msgid "Locking or closing Tinbox also clears anything copied with a copy button"
+msgstr "Verrouiller ou fermer Tinbox efface aussi ce qui a été copié avec un bouton de copie"
+
+#: rolodex.py
+msgid "Could not save this setting. It applies until Tinbox locks."
+msgstr "Impossible d’enregistrer ce paramètre. Il s’applique jusqu’au verrouillage de Tinbox."
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."

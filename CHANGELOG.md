@@ -9,6 +9,13 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ## [Unreleased]
 
+### Added
+
+- **Choose the auto-lock and clipboard times in Preferences.** (ROLO-0130)
+  Pick how soon Tinbox locks and how soon it wipes a copied password, or *Never*. Until now
+  this meant editing a settings file. On Linux, *Never* for the lock also stops Tinbox locking
+  when the computer sleeps or its screen locks.
+
 ### Fixed
 
 - **One lock no longer shows two unlock windows.** (ROLO-0127)

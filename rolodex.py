@@ -182,6 +182,9 @@ PASSPHRASE_MAX_WORDS = 12
 # Security timeouts, both user-configurable via .rolodex.conf (0 disables).
 DEFAULT_CLIPBOARD_CLEAR_SECONDS = 20  # ROLO-0003: wipe a copied secret after this delay
 DEFAULT_IDLE_LOCK_SECONDS = 300  # ROLO-0002: auto-lock after this much inactivity
+# ROLO-0130: the times Preferences offers; 0 is "Never".
+CLIPBOARD_CLEAR_CHOICES = (10, 20, 30, 60, 120, 0)
+IDLE_LOCK_CHOICES = (60, 120, 300, 600, 900, 1800, 3600, 0)
 
 # ROLO-0018: coalesce rapid search keystrokes — rebuild the list once typing pauses, rather
 # than on every character (each rebuild re-scans every entry).
@@ -2095,6 +2098,23 @@ def config_int(conf: dict, key: str, default: int) -> int:
         return default
 
 
+def duration_choices(offered: Collection[int], current: int) -> list[int]:
+    """*offered* plus *current*, which a hand-edited config can set to any number, shortest
+    first. 0 or less means "never" and comes last, as 0."""
+    times = {max(0, s) for s in (*offered, current)}
+    return sorted(times, key=lambda s: (s == 0, s))
+
+
+def duration_label(seconds: int) -> str:
+    """A time as Preferences shows it: "20 seconds", "5 minutes", or "Never" for 0 or less."""
+    if seconds <= 0:
+        return _("Never")
+    if seconds % 60:
+        return ngettext("{n} second", "{n} seconds", seconds).format(n=seconds)
+    minutes = seconds // 60
+    return ngettext("{n} minute", "{n} minutes", minutes).format(n=minutes)
+
+
 def save_config(data: dict, path: str | None = None) -> bool:
     """Merge *data* into .rolodex.conf atomically. Returns False when the write failed.
 
@@ -3673,11 +3693,11 @@ class MainWindow(Adw.ApplicationWindow):
         if conf.get("window_maximized"):
             self.maximize()
 
-        # Security timeouts (0 disables either). Read once at unlock; edit .rolodex.conf to change.
-        self._clipboard_clear_s = config_int(
+        # Security timeouts (0 disables either). Read at unlock; Preferences changes them (ROLO-0130).
+        self.clipboard_clear_seconds = config_int(
             conf, "clipboard_clear_seconds", DEFAULT_CLIPBOARD_CLEAR_SECONDS
         )
-        self._idle_timeout_s = config_int(conf, "idle_lock_seconds", DEFAULT_IDLE_LOCK_SECONDS)
+        self.idle_lock_seconds = config_int(conf, "idle_lock_seconds", DEFAULT_IDLE_LOCK_SECONDS)
         self._idle_source_id = None
         self._last_activity = 0
         self._locking = False
@@ -4576,7 +4596,7 @@ class MainWindow(Adw.ApplicationWindow):
             return False
         if self._clipboard_pending_value != value:
             return False  # a later copy superseded this one
-        delay = self._clipboard_clear_s
+        delay = self.clipboard_clear_seconds
         if delay > 0:
             # Translators: {label} is a field's name, e.g. "Password"; "s" abbreviates "seconds".
             toast(_("Copied {label} — clipboard clears in {seconds}s").format(
@@ -4828,7 +4848,25 @@ class MainWindow(Adw.ApplicationWindow):
     def _on_preferences(self, *_args):
         themes = getattr(self.get_application(), "themes", None)
         if themes is not None:
-            PreferencesDialog(themes).present(self)
+            PreferencesDialog(themes, self).present(self)
+
+    def set_idle_lock_seconds(self, seconds: int) -> bool:
+        """Change the auto-lock time now and remember it (ROLO-0130). 0 turns off the idle timer
+        and the lock on sleep and screen lock. False when the config write failed."""
+        self.idle_lock_seconds = seconds
+        # Choosing a time is activity: the list opens in a popover, a surface of its own, so this
+        # window's controllers may not have seen it, and a short time could lock straight away.
+        self._bump_activity()
+        self._start_idle_timer()
+        self._stop_lock_signals()
+        self._watch_lock_signals()
+        return save_config({"idle_lock_seconds": seconds})
+
+    def set_clipboard_clear_seconds(self, seconds: int) -> bool:
+        """Change how soon a copied value is wiped, from the next copy on, and remember it
+        (ROLO-0130). False when the config write failed."""
+        self.clipboard_clear_seconds = seconds
+        return save_config({"clipboard_clear_seconds": seconds})
 
     # ------------------------------------------------------------------
     # Auto-lock (ROLO-0002)
@@ -4842,18 +4880,18 @@ class MainWindow(Adw.ApplicationWindow):
         if self._idle_source_id is not None:
             GLib.source_remove(self._idle_source_id)
             self._idle_source_id = None
-        if self._idle_timeout_s <= 0:
+        if self.idle_lock_seconds <= 0:
             return
         # Check a handful of times within the window; no need to poll every second.
-        interval = max(5, min(30, self._idle_timeout_s))
+        interval = max(5, min(30, self.idle_lock_seconds))
         self._idle_source_id = GLib.timeout_add_seconds(interval, self._idle_check)
 
     def _idle_check(self):
-        if self._idle_timeout_s <= 0 or self.vault is None:
+        if self.idle_lock_seconds <= 0 or self.vault is None:
             self._idle_source_id = None
             return False
         idle_us = GLib.get_monotonic_time() - self._last_activity
-        if idle_us >= self._idle_timeout_s * 1_000_000:
+        if idle_us >= self.idle_lock_seconds * 1_000_000:
             self._idle_source_id = None  # this source is removed by the False return below
             self._lock()
             return False
@@ -4867,7 +4905,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._lock_signal_cancel = Gio.Cancellable()
         self._lock_signal_subs = []
         # The signals are Linux's. Elsewhere, asking for a bus could try to start one.
-        if self._idle_timeout_s <= 0 or sys.platform != "linux":
+        if self.idle_lock_seconds <= 0 or sys.platform != "linux":
             return
         for bus in (Gio.BusType.SYSTEM, Gio.BusType.SESSION):
             Gio.bus_get(bus, self._lock_signal_cancel, self._on_bus_ready, bus)
@@ -4876,7 +4914,7 @@ class MainWindow(Adw.ApplicationWindow):
         try:
             conn = Gio.bus_get_finish(result)
         except GLib.Error:
-            return  # no such bus (the Flatpak sandbox has no system bus), or the window closed
+            return  # no such bus (the Flatpak sandbox has no system bus), or cancelled
         if self._lock_signal_cancel.is_cancelled():
             return
         conn.set_exit_on_close(False)  # GLib's default ends the app when the bus goes away
@@ -7539,17 +7577,17 @@ class ThemeManager:
 
 
 class PreferencesDialog(Adw.PreferencesDialog):
-    """Appearance settings (ROLO-0015): the theme and the accent colour. Each change applies
-    at once and is saved to .rolodex.conf."""
+    """The theme and accent colour (ROLO-0015), and the auto-lock and clipboard times
+    (ROLO-0130). Each change applies at once and is saved to .rolodex.conf."""
 
     ACCENT_CHOICES: ClassVar[list[tuple[str, str]]] = (
         [(ACCENT_SYSTEM, _("Follow desktop"))]
         + [(k, ACCENT_NAMES.get(k, k.capitalize())) for k in ACCENT_PRESETS])
 
-    def __init__(self, themes: ThemeManager):
+    def __init__(self, themes: ThemeManager, win: MainWindow):
         super().__init__(title=_("Preferences"))
         self._themes = themes
-        page = Adw.PreferencesPage(title=_("Appearance"), icon_name="preferences-desktop-symbolic")
+        page = Adw.PreferencesPage(title=_("Preferences"), icon_name="preferences-desktop-symbolic")
         group = Adw.PreferencesGroup(title=_("Appearance"))
 
         theme_keys = list(THEMES)
@@ -7575,12 +7613,43 @@ class PreferencesDialog(Adw.PreferencesDialog):
         group.add(self.accent_row)
 
         page.add(group)
+
+        security = Adw.PreferencesGroup(title=_("Security"))
+        # Only where the desktop's signals reach Tinbox: not in the Flatpak sandbox (ROLO-0127).
+        locks_on_sleep = sys.platform == "linux" and not os.environ.get("FLATPAK_ID")
+        self.idle_row = self._duration_row(
+            _("Lock automatically after"),
+            _('"Never" also stops Tinbox locking when the computer sleeps or its screen locks')
+            if locks_on_sleep else "",
+            IDLE_LOCK_CHOICES, win.idle_lock_seconds, win.set_idle_lock_seconds)
+        security.add(self.idle_row)
+        self.clipboard_row = self._duration_row(
+            _("Clear the clipboard after"),
+            _("Locking or closing Tinbox also clears anything copied with a copy button"),
+            CLIPBOARD_CLEAR_CHOICES, win.clipboard_clear_seconds, win.set_clipboard_clear_seconds)
+        security.add(self.clipboard_row)
+        page.add(security)
         self.add(page)
 
-    def _saved(self, ok: bool) -> None:
+    def _duration_row(self, title, subtitle, offered, current, apply) -> Adw.ComboRow:
+        """A row choosing a time. *apply* takes the chosen seconds and returns whether they
+        were saved."""
+        choices = duration_choices(offered, current)
+        row = Adw.ComboRow(title=title, subtitle=subtitle,
+                           model=Gtk.StringList.new([duration_label(s) for s in choices]))
+        row.set_selected(choices.index(max(0, current)))
+        row.connect(
+            "notify::selected",
+            # The next unlock reads the file again, so an unsaved time ends at the next lock.
+            lambda r, _p: self._saved(
+                apply(choices[r.get_selected()]),
+                _("Could not save this setting. It applies until Tinbox locks.")))
+        return row
+
+    def _saved(self, ok: bool, failure: str = "") -> None:
         if not ok:
-            self.add_toast(Adw.Toast(
-                title=_("Could not save this setting. It applies until Tinbox closes.")))
+            self.add_toast(Adw.Toast(title=failure or _(
+                "Could not save this setting. It applies until Tinbox closes.")))
 
 
 class RolodexApp(Adw.Application):

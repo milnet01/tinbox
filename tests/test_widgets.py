@@ -917,8 +917,15 @@ def make_themes(tmp_path, monkeypatch, request):
     return build
 
 
+class PreferencesWin:
+    """The part of MainWindow that Preferences uses."""
+    idle_lock_seconds = 300
+    clipboard_clear_seconds = 20
+    set_idle_lock_seconds = set_clipboard_clear_seconds = staticmethod(lambda _seconds: True)
+
+
 def test_ROLO0015_preferences_controls_have_a_spoken_name(make_themes):
-    assert _unnamed(rolodex.PreferencesDialog(make_themes())) == []
+    assert _unnamed(rolodex.PreferencesDialog(make_themes(), PreferencesWin())) == []
 
 
 def test_ROLO0015_automatic_is_the_default_and_follows_the_desktop(make_themes):
@@ -936,7 +943,7 @@ def test_ROLO0015_automatic_is_the_default_and_follows_the_desktop(make_themes):
 def test_ROLO0015_choosing_a_theme_applies_it_and_remembers_it(make_themes, theme, scheme,
                                                                 palette):
     tm = make_themes()
-    dlg = rolodex.PreferencesDialog(tm)
+    dlg = rolodex.PreferencesDialog(tm, PreferencesWin())
     dlg.theme_row.set_selected(list(rolodex.THEMES).index(theme))
     assert tm.style.get_color_scheme() == scheme
     assert tm.palette == palette
@@ -945,7 +952,7 @@ def test_ROLO0015_choosing_a_theme_applies_it_and_remembers_it(make_themes, them
 
 def test_ROLO0015_choosing_an_accent_applies_it_and_remembers_it(make_themes):
     tm = make_themes()
-    dlg = rolodex.PreferencesDialog(tm)
+    dlg = rolodex.PreferencesDialog(tm, PreferencesWin())
     keys = [k for k, _ in rolodex.PreferencesDialog.ACCENT_CHOICES]
     dlg.accent_row.set_selected(keys.index("teal"))
     assert tm.accent_hex() == rolodex.ACCENT_PRESETS["teal"]
@@ -954,7 +961,7 @@ def test_ROLO0015_choosing_an_accent_applies_it_and_remembers_it(make_themes):
 
 def test_ROLO0015_the_dialog_opens_on_the_saved_choices(make_themes):
     tm = make_themes(theme="high-contrast", accent="pink")
-    dlg = rolodex.PreferencesDialog(tm)
+    dlg = rolodex.PreferencesDialog(tm, PreferencesWin())
     assert rolodex.THEMES[list(rolodex.THEMES)[dlg.theme_row.get_selected()]] == "High contrast"
     assert rolodex.PreferencesDialog.ACCENT_CHOICES[dlg.accent_row.get_selected()][0] == "pink"
 
@@ -1747,3 +1754,113 @@ def test_ROLO0127_a_lock_during_the_changed_vault_question_runs_once(app, tmp_pa
     win._lock()
     assert len(shown) == 1
     assert rolodex.load_config()[rolodex.LAST_ENTRY_KEY] == entry
+
+
+# --- Security times in Preferences (ROLO-0130) --------------------------------------------
+
+
+def _choices(row):
+    model = row.get_model()
+    return [model.get_string(i) for i in range(model.get_n_items())]
+
+
+def _choose(row, label):
+    row.set_selected(_choices(row).index(label))
+
+
+def test_ROLO0130_durations_are_worded_and_zero_is_never():
+    label = rolodex.duration_label
+    assert [label(s) for s in (0, -5, 1, 20, 60, 90, 300)] == [
+        "Never", "Never", "1 second", "20 seconds", "1 minute", "90 seconds", "5 minutes"]
+
+
+def test_ROLO0130_a_chosen_lock_time_applies_at_once_and_is_remembered(app, tmp_path, monkeypatch,
+                                                                       make_themes):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    locks = []
+    monkeypatch.setattr(win, "_lock", lambda: locks.append(1))
+    dlg = rolodex.PreferencesDialog(make_themes(), win)
+    win._last_activity = GLib.get_monotonic_time() - 120 * 1_000_000
+    old_timer = win._idle_source_id
+    _choose(dlg.idle_row, "1 minute")
+    assert rolodex.load_config()["idle_lock_seconds"] == 60
+    assert win._idle_source_id not in (None, old_timer)
+    assert win._idle_check() is True and not locks, "choosing a time counts as activity"
+    win._last_activity -= 61 * 1_000_000
+    win._idle_check()
+    assert locks == [1]
+
+
+def test_ROLO0130_never_stops_the_timer_and_the_sleep_lock_until_switched_back(
+        app, tmp_path, monkeypatch, desktop, make_themes):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    dlg = rolodex.PreferencesDialog(make_themes(), win)
+    _choose(dlg.idle_row, "Never")
+    assert rolodex.load_config()["idle_lock_seconds"] == 0
+    assert win._idle_source_id is None
+    desktop(*LOGIN1, True)
+    assert win.vault is not None
+    _choose(dlg.idle_row, "5 minutes")
+    assert win._idle_source_id is not None
+    desktop(*LOGIN1, True)
+    assert win.vault is None
+
+
+def test_ROLO0130_never_says_it_also_stops_the_sleep_lock_only_where_there_is_one(
+        monkeypatch, make_themes):
+    def subtitle(platform, flatpak):
+        monkeypatch.setattr(rolodex.sys, "platform", platform)
+        if flatpak:
+            monkeypatch.setenv("FLATPAK_ID", "x")
+        else:
+            monkeypatch.delenv("FLATPAK_ID", raising=False)
+        return rolodex.PreferencesDialog(themes, PreferencesWin()).idle_row.get_subtitle()
+
+    themes = make_themes()
+    assert "sleep" in subtitle("linux", False)
+    assert not subtitle("linux", True)
+    assert not subtitle("win32", False)
+
+
+def test_ROLO0130_a_chosen_clipboard_time_is_used_by_the_next_copy(app, tmp_path, monkeypatch,
+                                                                   make_themes):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    dlg = rolodex.PreferencesDialog(make_themes(), win)
+    said = []
+
+    def copy():
+        win._clipboard_pending_value = "pw"
+        win._after_copy(True, "pw", "Password", said.append)
+
+    _choose(dlg.clipboard_row, "1 minute")
+    assert rolodex.load_config()["clipboard_clear_seconds"] == 60
+    copy()
+    assert "60s" in said[-1] and win._clipboard_timer_id
+    win._cancel_clipboard_timer()
+    _choose(dlg.clipboard_row, "Never")
+    copy()
+    assert said[-1] == "Copied Password" and not win._clipboard_timer_id
+    win._clipboard_pending_value = None
+
+
+def test_ROLO0130_a_hand_edited_time_is_offered_in_its_place_and_kept(app, tmp_path, monkeypatch,
+                                                                      make_themes):
+    (tmp_path / "conf").write_text('{"idle_lock_seconds": 90, "clipboard_clear_seconds": -1}')
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    dlg = rolodex.PreferencesDialog(make_themes(), win)
+    assert _choices(dlg.idle_row)[:3] == ["1 minute", "90 seconds", "2 minutes"]
+    assert dlg.idle_row.get_selected_item().get_string() == "90 seconds"
+    assert dlg.clipboard_row.get_selected_item().get_string() == "Never"
+    assert _choices(dlg.clipboard_row).count("Never") == 1
+    assert rolodex.load_config()["idle_lock_seconds"] == 90
+
+
+def test_ROLO0130_a_time_that_cannot_be_saved_says_so(app, tmp_path, monkeypatch, make_themes):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    dlg = rolodex.PreferencesDialog(make_themes(), win)
+    said = []
+    monkeypatch.setattr(dlg, "add_toast", lambda toast: said.append(toast.get_title()))
+    monkeypatch.setattr(rolodex, "save_config", lambda *_a: False)
+    _choose(dlg.idle_row, "1 minute")
+    assert said == ["Could not save this setting. It applies until Tinbox locks."]
+    assert win.idle_lock_seconds == 60

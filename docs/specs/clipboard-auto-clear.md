@@ -15,7 +15,10 @@ Pure layer: `copy_to_clipboard`, `read_clipboard`, `_windows_clipboard`,
 
 - **INV-1** The delay is `clipboard_clear_seconds` in `.rolodex.conf`, defaulting to
   `DEFAULT_CLIPBOARD_CLEAR_SECONDS` (20 seconds), read through `config_int` (see
-  `auto-lock.md` INV-2). There is no preferences UI; the file is hand-edited.
+  `auto-lock.md` INV-2). *Preferences* offers the times in `CLIPBOARD_CLEAR_CHOICES`, on the
+  terms of `auto-lock.md` INV-1, except that a choice applies from the next copy: a wipe already
+  counting down keeps its time (ROLO-0130).
+  Test: `test_ROLO0130_a_chosen_clipboard_time_is_used_by_the_next_copy`.
 - **INV-2** A value of **0 or less disables the timer** but does not disable the feature: the
   copied value is still remembered, so a lock can still wipe it.
 

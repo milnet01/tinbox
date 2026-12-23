@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 18:51+0200\n"
+"POT-Creation-Date: 2026-12-23 12:47+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -128,6 +128,22 @@ msgstr "最多只能选择一列作为分类。"
 #: rolodex.py
 msgid "Choose at most one column as the Notes."
 msgstr "最多只能选择一列作为备注。"
+
+#: rolodex.py
+msgid "Never"
+msgstr "从不"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "{n} 秒"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} 分钟"
 
 #: rolodex.py
 msgid "Automatic"
@@ -1590,6 +1606,31 @@ msgstr "您的桌面未提供强调色，因此“跟随桌面”使用蓝色"
 #: rolodex.py
 msgid "Accent colour"
 msgstr "强调色"
+
+#: rolodex.py
+msgid "Security"
+msgstr "安全"
+
+#: rolodex.py
+msgid "Lock automatically after"
+msgstr "自动锁定时间"
+
+#: rolodex.py
+msgid ""
+"\"Never\" also stops Tinbox locking when the computer sleeps or its screen locks"
+msgstr "选择“从不”后，电脑睡眠或屏幕锁定时 Tinbox 也不会锁定"
+
+#: rolodex.py
+msgid "Clear the clipboard after"
+msgstr "清除剪贴板时间"
+
+#: rolodex.py
+msgid "Locking or closing Tinbox also clears anything copied with a copy button"
+msgstr "锁定或关闭 Tinbox 也会清除用复制按钮复制的内容"
+
+#: rolodex.py
+msgid "Could not save this setting. It applies until Tinbox locks."
+msgstr "无法保存此设置。它将在 Tinbox 锁定前保持生效。"
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."

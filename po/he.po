@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 18:51+0200\n"
+"POT-Creation-Date: 2026-12-23 12:47+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -129,6 +129,24 @@ msgstr "יש לבחור לכל היותר עמודה אחת בתור הקטגו�
 #: rolodex.py
 msgid "Choose at most one column as the Notes."
 msgstr "יש לבחור לכל היותר עמודה אחת בתור ההערות."
+
+#: rolodex.py
+msgid "Never"
+msgstr "אף פעם"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "שנייה {n}"
+msgstr[1] "{n} שניות"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "דקה {n}"
+msgstr[1] "{n} דקות"
 
 #: rolodex.py
 msgid "Automatic"
@@ -1622,6 +1640,31 @@ msgstr ""
 #: rolodex.py
 msgid "Accent colour"
 msgstr "צבע הדגשה"
+
+#: rolodex.py
+msgid "Security"
+msgstr "אבטחה"
+
+#: rolodex.py
+msgid "Lock automatically after"
+msgstr "נעילה אוטומטית לאחר"
+
+#: rolodex.py
+msgid ""
+"\"Never\" also stops Tinbox locking when the computer sleeps or its screen locks"
+msgstr "בבחירה ב„אף פעם”, Tinbox גם לא יינעל כשהמחשב עובר למצב שינה או כשהמסך ננעל"
+
+#: rolodex.py
+msgid "Clear the clipboard after"
+msgstr "ניקוי לוח הגזירים לאחר"
+
+#: rolodex.py
+msgid "Locking or closing Tinbox also clears anything copied with a copy button"
+msgstr "גם נעילה או סגירה של Tinbox מוחקת את מה שהועתק באמצעות לחצן העתקה"
+
+#: rolodex.py
+msgid "Could not save this setting. It applies until Tinbox locks."
+msgstr "לא ניתן לשמור הגדרה זו. היא תחול עד לנעילת Tinbox."
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."

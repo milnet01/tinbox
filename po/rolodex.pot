@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Tinbox 2.3.0\n"
+"Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 20:23+0200\n"
+"POT-Creation-Date: 2026-12-23 12:50+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -127,6 +127,24 @@ msgstr ""
 #: rolodex.py
 msgid "Choose at most one column as the Notes."
 msgstr ""
+
+#: rolodex.py
+msgid "Never"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] ""
+msgstr[1] ""
 
 #: rolodex.py
 msgid "Automatic"
@@ -1588,6 +1606,33 @@ msgstr ""
 
 #: rolodex.py
 msgid "Accent colour"
+msgstr ""
+
+#: rolodex.py
+msgid "Security"
+msgstr ""
+
+#: rolodex.py
+msgid "Lock automatically after"
+msgstr ""
+
+#: rolodex.py
+msgid ""
+"\"Never\" also stops Tinbox locking when the computer sleeps or its screen "
+"locks"
+msgstr ""
+
+#: rolodex.py
+msgid "Clear the clipboard after"
+msgstr ""
+
+#: rolodex.py
+msgid ""
+"Locking or closing Tinbox also clears anything copied with a copy button"
+msgstr ""
+
+#: rolodex.py
+msgid "Could not save this setting. It applies until Tinbox locks."
 msgstr ""
 
 #: rolodex.py

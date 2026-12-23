@@ -1082,11 +1082,14 @@ Wanted work not yet promised to any release.
   Kind: accessibility.
   Source: user-request-2026-12-22 (second feature survey).
 
-- 📋 [ROLO-0130] **Put the auto-lock and clipboard-clear times in Preferences.**
+- ✅ [ROLO-0130] **Put the auto-lock and clipboard-clear times in Preferences.**
   Both exist only as idle_lock_seconds and clipboard_clear_seconds in
   .rolodex.conf. Amends auto-lock.md INV-1, which says there is no
   preferences UI. Offer sensible choices, "Never" included, and apply a
   change at once.
+  Shipped 2026-12-23: Preferences > Security. Contracts: docs/specs/auto-lock.md
+  INV-1 and INV-3, docs/specs/clipboard-auto-clear.md INV-1. A clipboard time
+  applies from the next copy.
   **Layman:** Choose how soon Tinbox locks, and how soon it wipes a copied password, without editing a settings file.
   Kind: ux.
   Source: user-request-2026-12-22 (second feature survey).

@@ -13,20 +13,28 @@ and what locking tears down. ROLO-0127 added the lock on sleep and on screen loc
 ### Configuration
 
 - **INV-1** The timeout is `idle_lock_seconds` in `.rolodex.conf`, defaulting to
-  `DEFAULT_IDLE_LOCK_SECONDS` (300 seconds). There is **no preferences UI** for it; the file is
-  hand-edited.
+  `DEFAULT_IDLE_LOCK_SECONDS` (300 seconds). *Preferences* offers the times in
+  `IDLE_LOCK_CHOICES`, plus any other time the file holds, and shows 0 or less as "Never". A
+  choice counts as activity, applies at once and is saved; one that could not be saved is
+  reported, and lasts until the next lock (ROLO-0130).
+  Test: `test_ROLO0130_a_chosen_lock_time_applies_at_once_and_is_remembered`,
+  `test_ROLO0130_a_hand_edited_time_is_offered_in_its_place_and_kept`,
+  `test_ROLO0130_a_time_that_cannot_be_saved_says_so`.
 - **INV-2** It is read through `config_int`, which returns the default rather than raising on a
   missing key or an unparseable value. That matters here specifically: the read happens in
   `MainWindow.__init__`, which runs from a `GLib.idle_add` callback after the unlock dialog has
   disabled its button — an exception there leaves the dialog stuck on "Unlocking..." forever
   with the vault decrypted in memory and nothing on screen explaining why.
-- **INV-3** A value of **0 or less disables auto-lock entirely**: no timer is started, and an
-  already-running one stops at its next tick. INV-16's signals are not listened for either.
-  Manual lock still works.
+- **INV-3** A value of **0 or less disables auto-lock entirely**: no timer runs, and INV-16's
+  signals are not listened for either. Manual lock still works. Where INV-16 applies,
+  *Preferences* says that "Never" stops that lock too.
+  Test: `test_ROLO0130_never_stops_the_timer_and_the_sleep_lock_until_switched_back`,
+  `test_ROLO0130_never_says_it_also_stops_the_sleep_lock_only_where_there_is_one`.
 
 ### What counts as activity
 
-- **INV-4** Activity is **pointer motion or a key press over the main window**. Both are
+- **INV-4** Activity is **pointer motion or a key press over the main window**, and choosing a lock
+  time in *Preferences* (INV-1). The first two are
   observed through event controllers added to the window itself, and both handlers return
   `False`, so neither ever swallows the event.
 - **INV-4a** The key controller runs in the **CAPTURE** propagation phase, not the default

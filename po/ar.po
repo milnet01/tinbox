@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 18:51+0200\n"
+"POT-Creation-Date: 2026-12-23 12:47+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -128,6 +128,32 @@ msgstr "اختر عمودًا واحدًا على الأكثر للفئة."
 #: rolodex.py
 msgid "Choose at most one column as the Notes."
 msgstr "اختر عمودًا واحدًا على الأكثر للملاحظات."
+
+#: rolodex.py
+msgid "Never"
+msgstr "أبدًا"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] "{n} ثانية"
+msgstr[1] "{n} ثانية"
+msgstr[2] "{n} ثانيتان"
+msgstr[3] "{n} ثوانٍ"
+msgstr[4] "{n} ثانية"
+msgstr[5] "{n} ثانية"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} دقيقة"
+msgstr[1] "{n} دقيقة"
+msgstr[2] "{n} دقيقتان"
+msgstr[3] "{n} دقائق"
+msgstr[4] "{n} دقيقة"
+msgstr[5] "{n} دقيقة"
 
 #: rolodex.py
 msgid "Automatic"
@@ -1722,6 +1748,31 @@ msgstr "لا يوفّر سطح المكتب لون تمييز، لذا يستخ�
 #: rolodex.py
 msgid "Accent colour"
 msgstr "لون التمييز"
+
+#: rolodex.py
+msgid "Security"
+msgstr "الأمان"
+
+#: rolodex.py
+msgid "Lock automatically after"
+msgstr "القفل تلقائيًا بعد"
+
+#: rolodex.py
+msgid ""
+"\"Never\" also stops Tinbox locking when the computer sleeps or its screen locks"
+msgstr "عند اختيار «أبدًا» لن يُقفل Tinbox أيضًا عند دخول الحاسوب في وضع السكون أو قفل شاشته"
+
+#: rolodex.py
+msgid "Clear the clipboard after"
+msgstr "مسح الحافظة بعد"
+
+#: rolodex.py
+msgid "Locking or closing Tinbox also clears anything copied with a copy button"
+msgstr "قفل Tinbox أو إغلاقه يمسح أيضًا ما نُسخ بزر النسخ"
+
+#: rolodex.py
+msgid "Could not save this setting. It applies until Tinbox locks."
+msgstr "تعذّر حفظ هذا الإعداد. سيبقى ساريًا حتى يُقفل Tinbox."
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."
