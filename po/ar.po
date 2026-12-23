@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:28+0200\n"
+"POT-Creation-Date: 2026-12-23 23:35+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -840,10 +840,6 @@ msgstr[4] "انتهت صلاحية {n} مدخلًا أو ستنتهي قريبً
 msgstr[5] "انتهت صلاحية {n} مدخل أو ستنتهي قريبًا"
 
 #: rolodex.py
-msgid "Show"
-msgstr "عرض"
-
-#: rolodex.py
 msgid "Delete entry?"
 msgstr "أتحذف المدخل؟"
 
@@ -1385,6 +1381,10 @@ msgstr "إضافة حقل"
 #: rolodex.py
 msgid "Expires on (YYYY-MM-DD)"
 msgstr "تنتهي الصلاحية في (YYYY-MM-DD)"
+
+#: rolodex.py
+msgid "Use This Date"
+msgstr "استخدام هذا التاريخ"
 
 #: rolodex.py
 msgid "Choose a date"
@@ -2060,6 +2060,9 @@ msgstr "تعذّر حفظ هذا الإعداد. سيبقى ساريًا حتى 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "تعذّر حفظ هذا الإعداد. سيبقى ساريًا حتى يُغلق Tinbox."
+
+#~ msgid "Show"
+#~ msgstr "عرض"
 
 #, python-brace-format
 #~ msgid "Its newest entry was changed on {date}."

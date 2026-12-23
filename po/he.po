@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:28+0200\n"
+"POT-Creation-Date: 2026-12-23 23:35+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -801,10 +801,6 @@ msgstr[0] "רשומה {n} פגה או תפוג בקרוב"
 msgstr[1] "{n} רשומות פגו או יפוגו בקרוב"
 
 #: rolodex.py
-msgid "Show"
-msgstr "הצגה"
-
-#: rolodex.py
 msgid "Delete entry?"
 msgstr "למחוק את הרשומה?"
 
@@ -1307,6 +1303,10 @@ msgstr "הוספת שדה"
 #: rolodex.py
 msgid "Expires on (YYYY-MM-DD)"
 msgstr "תוקף עד (YYYY-MM-DD)"
+
+#: rolodex.py
+msgid "Use This Date"
+msgstr "שימוש בתאריך זה"
 
 #: rolodex.py
 msgid "Choose a date"
@@ -1928,6 +1928,9 @@ msgstr "לא ניתן לשמור הגדרה זו. היא תחול עד לנעי�
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "לא ניתן לשמור הגדרה זו. היא תחול עד לסגירת Tinbox."
+
+#~ msgid "Show"
+#~ msgstr "הצגה"
 
 #, python-brace-format
 #~ msgid "Its newest entry was changed on {date}."

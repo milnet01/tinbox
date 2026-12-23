@@ -29,8 +29,8 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
 ### Add / edit dialog
 
 - **INV-4** A new entry's editor starts with the first of `ENTRY_TEMPLATES`, Login:
-  "Username" (not sensitive) and "Password" (sensitive). Choosing another template replaces the
-  fields that hold no value, keeps the rest, and adds no label twice (ROLO-0134). The vault
+  "Username" (not sensitive) and "Password" (sensitive). Choosing another template removes the
+  old one's fields the user left as they were, keeps the rest, and adds no label twice (ROLO-0134). The vault
   stores no trace of a template. Test:
   `test_ROLO0134_a_template_swaps_the_empty_fields_and_keeps_filled_ones`.
 - **INV-5** On save, a field is kept only if its label OR value is non-empty; an empty label
@@ -157,10 +157,9 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
 - **INV-26** The editor takes an expiry date typed as `YYYY-MM-DD` or picked from a calendar, and
   refuses anything else, except an unreadable date the vault already holds (ROLO-0120). The
   detail view states the date. From `EXPIRY_WARN_DAYS` before it, the detail view marks it, a
-  message after each unlock counts such entries, and Password Health lists them. Tests:
+  line above the entry list counts such entries, and Password Health lists them. Tests:
   `test_ROLO0120_the_editor_takes_a_real_date_only`,
-  `test_ROLO0120_a_date_is_saved_shown_and_warned_about`,
-  `test_ROLO0120_unlocking_gives_the_warning`.
+  `test_ROLO0120_a_date_is_saved_shown_and_warned_about`.
 
 ## Notes
 

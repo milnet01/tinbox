@@ -12,7 +12,7 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 ### Added
 
 - **Expiry dates, with a warning.** (ROLO-0120)
-  Give an entry an expiry date. From 30 days before, Tinbox tells you when you unlock, and
+  Give an entry an expiry date. From 30 days before, a line above your list says so, and
   *Password health* lists what is running out.
 
 - **Pin entries to the top.** (ROLO-0014)

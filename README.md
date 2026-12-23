@@ -29,8 +29,8 @@ your machine. It runs on Linux, Windows, and macOS.
   `maple-river-cloud-seven`, which is easier to type and remember.
 - **Password health check.** See your passwords listed from weakest to strongest, with any you
   have used more than once marked.
-- **Expiry dates.** Give a card, password or document an expiry date, and Tinbox warns you when
-  you unlock, from 30 days before.
+- **Expiry dates.** Give a card, password or document an expiry date, and Tinbox shows a warning
+  above your list from 30 days before.
 - **Live two-factor (2FA) codes.** These are the short login codes that change every 30 seconds
   or so. Give Tinbox the setup key a website shows you (or its `otpauth://` link) and the
   current code appears right on the card, with a countdown ring and one-click copy — no

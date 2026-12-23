@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:28+0200\n"
+"POT-Creation-Date: 2026-12-23 23:35+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -818,10 +818,6 @@ msgstr[0] "{n} Eintrag ist abgelaufen oder läuft bald ab"
 msgstr[1] "{n} Einträge sind abgelaufen oder laufen bald ab"
 
 #: rolodex.py
-msgid "Show"
-msgstr "Anzeigen"
-
-#: rolodex.py
 msgid "Delete entry?"
 msgstr "Eintrag löschen?"
 
@@ -1331,6 +1327,10 @@ msgstr "Feld hinzufügen"
 #: rolodex.py
 msgid "Expires on (YYYY-MM-DD)"
 msgstr "Läuft ab am (JJJJ-MM-TT)"
+
+#: rolodex.py
+msgid "Use This Date"
+msgstr "Dieses Datum verwenden"
 
 #: rolodex.py
 msgid "Choose a date"
@@ -1973,6 +1973,9 @@ msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr ""
 "Diese Einstellung konnte nicht gespeichert werden. Sie gilt, bis Tinbox "
 "beendet wird."
+
+#~ msgid "Show"
+#~ msgstr "Anzeigen"
 
 #, python-brace-format
 #~ msgid "Its newest entry was changed on {date}."

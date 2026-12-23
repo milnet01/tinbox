@@ -2057,13 +2057,17 @@ def test_ROLO0120_the_editor_takes_a_real_date_only():
     win = FakeMainWindow()
     dlg = rolodex.AddEditDialog(win, "Add")
     dlg.name_entry.set_text("Card")
-    for bad in ("2030-02-30", "01/02/2030", "20300101", "soon"):
+    for bad in ("2030-02-30", "01/02/2030", "20300101", "2030-W01-1", "soon"):
         dlg.expiry_entry.set_text(bad)
         dlg._on_save(None)
         assert win.added is None and dlg.expiry_entry.has_css_class("error"), bad
     calendar = next(w for w in _walk(dlg.expiry_entry) if isinstance(w, Gtk.Calendar))
-    calendar.set_properties(year=2030, month=2, day=9)  # GTK counts months from 0
-    calendar.emit("day-selected")
+    dlg.expiry_entry.set_text("2031-05-31")
+    dlg._show_in_calendar(calendar)
+    assert calendar.get_date().format("%F") == "2031-05-31", "it opens on the date in the box"
+    calendar.set_properties(day=9, month=2, year=2030)
+    assert dlg.expiry_entry.get_text() == "2031-05-31", "browsing changes nothing"
+    calendar.get_next_sibling().emit("clicked")
     assert dlg.expiry_entry.get_text() == "2030-03-09" and dlg._is_dirty()
     dlg._on_save(None)
     assert win.added[-1] == "2030-03-09"
@@ -2071,7 +2075,7 @@ def test_ROLO0120_the_editor_takes_a_real_date_only():
 
 def test_ROLO0120_an_unreadable_stored_date_does_not_block_an_edit():
     win = FakeMainWindow()
-    entry = {"name": "Card", "fields": [], "notes": "", "category": "", "expires": "03/27"}
+    entry = {"name": "Card", "fields": [], "notes": "", "category": "", "expires": "03/27 "}
     dlg = rolodex.AddEditDialog(win, "Edit", "id", entry)
     dlg._on_save(None)
     assert win.edited[-1] == "03/27"
@@ -2080,16 +2084,12 @@ def test_ROLO0120_an_unreadable_stored_date_does_not_block_an_edit():
 def test_ROLO0120_a_date_is_saved_shown_and_warned_about(app, tmp_path, monkeypatch):
     monkeypatch.setattr(rolodex, "today", lambda: rolodex.date(2030, 3, 1))
     win = _window_with(app, tmp_path, monkeypatch, [])
-    toasts = []
-    monkeypatch.setattr(win._toast_overlay, "add_toast", lambda t: toasts.append(t.get_title()))
-    win.warn_of_expiry()
-    assert toasts == []
+    assert not win.expiry_btn.get_visible()
     win._finish_add("Card", [], "", "", "2030-03-09")
     win._finish_add("Old", [], "", "", "2030-02-28")
     win._finish_add("Later", [], "", "", "2031-01-01")
-    toasts.clear()
-    win.warn_of_expiry()
-    assert toasts == ["2 entries have expired or soon will"]
+    assert win.expiry_btn.get_visible()
+    assert win.expiry_label.get_text() == "2 entries have expired or soon will"
     ids = {e["name"]: eid for eid, e in win.vault["entries"].items()}
     for name, text, warns in (("Card", "Expires on 2030-03-09", True),
                               ("Old", "Expired on 2030-02-28", True),
@@ -2104,17 +2104,6 @@ def test_ROLO0120_a_date_is_saved_shown_and_warned_about(app, tmp_path, monkeypa
     saved = rolodex.load_vault_with_key(win.password, win.vault_path)[0]["entries"]
     assert saved[ids["Card"]]["expires"] == "2030-03-09"
     assert saved[ids["Old"]]["expires"] == "2032-05-05"
-
-
-def test_ROLO0120_unlocking_gives_the_warning(app, tmp_path, monkeypatch):
-    warned = []
-    monkeypatch.setattr(rolodex.MainWindow, "warn_of_expiry", lambda self: warned.append(self))
-    monkeypatch.setattr(rolodex.MainWindow, "present", lambda self: None)
-    path = str(tmp_path / "v.vault")
-    vault, salt = rolodex.create_vault(PW, path)
-    rolodex.migrate_vault(vault)
-    rolodex.RolodexApp.open_main(app, vault, salt, PW, path)
-    assert len(warned) == 1
 
 
 # --- Pinned entries (ROLO-0014) ------------------------------------------------------------
@@ -2142,6 +2131,13 @@ def test_ROLO0014_a_pinned_entry_goes_above_everything_once(app, tmp_path, monke
         win._collapsed_categories.clear()
     saved = rolodex.load_vault_with_key(win.password, win.vault_path)[0]
     assert saved["entries"][ids["Zed"]]["pinned"] is True
+    said = []
+    monkeypatch.setattr(win, "_toast", said.append)
+    win._move_entry_to_category(ids["Zed"], "")
+    win._move_entry_to_category(ids["Mid"], "")
+    assert said == ["Moved 1 entry to Uncategorised"], "only the pinned row does not move"
+    win._move_entry_to_category(ids["Zed"], (categories or [""])[-1])
+    win._move_entry_to_category(ids["Mid"], (categories or [""])[-1])
     win.lookup_action("pin").activate(None)
     assert names() == ["Alpha", "Mid", "Zed"]
 
@@ -2167,6 +2163,20 @@ def test_ROLO0134_a_template_swaps_the_empty_fields_and_keeps_filled_ones():
     # The typed password survives, and the template's own Password is not added beside it.
     assert _fields(dlg) == [("Password", "pw", True), ("Network name", "", False)]
     assert dlg._is_dirty()
+
+
+def test_ROLO0134_a_template_keeps_a_field_the_user_named():
+    dlg = rolodex.AddEditDialog(FakeMainWindow(), "Add")
+    dlg._get_field_rows()[0].label_entry.set_text("Customer number")
+    dlg.template_row.set_selected(2)
+    assert [f[0] for f in _fields(dlg)] == ["Customer number", "Network name", "Password"]
+
+
+def test_ROLO0134_a_card_is_not_called_weak():
+    vault = {"version": 3, "categories": [], "entries": {}}
+    rolodex.add_entry(vault, "Card", [{"label": label, "value": "1234", "sensitive": hidden}
+                                      for label, hidden in rolodex.ENTRY_TEMPLATES[1].fields])
+    assert rolodex.audit_passwords(vault) == []
 
 
 def test_ROLO0134_no_template_stores_a_secret_in_the_open():

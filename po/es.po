@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:28+0200\n"
+"POT-Creation-Date: 2026-12-23 23:35+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -812,10 +812,6 @@ msgstr[0] "{n} entrada ha caducado o caducará pronto"
 msgstr[1] "{n} entradas han caducado o caducarán pronto"
 
 #: rolodex.py
-msgid "Show"
-msgstr "Mostrar"
-
-#: rolodex.py
 msgid "Delete entry?"
 msgstr "¿Eliminar la entrada?"
 
@@ -1324,6 +1320,10 @@ msgstr "Añadir campo"
 #: rolodex.py
 msgid "Expires on (YYYY-MM-DD)"
 msgstr "Caduca el (AAAA-MM-DD)"
+
+#: rolodex.py
+msgid "Use This Date"
+msgstr "Usar esta fecha"
 
 #: rolodex.py
 msgid "Choose a date"
@@ -1958,6 +1958,9 @@ msgstr ""
 msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr ""
 "No se pudo guardar este ajuste. Se aplicará hasta que se cierre Tinbox."
+
+#~ msgid "Show"
+#~ msgstr "Mostrar"
 
 #, python-brace-format
 #~ msgid "Its newest entry was changed on {date}."

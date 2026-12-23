@@ -1099,8 +1099,14 @@ def password_strength(secret: str) -> int:
     return 4
 
 
+# Labels, as name_key() gives them, of numbers a bank or an office issues. They are short by
+# nature and the user cannot choose a stronger one, so they get no strength rating.
+ISSUED_NUMBER_LABELS = {"pin", "security code", "cvv", "cvc", "card number", "document number"}
+
+
 def audit_passwords(vault: dict) -> list[dict]:
-    """Analyse every non-empty sensitive field across the vault, worst first.
+    """Analyse every non-empty sensitive field across the vault, worst first, leaving out the
+    ISSUED_NUMBER_LABELS.
 
     Returns one finding per field: {entry_id, entry_name, label, strength, strength_label,
     reused, reuse_count}. `reuse_count` is the number of distinct ENTRIES sharing this value and
@@ -1120,7 +1126,8 @@ def audit_passwords(vault: dict) -> list[dict]:
     for eid, entry in vault["entries"].items():
         for f in entry["fields"]:
             value = f.get("value", "")
-            if not f.get("sensitive") or not value:
+            if (not f.get("sensitive") or not value
+                    or name_key(f.get("label", "")) in ISSUED_NUMBER_LABELS):
                 continue
             score = password_strength(value)
             reuse_count = len(entry_ids.get(value, ()))
@@ -1232,10 +1239,11 @@ def today() -> date:
 def parse_expiry(text: str) -> date | None:
     """The date *text* states as YYYY-MM-DD, or None."""
     try:
-        # The length check refuses the other ISO forms fromisoformat reads, such as 20300101.
-        return date.fromisoformat(text) if len(text) == 10 else None
+        parsed = date.fromisoformat(text)
     except ValueError:
         return None
+    # fromisoformat also reads other ISO forms, such as 20300101 and 2030-W01-1.
+    return parsed if parsed.isoformat() == text else None
 
 
 def entry_expiry(entry: dict) -> date | None:
@@ -3186,9 +3194,6 @@ LOCK_SIGNALS = (
 )
 
 
-EXPIRY_TOAST_SECONDS = 15
-
-
 def show_undo_toast(overlay, message: str, on_undo):
     """Show *message* with an Undo button on *overlay*; clicking it calls on_undo(). The
     message is escaped, since Adw.Toast reads its title as markup. Returns the toast."""
@@ -4001,6 +4006,15 @@ class MainWindow(Adw.ApplicationWindow):
         self.category_filter.connect("notify::selected", self._on_category_filter_changed)
         left_box.append(self.category_filter)
 
+        # Expiry notice (ROLO-0120): stays for as long as something is running out, and opens
+        # Password Health, which lists it.
+        self.expiry_label = Gtk.Label(xalign=0, wrap=True)
+        self.expiry_btn = Gtk.Button(child=self.expiry_label, margin_start=8, margin_end=8,
+                                     margin_bottom=4)
+        self.expiry_btn.add_css_class("warning")
+        self.expiry_btn.connect("clicked", self._on_password_health)
+        left_box.append(self.expiry_btn)
+
         # Count label
         self.count_label = Gtk.Label(xalign=0)
         self.count_label.add_css_class("count-label")
@@ -4315,6 +4329,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._rebuilding = True
         clear_container(self.listbox)
 
+        self._update_expiry_notice()
         rows: dict[str, EntryRow] = {}  # entry id -> its row, for the re-selection below
         total = len(self.vault["entries"])
         pinned = [e for e in list_entries(self.vault) if e[1]["pinned"]]
@@ -5164,16 +5179,11 @@ class MainWindow(Adw.ApplicationWindow):
     def _show_shortcuts(self, *_args):
         ShortcutsDialog().present(self)
 
-    def warn_of_expiry(self):
-        """After an unlock, say how many entries have expired or soon will (ROLO-0120)."""
+    def _update_expiry_notice(self):
         n = len(expiring_entries(self.vault, today()))
-        if n:
-            toast = Adw.Toast(
-                title=ngettext("{n} entry has expired or soon will",
-                               "{n} entries have expired or soon will", n).format(n=n),
-                button_label=_("Show"), timeout=EXPIRY_TOAST_SECONDS)
-            toast.connect("button-clicked", self._on_password_health)
-            self._toast_overlay.add_toast(toast)
+        self.expiry_label.set_text(ngettext("{n} entry has expired or soon will",
+                                            "{n} entries have expired or soon will", n).format(n=n))
+        self.expiry_btn.set_visible(n > 0)
 
     def _on_password_health(self, *_args):
         PasswordHealthDialog(self).present(self)
@@ -5373,7 +5383,9 @@ class MainWindow(Adw.ApplicationWindow):
         self._category_menu(btn, None, lambda cat: self._bulk_move_to(ids, cat)).popup()
 
     def _bulk_move_to(self, entry_ids, category):
-        n = self._move_entries_to_category(entry_ids, category)
+        self._say_moved(self._move_entries_to_category(entry_ids, category), category)
+
+    def _say_moved(self, n, category):
         self._toast(ngettext("Moved {n} entry to {category}", "Moved {n} entries to {category}",
                              n).format(n=n, category=category or _("Uncategorised")))
 
@@ -5841,7 +5853,9 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _move_entry_to_category(self, entry_id, category):
         """Move an entry to a category ('' = Uncategorised). Saves vault."""
-        self._move_entries_to_category([entry_id], category)
+        if self._move_entries_to_category([entry_id], category) and (
+                self.vault["entries"][entry_id]["pinned"]):
+            self._say_moved(1, category)  # a pinned row stays at the top, so nothing shows it
 
     def _move_entries_to_category(self, entry_ids, category):
         """Move entries to a category with one save, returning how many moved (ROLO-0025)."""
@@ -6108,7 +6122,8 @@ class FieldRow(Gtk.ListBoxRow):
         otherwise. A key or 2FA seed is issued rather than chosen, so it gets no rating."""
         value = self.value_entry.get_text()
         shown = (self.sens_check.get_active() and bool(value)
-                 and field_category(self.label_entry.get_text()) == "credential")
+                 and field_category(self.label_entry.get_text()) == "credential"
+                 and name_key(self.label_entry.get_text()) not in ISSUED_NUMBER_LABELS)
         self.strength_box.set_visible(shown)
         if shown:
             score = password_strength(value)
@@ -6292,7 +6307,7 @@ class AddEditDialog(Adw.Dialog):
         super().__init__()
         self.main_win = main_win
         self.entry_id = entry_id
-        self._stored_expiry = entry["expires"] if entry else ""
+        self._stored_expiry = entry["expires"].strip() if entry else ""
 
         header, clamp = make_dialog_scaffold(
             self, title, width=620, height=560, clamp_max=588, margin=12,
@@ -6369,7 +6384,8 @@ class AddEditDialog(Adw.Dialog):
                 row = FieldRow(self, field["label"], field["value"], field_is_sensitive(field))
                 self.fields_listbox.append(row)
         else:
-            self._add_template_fields(ENTRY_TEMPLATES[0])
+            self._template = ENTRY_TEMPLATES[0]
+            self._add_template_fields()
 
         vbox.append(self.fields_listbox)
 
@@ -6383,15 +6399,7 @@ class AddEditDialog(Adw.Dialog):
         self.expiry_entry = Adw.EntryRow(title=_("Expires on (YYYY-MM-DD)"))
         self.expiry_entry.set_text(entry["expires"] if entry else "")
         self.expiry_entry.connect("changed", lambda e: e.remove_css_class("error"))
-        calendar = Gtk.Calendar()
-        calendar_btn = a11y_label(
-            Gtk.MenuButton(icon_name="emoji-recent-symbolic", valign=Gtk.Align.CENTER,
-                           tooltip_text=_("Choose a date"), popover=Gtk.Popover(child=calendar)),
-            _("Choose a date"))
-        calendar_btn.add_css_class("flat")
-        calendar.connect("day-selected", lambda c: self.expiry_entry.set_text(
-            c.get_date().format("%Y-%m-%d")))
-        self.expiry_entry.add_suffix(calendar_btn)
+        self.expiry_entry.add_suffix(self._calendar_button())
         expiry_group.add(self.expiry_entry)
         vbox.append(expiry_group)
 
@@ -6421,25 +6429,59 @@ class AddEditDialog(Adw.Dialog):
         self.connect("close-attempt", self._on_close_attempt)
         self._initial_snapshot = self._snapshot()
 
+    def _calendar_button(self) -> Gtk.MenuButton:
+        """A button whose calendar opens on the date in the box. A button in it, not a click on
+        a day, sets the date, so looking through the months changes nothing."""
+        calendar = Gtk.Calendar()
+        use_btn = Gtk.Button(label=_("Use This Date"))
+        use_btn.add_css_class("suggested-action")
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        box.append(calendar)
+        box.append(use_btn)
+        popover = Gtk.Popover(child=box)
+        btn = a11y_label(
+            Gtk.MenuButton(icon_name="emoji-recent-symbolic", valign=Gtk.Align.CENTER,
+                           tooltip_text=_("Choose a date"), popover=popover), _("Choose a date"))
+        btn.add_css_class("flat")
+
+        def use(_btn):
+            self.expiry_entry.set_text(calendar.get_date().format("%Y-%m-%d"))
+            popover.popdown()
+        popover.connect("map", lambda _p: self._show_in_calendar(calendar))
+        use_btn.connect("clicked", use)
+        return btn
+
+    def _show_in_calendar(self, calendar: Gtk.Calendar) -> None:
+        """Turn *calendar* to the date in the box, if it holds one."""
+        current = parse_expiry(self.expiry_entry.get_text().strip())
+        if current is not None:
+            calendar.set_property("day", 1)  # first, as not every month has a 31st
+            calendar.set_property("year", current.year)
+            calendar.set_property("month", current.month - 1)  # GTK counts months from 0
+            calendar.set_property("day", current.day)
+
     def _set_narrow(self, narrow: bool) -> None:
         self.narrow = narrow
         for row in self._get_field_rows():
             row.set_narrow(narrow)
 
-    def _add_template_fields(self, template: EntryTemplate) -> None:
+    def _add_template_fields(self) -> None:
         """Add the template's fields, except one whose label is already there."""
         present = {name_key(r.label_entry.get_text()) for r in self._get_field_rows()}
-        for label, hidden in template.fields:
+        for label, hidden in self._template.fields:
             if name_key(label) not in present:
                 self.fields_listbox.append(FieldRow(self, label, "", sensitive=hidden))
 
     def _on_template(self, row, _pspec):
-        """Swap the empty fields for the chosen template's. One with a value in it stays."""
+        """Swap the old template's fields for the chosen one's. A field the user gave a value, or
+        changed or added, stays."""
         clean = not self._is_dirty()
         for field_row in self._get_field_rows():
-            if not field_row.value_entry.get_text():
+            as_placed = (field_row.label_entry.get_text(), field_row.sens_check.get_active())
+            if as_placed in self._template.fields and not field_row.value_entry.get_text():
                 self.fields_listbox.remove(field_row)
-        self._add_template_fields(ENTRY_TEMPLATES[row.get_selected()])
+        self._template = ENTRY_TEMPLATES[row.get_selected()]
+        self._add_template_fields()
         if clean:  # choosing a template is not an edit worth a "Discard changes?"
             self._initial_snapshot = self._snapshot()
 
@@ -8345,7 +8387,6 @@ class RolodexApp(Adw.Application):
         win = MainWindow(self, vault, salt, password, vault_path, key, lock, fingerprint,
                          read_version)
         win.present()
-        win.warn_of_expiry()
 
 
 # ROLO-0049: the oldest toolkit this code runs on, each set by an API it calls.
