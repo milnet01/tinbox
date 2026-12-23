@@ -36,6 +36,7 @@ import inspect, os, sys
 sys.path.insert(0, os.getcwd())
 import rolodex
 parts = ["import os, shutil, subprocess, sys, time",
+         "from typing import Any",
          f"WINDOWS_PRIVATE_FORMATS = {rolodex.WINDOWS_PRIVATE_FORMATS!r}",
          f"MACOS_PRIVATE_COPY = {rolodex.MACOS_PRIVATE_COPY!r}"]
 parts += [inspect.getsource(f) for f in (rolodex._windows_clipboard, rolodex._clipboard_env,
@@ -56,6 +57,7 @@ wssh "schtasks /run /tn $TASK" >/dev/null || exit 2
 for _ in $(seq 45); do
     sleep 2
     LOG="$(wssh "type \"$WIN\\job.log\" 2>nul" | tr -d '\r')"
+    LOG="${LOG#$'\xef\xbb\xbf'}"  # PowerShell's byte-order mark hid a FAIL on the first line
     case "$LOG" in *DONE*) break ;; esac
 done
 printf '%s\n' "$LOG"

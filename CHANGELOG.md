@@ -56,6 +56,11 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Fixed
 
+- **The Linux download starts on Ubuntu 24.04 again.** (ROLO-0159)
+  Versions 2.0.0 to 2.4.1 needed a newer system and stopped at once on Ubuntu 24.04 and others
+  of its age. If Tinbox no longer opens after an update, download this version by hand; your
+  vault is not affected.
+
 - **Updates cope better with a bad connection.** (ROLO-0155)
   A dropped download was reported as a wrongly signed one. Updating also works on Windows from a
   folder with a curly apostrophe in its name.

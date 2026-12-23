@@ -47,7 +47,10 @@ grep -qi logonui < <(wssh 'tasklist /FI "IMAGENAME eq LogonUI.exe" /NH') \
     && blocked "the Windows desktop is locked or signed out (LogonUI is running)"
 grep -qi -E '^(rolodex|tinbox)' < <(wssh 'tasklist /NH') \
     && blocked "a Rolodex or Tinbox process is already running on the PC"
-existing="$(wssh "$DATA_DIRS_CMD" | tr -d '\r')"
+existing="$(wssh "$DATA_DIRS_CMD & echo CHECKED" | tr -d '\r')"
+# Without the marker the check itself failed, and silence must not read as "no vault here".
+case "$existing" in *CHECKED*) ;; *) blocked "could not check the PC for a data folder" ;; esac
+existing="$(grep -v '^CHECKED *$' <<<"$existing" || true)"
 [ -n "$existing" ] && blocked "a Rolodex data folder exists on the PC, which may hold a real vault: $existing"
 gh repo view "$FEED" >/dev/null 2>&1 || blocked "the test feed $FEED does not exist"
 [ -z "$(gh release list -R "$FEED" --json tagName -q '.[].tagName')" ] \

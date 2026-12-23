@@ -47,3 +47,11 @@ def test_ROLO0112_every_build_bundles_the_word_list():
         manifest = fh.read()
     assert "../../data/wordlist.txt" in manifest
     assert "/app/share/rolodex/data/wordlist.txt" in manifest
+
+
+def test_ROLO0159_the_linux_build_runs_on_the_oldest_promised_ubuntu():
+    """A binary needs a glibc at least as new as its build host's. `ubuntu-latest` moved on to
+    26.04, and the 2.4.1 download no longer started on 24.04."""
+    with open(os.path.join(REPO, ".github", "workflows", "build.yml"), encoding="utf-8") as fh:
+        text = fh.read()
+    assert "- os: ubuntu-24.04\n            asset: tinbox-linux-x86_64" in text

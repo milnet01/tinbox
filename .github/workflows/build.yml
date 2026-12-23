@@ -48,11 +48,13 @@ jobs:
       fail-fast: false # one OS failing must not cancel the others
       matrix:
         include:
-          - os: ubuntu-latest
+          # Named, not -latest: the binary needs a glibc as new as this machine's, so a newer
+          # one drops every older distribution (ROLO-0159). macOS is the same.
+          - os: ubuntu-24.04
             asset: tinbox-linux-x86_64
           - os: windows-latest
             asset: tinbox-windows-x86_64.exe
-          - os: macos-latest
+          - os: macos-26
             asset: tinbox-macos-arm64
     # Scripts read the asset name from the environment rather than a ${{ }} expansion inside
     # run: -- the value is workflow-controlled, but expanding into shell source is the pattern
@@ -166,7 +168,7 @@ jobs:
     name: Sign + publish
     needs: [build, flatpak]
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # its Python 3.12 is what the wheel hashes below are for
     # Signs and publishes in about 20s; ten minutes leaves room for a slow upload.
     timeout-minutes: 10
     # A dedicated environment, so the signing key can be an ENVIRONMENT secret: required
@@ -194,10 +196,18 @@ jobs:
             cp "out/$asset" "out/rolodex-${asset#tinbox-}"
           done
 
-      # Deliberately a SEPARATE step from the signing one, and pinned: this installs from the
-      # network, and it must not run while the signing key is in the environment.
+      # Deliberately a SEPARATE step from the signing one, and every package pinned by hash: this
+      # installs from the network, into the Python that is later given the signing key.
       - name: Install signing dependency (no secret in scope)
-        run: python3 -m pip install --break-system-packages 'cryptography==50.0.1'
+        shell: bash
+        run: |
+          cat > signing-requirements.txt <<'EOF'
+          cryptography==51.0.1 --hash=sha256:17805e0fa1d90997b0841d4091e7f96b333af9ad5807f6dfee3ea2e630f5ed54
+          cffi==2.1.1 --hash=sha256:c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf
+          pycparser==3.12 --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e
+          EOF
+          python3 -m pip install --break-system-packages --require-hashes --only-binary :all: \
+            -r signing-requirements.txt
 
       - name: Sign the binaries
         env:
@@ -290,7 +300,8 @@ jobs:
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" out/* --clobber
-            gh release edit "$TAG" --notes-file release-notes.md
+            # --draft=false: a run that died while uploading leaves an unpublished draft.
+            gh release edit "$TAG" --notes-file release-notes.md --draft=false
           else
             gh release create "$TAG" out/* --verify-tag \
               --title "Tinbox ${TAG#v}" --notes-file release-notes.md

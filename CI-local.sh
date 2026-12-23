@@ -31,9 +31,9 @@
 # Usage: ./CI-local.sh          the full gate
 #        ./CI-local.sh --docs   documentation-only pushes (the pre-push hook picks it)
 #
-# --docs runs one check: every relative link and anchor in the tracked markdown resolves. It
-# drops the three legs above because none of them reads a document: ruff and mypy are scoped
-# to rolodex.py and tests/, no test opens a .md file, and packaging/rolodex.spec bundles none.
+# --docs runs two checks: every relative link and anchor in the tracked markdown resolves, and
+# tests/test_packaging.py, the one test file that reads a document (CHANGELOG.md). It drops
+# the legs above because no other part of them reads one.
 # Where the link checker is missing it fails closed and runs the full gate instead.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -53,7 +53,8 @@ links = [f for f in json.load(sys.stdin)["findings"] if f["class"] == "link"]
 for f in links:
     print("%s:%s: %s" % (f["file"], f["line"], f["message"]))
 sys.exit(1 if links else 0)'
-        echo "Documentation checks passed (lint, tests and build skipped: none reads a .md)."
+        python3 -m pytest -q tests/test_packaging.py
+        echo "Documentation checks passed (lint, the other tests and the build do not read a .md)."
         exit 0
     fi
     echo "$checker not found -- running the full gate instead." >&2

@@ -1,4 +1,4 @@
-"""Windows side of scripts/wintest-helper-probe.sh (ROLO-0042 section 4.7, legs H1-H5).
+"""Windows side of scripts/wintest-helper-probe.sh (ROLO-0042 section 4.7, legs H1-H6).
 
 Runs on the Windows test PC under its own Python, over ssh, with no GUI. Each leg runs the
 exact command rolodex._windows_helper_command() built on Linux (legs.json), spawned with the

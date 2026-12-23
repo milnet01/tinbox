@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run the Windows update helper for real on the Windows test PC, with no GUI (ROLO-0042
-# section 4.7, legs H1-H5; INV-5, INV-6, INV-7). Re-run it on any change to
+# section 4.7, legs H1-H6; INV-5, INV-6, INV-7). Re-run it on any change to
 # _windows_helper_command() in rolodex.py.
 #
 #   scripts/wintest-helper-probe.sh [H1 H2 ...]      # default: every leg
@@ -61,6 +61,8 @@ legs = [
                                              "leftovers": [LOG], "relaunch": True}),
     leg("H5", "it's a probe dir", expect={"target": "new", "log": "swapped",
                                           "leftovers": [LOG], "relaunch": True}),
+    leg("H6", "it\N{RIGHT SINGLE QUOTATION MARK}s curly", expect={  # ROLO-0155
+        "target": "new", "log": "swapped", "leftovers": [LOG], "relaunch": True}),
 ]
 with open(os.path.join(scratch, "legs.json"), "w", encoding="utf-8") as fh:
     json.dump(legs, fh, indent=1)

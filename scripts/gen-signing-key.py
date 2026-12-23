@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Generate the Rolodex release-signing keypair (ROLO-0037, D4).
 
-Run this ONCE. It writes the private key to a file you must keep off this repository, and
+DO NOT paste a new key over the shipped one: every installed copy accepts only updates signed
+with the key it holds, so it would refuse every later release, for good. The real key has been in
+place since 2026-09-21. The Windows update test uses this script to make throwaway keys.
+
+It writes the private key to a file you must keep off this repository, and
 prints the public half to paste into rolodex.py's RELEASE_PUBLIC_KEY_B64.
 
     python3 scripts/gen-signing-key.py
@@ -17,11 +21,6 @@ Why the halves go to different places:
     copy somewhere backed up. Losing it means future releases cannot be signed by the key
     already shipped in users' binaries, and there is no recovery: those binaries will refuse
     every update that follows. Treat it like the master password.
-
-Until the real key is in place rolodex.py ships an all-zero placeholder, which loads cleanly
-and verifies nothing — so the updater FAILS CLOSED rather than open. tests/test_update.py
-asserts that placeholder, and is meant to fail the day you replace it, so the invariant that
-records the interim state is retired in the same commit that ends it.
 """
 
 import base64
@@ -64,15 +63,10 @@ def main() -> int:
     mode = stat.S_IMODE(os.stat(OUT).st_mode)
     print(f"private key written to ./{OUT} (mode {mode:o})")
     print()
-    print("1. Paste this into rolodex.py, replacing RELEASE_PUBLIC_KEY_B64's placeholder:")
+    print("For a TEST build only. Replacing the key rolodex.py ships would make every installed")
+    print("copy refuse all later updates, with no way back.")
     print()
     print(f'   RELEASE_PUBLIC_KEY_B64 = "{public_b64}"')
-    print()
-    print(f"2. Add the contents of ./{OUT} as the repository secret ROLODEX_SIGNING_KEY.")
-    print(f"3. Move ./{OUT} somewhere backed up and OUT of this repository.")
-    print()
-    print("   tests/test_update.py::test_INV11_shipped_key_is_the_all_zero_placeholder will")
-    print("   now fail on purpose. Retire INV-11 in the same commit that pastes the key.")
     return 0
 
 

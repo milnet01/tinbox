@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the self-contained, single-file Linux binary and self-test it.
 #
-# This is the exact build+self-test the GitHub 'ubuntu-latest' job runs (it installs the deps
+# This is the exact build+self-test the GitHub Ubuntu 24.04 job runs (it installs the deps
 # in a prior step, then calls this script). PyInstaller bundles the Python runtime, the
 # GTK4/libadwaita stack + GObject-introspection typelibs, and `cryptography` into ONE file —
 # the result under out/ has no runtime dependencies to install.
