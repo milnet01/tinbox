@@ -575,7 +575,7 @@ def test_ROLO0058_a_trickling_server_hits_the_wall_clock_budget(monkeypatch):
     monkeypatch.setattr(rolodex.time, "monotonic", lambda: next(clock))
 
     class Trickle:
-        def read(self, _n):
+        def read1(self, _n):
             return b"x"
 
     with pytest.raises(rolodex.UpdateError, match="too slow"):
@@ -584,7 +584,7 @@ def test_ROLO0058_a_trickling_server_hits_the_wall_clock_budget(monkeypatch):
 
 def test_ROLO0058_read_capped_still_enforces_the_byte_cap():
     class Flood:
-        def read(self, n):
+        def read1(self, n):
             return b"x" * n
 
     with pytest.raises(rolodex.UpdateError, match="size cap"):
@@ -774,3 +774,41 @@ def test_INV17_redirect_from_the_old_repository_is_followed():
     )
     assert "followed https://api.github.com/repositories/123/releases/latest" in proc.stdout, (
         proc.stdout + proc.stderr)
+
+
+# --- Steadier updates (ROLO-0155) -----------------------------------------------------------
+
+
+def test_ROLO0155_a_cut_connection_is_not_a_finished_download():
+    class Cut:
+        def __init__(self):
+            self.headers = {"Content-Length": "10"}
+            self.chunks = [b"abc", b""]
+
+        def read1(self, _n):
+            return self.chunks.pop(0)
+        read = read1
+
+    with pytest.raises(rolodex.UpdateError, match="cut short"):
+        rolodex._read_capped(Cut(), 1000, deadline=float("inf"))
+
+
+def test_ROLO0155_a_forced_check_reports_an_unreadable_version(monkeypatch):
+    monkeypatch.setattr(rolodex, "is_update_supported", lambda: True)
+    with pytest.raises(rolodex.UpdateError):
+        rolodex.check_for_update(force=True, fetcher=lambda: {"tag_name": "latest"})
+
+
+@pytest.mark.parametrize("name", ["APOSTROPHE", "LEFT SINGLE QUOTATION MARK",
+                                  "RIGHT SINGLE QUOTATION MARK", "SINGLE LOW-9 QUOTATION MARK",
+                                  "SINGLE HIGH-REVERSED-9 QUOTATION MARK"])
+def test_ROLO0155_every_powershell_single_quote_is_doubled(name):
+    import unicodedata
+    quote = unicodedata.lookup(name)
+    assert rolodex._ps_quote(f"Anna{quote}s") == f"'Anna{quote}{quote}s'"
+
+
+def test_ROLO0155_the_relaunch_drops_every_path_into_the_old_build(monkeypatch):
+    monkeypatch.setattr(rolodex, "BUNDLE_DIR", "/tmp/_MEIold")
+    monkeypatch.setenv("XDG_DATA_DIRS", "/tmp/_MEIold/share:/usr/share")
+    assert rolodex._relaunch_env()["XDG_DATA_DIRS"] == "/usr/share"

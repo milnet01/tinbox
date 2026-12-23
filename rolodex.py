@@ -2719,11 +2719,16 @@ def _read_capped(response: Any, max_bytes: int, deadline: float,
     """
     received = 0
     parts = []
+    headers = getattr(response, "headers", None) or {}
+    expected = headers.get("Content-Length") or ""
     while True:
         if time.monotonic() > deadline:
             raise UpdateError(_("the update server is too slow; try again later"))
-        chunk = response.read(_DOWNLOAD_CHUNK)
+        # read1, not read: read waits for a whole chunk, so a trickle never got back here.
+        chunk = response.read1(_DOWNLOAD_CHUNK)
         if not chunk:
+            if expected.isdecimal() and received < int(expected):
+                raise UpdateError(_("the download was cut short; try again later"))
             break
         received += len(chunk)
         if received > max_bytes:
@@ -2821,6 +2826,8 @@ def download_to(url: str, dest: str, max_bytes: int) -> None:
     try:
         with _opener().open(request, timeout=UPDATE_TIMEOUT_S) as response, open(dest, "wb") as fh:
             _read_capped(response, max_bytes, deadline, sink=fh)
+            fh.flush()
+            os.fsync(fh.fileno())  # it is about to replace the running program
     except BaseException:
         try:
             os.unlink(dest)
@@ -2865,7 +2872,9 @@ def check_for_update(*, force: bool = False, fetcher: Callable[[], dict] | None 
             return None
         release = fetch()
         latest = parse_version(release.get("tag_name") or "")
-        if latest is None or not version_gt(latest, current):
+        if latest is None:
+            raise ValueError(f"unreadable version {release.get('tag_name')!r}")
+        if not version_gt(latest, current):
             return None
         version = version_string(release.get("tag_name") or "")
         if version == update_skipped_version(config_path):
@@ -2979,6 +2988,12 @@ def _relaunch_env() -> dict:
             env[var] = original
         else:
             env.pop(var, None)
+    # Any other variable naming the old build's folder, which is about to be deleted.
+    for var, value in env_without_bundle(env, BUNDLE_DIR).items():
+        if value is None:
+            del env[var]
+        else:
+            env[var] = value
     return env
 
 
@@ -3024,8 +3039,10 @@ def _powershell_path() -> str:
 
 
 def _ps_quote(text: str) -> str:
-    """A PowerShell single-quoted literal: inside one, the only escape is a doubled '."""
-    return "'" + text.replace("'", "''") + "'"
+    """A PowerShell single-quoted literal: inside one, the only escape is a doubled quote.
+    PowerShell also ends it at any of the four curly single quotes, which a folder can hold."""
+    return "'" + re.sub("(['\N{LEFT SINGLE QUOTATION MARK}-\N{SINGLE HIGH-REVERSED-9 QUOTATION MARK}])",
+                        r"\1\1", text) + "'"
 
 
 # The helper (ROLO-0042 section 4.3), one line per statement; joined with "; " below. It waits
