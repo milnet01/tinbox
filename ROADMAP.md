@@ -992,8 +992,10 @@ Wanted work not yet promised to any release.
   Source: user-request-2026-12-09 (password-manager feature survey).
   Blocked-by: ROLO-0116.
 
-- 📋 [ROLO-0120] **Give entries an expiry date and warn before it passes.**
+- ✅ [ROLO-0120] **Give entries an expiry date and warn before it passes.**
   Seen in KeePassXC and 1Password. Build step 4.
+  A line above the list, the entry itself and Password Health warn from
+  30 days before.
   **Layman:** Tinbox warns you before a card or password runs out.
   Kind: feature.
   Source: user-request-2026-12-09 (password-manager feature survey).
@@ -1128,11 +1130,12 @@ Wanted work not yet promised to any release.
   Kind: feature.
   Source: user-request-2026-12-22 (second feature survey).
 
-- 📋 [ROLO-0134] **Start a new entry from a template.**
+- ✅ [ROLO-0134] **Start a new entry from a template.**
   Proton Pass and Enpass offer these. Today every new entry starts with
   Username and Password. A template only fills in field labels and their
   Hide setting, so the vault layout does not change. Keep the list short
   and Login the default.
+  Login, Payment card, Wi-Fi, Bank account, ID document.
   **Layman:** Pick Login, Card, Wi-Fi, Bank account or ID document, and the right boxes are already there.
   Kind: feature.
   Source: user-request-2026-12-22 (second feature survey).
@@ -2534,11 +2537,12 @@ Wanted work not yet promised to any release.
   Kind: enhancement.
   Source: in-session-2026-07-04.
 
-- 📋 [ROLO-0014] **Pin or favourite frequently used entries to the top.**
+- ✅ [ROLO-0014] **Pin or favourite frequently used entries to the top.**
   Why: quality-of-life for users with large vaults.
   Scope: a per-entry 'pinned' flag (schema addition — version bump + migrate_vault) and a pinned group rendered first in _refresh_list.
   Moved to planned 2026-12-09 (weekly considered review; user chose it).
   Nothing blocks it.
+  Right-click menu and Ctrl+P. A pinned entry is listed at the top only.
   **Layman:** Keep your most-used logins pinned at the top of the list.
   Kind: feature.
   Source: in-session-2026-07-04.
