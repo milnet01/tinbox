@@ -5687,7 +5687,6 @@ class MainWindow(Adw.ApplicationWindow):
     def _finish_restore(self, vault, salt, password, key):
         if self.vault is None:
             return  # the vault was locked while the file dialog was open
-        migrate_vault(vault)  # INV-13: migrate before the backup becomes live
         # Write first, adopt second -- the same ordering as the password change and for the same
         # reason: a failed write would leave the session holding the backup's credentials while
         # contacts.vault still held the original, and the next edit's save would then overwrite
@@ -5711,6 +5710,8 @@ class MainWindow(Adw.ApplicationWindow):
         self._key = key
         self._drop_undo()
         self._current_entry_id = None
+        self._cancel_totp_tick()
+        clear_container(self.detail_box)  # it still holds the replaced vault's values
         self.detail_stack.set_visible_child_name("empty")
         self._refresh_list()
         count = len(self.vault["entries"])
@@ -6922,7 +6923,7 @@ class RestorePasswordDialog(Adw.Dialog):
         pw_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         pw_list.add_css_class("boxed-list")
         self.pw_entry = Adw.PasswordEntryRow(title=_("Backup password"))
-        self.pw_entry.connect("activate", self._on_unlock)
+        self.pw_entry.connect("entry-activated", self._on_unlock)
         pw_list.append(self.pw_entry)
         vbox.append(pw_list)
 
@@ -6934,6 +6935,8 @@ class RestorePasswordDialog(Adw.Dialog):
         clamp.set_child(vbox)
 
     def _on_unlock(self, *_args):
+        if not self._unlock_btn.get_sensitive():
+            return  # Enter again while the first try still runs
         pw = self.pw_entry.get_text()
         if not pw:
             self.status.set_text(_("Please enter the backup password."))
@@ -6971,6 +6974,11 @@ class RestorePasswordDialog(Adw.Dialog):
         # not cancel or disown the thread. Without this check a cancelled restore still landed
         # and overwrote the live vault, which is the one operation here that cannot be undone.
         if self._closed:
+            return
+        try:
+            migrate_vault(vault)  # INV-13: migrate before the backup becomes live
+        except ValueError as exc:  # a newer layout, or contents that are not a vault
+            self._unlock_fail(str(exc))
             return
         self.main_win._finish_restore(vault, salt, pw, key)
         self.pw_entry.set_text("")  # ROLO-0059: the backup password is handed over by now

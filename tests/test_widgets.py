@@ -2633,3 +2633,37 @@ def test_ROLO0129_large_text_in_a_narrow_dialog_leaves_the_header_to_the_main_bu
     win.set_default_size(1000, 700)
     assert _settle(lambda: {"Cancel", "Change Master Password"} <= shown())
     win.destroy()
+
+
+# --- The restore dialog around a restore (ROLO-0147) ---------------------------------------
+
+
+@pytest.mark.parametrize("dialog", [rolodex.RestorePasswordDialog, rolodex.CheckBackupDialog])
+def test_ROLO0147_enter_starts_one_try(monkeypatch, dialog):
+    dlg = dialog(FakeMainWindow())
+    tries = []
+    monkeypatch.setattr(dlg, "_try_unlock", tries.append)
+    dlg.pw_entry.set_text("pw")
+    dlg.pw_entry.emit("entry-activated")
+    dlg.pw_entry.emit("entry-activated")
+    assert _settle(lambda: tries) and tries == ["pw"]
+
+
+def test_ROLO0147_a_refused_backup_says_why(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    before = copy.deepcopy(win.vault)
+    dlg = rolodex.RestorePasswordDialog(win)
+    dlg._unlock_btn.set_sensitive(False)
+    dlg._closed = False
+    dlg._unlock_ok({"version": rolodex.VAULT_VERSION + 1, "entries": {}}, b"s", "pw", b"k")
+    assert dlg.status.get_visible() and "newer version" in dlg.status.get_text()
+    assert dlg._unlock_btn.get_sensitive() and win.vault == before
+
+
+def test_ROLO0147_a_restore_clears_the_old_entry_from_the_pane(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    win._show_detail(_listed(win)[0])
+    assert win.detail_box.get_first_child() is not None
+    vault, salt, key = rolodex.create_vault_with_key("backup-pw", str(tmp_path / "b.vault"))
+    win._finish_restore(vault, salt, "backup-pw", key)
+    assert win.detail_box.get_first_child() is None
