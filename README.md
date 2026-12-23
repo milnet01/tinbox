@@ -36,6 +36,8 @@ your machine. It runs on Linux, Windows, and macOS.
   20 seconds later, so it doesn't sit there for other apps to read.
 - **Auto-locks when you step away.** After a stretch of inactivity (or instantly with the Lock
   button or `Ctrl+L`), Tinbox re-locks and forgets your master password until you unlock again.
+  On Linux it also locks when the computer sleeps, and on KDE and GNOME when the screen locks
+  (not in the Flatpak version). Save an entry you are editing first: a lock drops unsaved typing.
 - **Import your existing list** from a plain text file, or from a CSV file that Bitwarden,
   KeePassXC, Chrome, Edge, Brave, Firefox or 1Password exported — with a preview and a
   skip-duplicates step.
@@ -144,7 +146,8 @@ import back in one go.
 - The vault file can be read only by your own user account, and your master password is never
   written to disk.
 - Two safety timers can be tuned in `.rolodex.conf` (plain text, no secrets): how long before it
-  auto-locks (`idle_lock_seconds`, default 300 seconds; set `0` to turn off) and how soon a
+  auto-locks (`idle_lock_seconds`, default 300 seconds; set `0` to turn off, which also stops it
+  locking on sleep or screen lock) and how soon a
   copied password is wiped from the clipboard (`clipboard_clear_seconds`, default 20; `0` to
   turn off). The theme and accent chosen in *Preferences* are stored there too (`theme`,
   `accent`).

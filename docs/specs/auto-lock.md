@@ -1,12 +1,12 @@
-# Spec: Auto-Lock on Idle, and Manual Lock
+# Spec: Auto-Lock, and Manual Lock
 
 Genre: spec
 Status: active
 Describes: current
 
 Retroactive spec for ROLO-0002 — the idle timer that locks the vault, the manual Lock action,
-and what locking tears down. GUI layer: `_bump_activity`, `_start_idle_timer`, `_idle_check`,
-`_lock`.
+and what locking tears down. ROLO-0127 added the lock on sleep and on screen lock. GUI layer:
+`_bump_activity`, `_start_idle_timer`, `_idle_check`, `_watch_lock_signals`, `_lock`.
 
 ## Behaviour
 
@@ -21,7 +21,8 @@ and what locking tears down. GUI layer: `_bump_activity`, `_start_idle_timer`, `
   disabled its button — an exception there leaves the dialog stuck on "Unlocking..." forever
   with the vault decrypted in memory and nothing on screen explaining why.
 - **INV-3** A value of **0 or less disables auto-lock entirely**: no timer is started, and an
-  already-running one stops at its next tick. Manual lock still works.
+  already-running one stops at its next tick. INV-16's signals are not listened for either.
+  Manual lock still works.
 
 ### What counts as activity
 
@@ -37,7 +38,8 @@ and what locking tears down. GUI layer: `_bump_activity`, `_start_idle_timer`, `
 - **INV-5** Activity updates a monotonic timestamp only. It does **not** restart or reschedule
   the timer, so the polling cadence is independent of how the user behaves.
 - **INV-6** The clock is `GLib.get_monotonic_time()`, not wall time, so a system clock change
-  cannot bring the lock forward or push it away.
+  cannot bring the lock forward or push it away. On Linux this clock stops while the computer is
+  suspended, so the timer alone does not cover sleep; INV-16 does.
 
 ### The timer
 
@@ -56,6 +58,22 @@ and what locking tears down. GUI layer: `_bump_activity`, `_start_idle_timer`, `
 - **INV-11** A `win.lock` action locks on demand, bound to **Ctrl+L**. It runs the identical
   teardown; there is no second code path.
 
+### Sleep and screen lock (Linux)
+
+- **INV-16** The vault locks when the desktop signals that it is going to sleep or that the
+  screen is locking. `LOCK_SIGNALS` lists the signals: logind's `PrepareForSleep`, and
+  `ActiveChanged` from `org.freedesktop.ScreenSaver` and `org.gnome.ScreenSaver`. Only the
+  value `True` locks; coming back does nothing. It runs the same teardown as INV-11.
+- **INV-17** Only the service that owns the signal's name can trigger the lock, not any program
+  that sends a signal of the same name.
+- **INV-18** A missing bus or service is not an error and shows nothing. The Flatpak build has no
+  permission for these services, so there only the idle timer locks. Windows and macOS do not
+  listen at all.
+- **INV-19** Closing the window, which a lock also does, ends the listening. A bus that
+  disconnects does not end the app.
+- **INV-20** A lock runs once, even when closing a dialog asks for another one: closing the
+  "vault changed elsewhere" question answers it "reload", which locks.
+
 ### What locking tears down
 
 - **INV-12** In order: the idle timer is removed; the search debounce is cancelled; anything the
@@ -65,8 +83,9 @@ and what locking tears down. GUI layer: `_bump_activity`, `_start_idle_timer`, `
 - **INV-13** Emptying the detail pane is not cosmetic. It holds the last-viewed values as label
   text and one copy closure per field, so clearing `self.vault` alone would leave them
   reachable.
-- **INV-14** Nothing unsaved can be lost at lock, because every mutation saves immediately and
-  a failed save is reported to the user rather than escaping silently.
+- **INV-14** No committed change can be lost at lock, because every mutation saves immediately
+  and a failed save is reported to the user rather than escaping silently. Text typed into an
+  editor and not yet saved **is** lost: a lock closes the editor without asking.
 - **INV-15** The window then closes and the unlock dialog is presented. Closing is what cancels
   the TOTP tick (`totp-codes.md` INV-22), so a lock cannot leave a timer deriving codes from a
   vault that is gone.
@@ -78,6 +97,10 @@ and what locking tears down. GUI layer: `_bump_activity`, `_start_idle_timer`, `
 - The bound on INV-7 is a deliberate trade: polling every second for a five-minute timeout buys
   nothing, and a very short configured timeout still gets checked promptly because the interval
   floors at 5 seconds rather than at the timeout.
+- Tinbox does not ask logind to hold sleep back until the lock is done. If the computer suspends
+  first, the signal is waiting and the vault locks on waking.
+- Listening starts once the vault is open. A sleep or screen lock that begins while the unlock is
+  still running is missed, and the idle timer covers it.
 - Auto-lock protects an unattended unlocked session. It is not a defence against a compromised
   machine — `SECURITY.md` says so outright, since the decrypted vault is in process memory for
   as long as the session is open.

@@ -9,6 +9,19 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ## [Unreleased]
 
+### Fixed
+
+- **One lock no longer shows two unlock windows.** (ROLO-0127)
+  It happened when Tinbox locked while asking about a vault changed elsewhere.
+
+### Security
+
+- **Tinbox locks when the computer sleeps or its screen locks (Linux).** (ROLO-0127)
+  The auto-lock timer stops while a computer is asleep, so a vault left open could still be
+  open on waking. The screen lock works on KDE and GNOME; the Flatpak version still relies
+  on the timer. A lock drops an edit you have not saved.
+  Setting `idle_lock_seconds` to `0` turns this off too.
+
 ## [2.4.1] - 2026-12-23
 
 **Theme:** Copied passwords are wiped on Windows and kept out of clipboard history

@@ -3047,6 +3047,16 @@ DRAG_HANDLE_ICON = Gio.ThemedIcon.new_from_names(["list-drag-handle-symbolic", "
 # How long a toast offering Undo stays up (ROLO-0013); the plain toasts stay two seconds.
 UNDO_TOAST_SECONDS = 8
 
+# ROLO-0127: the desktop signals that lock the vault, as (bus, service, interface, signal). Each
+# carries one boolean: True on going to sleep or locking the screen, False on coming back.
+LOCK_SIGNALS = (
+    (Gio.BusType.SYSTEM, "org.freedesktop.login1", "org.freedesktop.login1.Manager",
+     "PrepareForSleep"),
+    (Gio.BusType.SESSION, "org.freedesktop.ScreenSaver", "org.freedesktop.ScreenSaver",
+     "ActiveChanged"),
+    (Gio.BusType.SESSION, "org.gnome.ScreenSaver", "org.gnome.ScreenSaver", "ActiveChanged"),
+)
+
 
 def show_undo_toast(overlay, message: str, on_undo):
     """Show *message* with an Undo button on *overlay*; clicking it calls on_undo(). The
@@ -3670,6 +3680,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._idle_timeout_s = config_int(conf, "idle_lock_seconds", DEFAULT_IDLE_LOCK_SECONDS)
         self._idle_source_id = None
         self._last_activity = 0
+        self._locking = False
 
         self.connect("close-request", self._on_close_request)
 
@@ -3948,6 +3959,7 @@ class MainWindow(Adw.ApplicationWindow):
         keyctl.connect("key-pressed", self._bump_activity)
         self.add_controller(keyctl)
         self._start_idle_timer()
+        self._watch_lock_signals()
 
     # ------------------------------------------------------------------
     # Vault persistence
@@ -4040,6 +4052,7 @@ class MainWindow(Adw.ApplicationWindow):
     def _on_close_request(self, *_args):
         self._cancel_search_debounce()
         self._cancel_totp_tick()  # covers _lock too, which routes through close()
+        self._stop_lock_signals()  # likewise
         self._cancel_pending_update()
         if self._vault_lock is not None:
             self._vault_lock.release()  # covers _lock too, which routes through close()
@@ -4846,8 +4859,49 @@ class MainWindow(Adw.ApplicationWindow):
             return False
         return True
 
+    # Lock on sleep and on screen lock (ROLO-0127). The idle clock cannot cover sleep: it stops
+    # while the computer is suspended.
+
+    def _watch_lock_signals(self):
+        """Lock when the desktop says it is going to sleep or locking the screen."""
+        self._lock_signal_cancel = Gio.Cancellable()
+        self._lock_signal_subs = []
+        # The signals are Linux's. Elsewhere, asking for a bus could try to start one.
+        if self._idle_timeout_s <= 0 or sys.platform != "linux":
+            return
+        for bus in (Gio.BusType.SYSTEM, Gio.BusType.SESSION):
+            Gio.bus_get(bus, self._lock_signal_cancel, self._on_bus_ready, bus)
+
+    def _on_bus_ready(self, _source, result, bus):
+        try:
+            conn = Gio.bus_get_finish(result)
+        except GLib.Error:
+            return  # no such bus (the Flatpak sandbox has no system bus), or the window closed
+        if self._lock_signal_cancel.is_cancelled():
+            return
+        conn.set_exit_on_close(False)  # GLib's default ends the app when the bus goes away
+        for signal_bus, service, interface, signal in LOCK_SIGNALS:
+            if signal_bus == bus:
+                self._lock_signal_subs.append((conn, conn.signal_subscribe(
+                    service, interface, signal, None, None, Gio.DBusSignalFlags.NONE,
+                    self._on_lock_signal)))
+
+    def _on_lock_signal(self, _conn, _sender, _path, _interface, _signal, params):
+        if params.get_type_string() == "(b)" and params.unpack()[0] and self.vault is not None:
+            self._lock()
+
+    def _stop_lock_signals(self):
+        self._lock_signal_cancel.cancel()
+        for conn, sub in self._lock_signal_subs:
+            conn.signal_unsubscribe(sub)
+        self._lock_signal_subs = []
+
     def _lock(self, *_args):
         """Discard the decrypted vault + master password and return to the unlock screen."""
+        # Closing the "vault changed elsewhere" question below answers it "reload", which locks.
+        if self._locking:
+            return
+        self._locking = True
         if self._idle_source_id is not None:
             GLib.source_remove(self._idle_source_id)
             self._idle_source_id = None

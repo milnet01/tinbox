@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: ROLO=143 -->
+<!-- ants-roadmap-id-high-water: ROLO=144 -->
 
 # Rolodex Roadmap
 
@@ -1053,12 +1053,14 @@ Wanted work not yet promised to any release.
   Kind: security.
   Source: user-request-2026-12-22 (second feature survey).
 
-- 📋 [ROLO-0127] **Lock the vault when the computer sleeps or its screen locks.**
+- ✅ [ROLO-0127] **Lock the vault when the computer sleeps or its screen locks.**
   Today only the idle timer, Ctrl+L or closing locks it. Other password
   managers offer this. On Linux: logind's PrepareForSleep signal and the
   screen saver's ActiveChanged, over Gio's D-Bus. Find out what Windows
   and macOS offer from Python; a Linux-only first step is fine. Must do
   nothing, quietly, where the signal is missing (the Flatpak sandbox).
+  Shipped 2026-12-23 for Linux; contract: docs/specs/auto-lock.md
+  INV-16 to INV-20. `idle_lock_seconds` 0 turns it off too.
   **Layman:** Closing the laptop lid or locking the screen locks Tinbox too, instead of waiting for its timer.
   Kind: security.
   Source: user-request-2026-12-22 (second feature survey).
@@ -1228,6 +1230,15 @@ Wanted work not yet promised to any release.
   **Layman:** On Windows, Macs and older Linux desktops, a copied password can still stay in the clipboard history.
   Kind: security.
   Source: session-2026-12-22 (found while building ROLO-0126).
+
+- 📋 [ROLO-0144] **Lock on sleep and on screen lock on Windows and macOS too.**
+  ROLO-0127 did Linux only. Find out what each system offers a Python
+  GTK app: a Windows session or power notification through ctypes, and
+  what macOS allows without a new dependency. Check first whether the
+  idle clock already counts sleep there.
+  **Layman:** On Windows and Macs, closing the lid or locking the screen would lock Tinbox straight away, as on Linux.
+  Kind: security.
+  Source: in-session-2026-12-23 (ROLO-0127).
 
 ## High priority
 

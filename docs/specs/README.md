@@ -24,7 +24,7 @@ Tinbox is a small app, so this set is small.
 | [import-export-backup.md](import-export-backup.md) | Text import + preview, encrypted backup/restore, plaintext export |
 | [master-password.md](master-password.md) | Create, unlock, and change the master password |
 | [totp-codes.md](totp-codes.md) | 2FA seed detection, RFC 6238 codes, the live Code row |
-| [auto-lock.md](auto-lock.md) | Idle auto-lock, manual Lock, and what locking tears down |
+| [auto-lock.md](auto-lock.md) | Auto-lock on idle, sleep and screen lock, manual Lock, and what locking tears down |
 | [clipboard-auto-clear.md](clipboard-auto-clear.md) | Copying a secret and wiping it again |
 | [ROLO-0037-auto-update.md](ROLO-0037-auto-update.md) | Opt-in signed auto-update: the check, the Ed25519 gate, the install and relaunch |
 | [ROLO-0042-windows-auto-update.md](ROLO-0042-windows-auto-update.md) | The same update on Windows: the PowerShell helper, test builds, and the live test on a Windows PC |

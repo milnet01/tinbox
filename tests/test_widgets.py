@@ -10,13 +10,15 @@ runs this suite under xvfb-run. Run with: pytest tests/
 import base64
 import hashlib
 import os
+import shutil
+import subprocess
 
 import pytest
 from cryptography.fernet import Fernet
 
 import rolodex
 
-from gi.repository import Adw
+from gi.repository import Adw, Gio, GLib
 
 
 PW = "correct horse battery staple"
@@ -1624,3 +1626,124 @@ def test_ROLO0118_versions_a_second_apart_or_undated_are_told_apart(app, tmp_pat
     monkeypatch.setattr(dlg, "_toast", toasts.append)
     dlg._restore(0)
     assert toasts == ['Restored "Steam"']
+
+
+# --- ROLO-0127: lock on sleep and on screen lock ------------------------------------------
+
+
+LOGIN1 = ("org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager",
+          "PrepareForSleep")
+KDE_SAVER = ("org.freedesktop.ScreenSaver", "/ScreenSaver", "org.freedesktop.ScreenSaver",
+             "ActiveChanged")
+GNOME_SAVER = ("org.gnome.ScreenSaver", "/org/gnome/ScreenSaver", "org.gnome.ScreenSaver",
+               "ActiveChanged")
+
+
+@pytest.fixture
+def desktop(monkeypatch):
+    """A private message bus that stands in for the real system and session buses, and a sender
+    on it. Yields send(service, path, interface, signal, value, own=True), which returns once
+    the app's side has handled the signal."""
+    if shutil.which("dbus-daemon") is None:
+        pytest.skip("needs dbus-daemon")
+    daemon = subprocess.Popen(
+        ["dbus-daemon", "--session", "--nofork", "--print-address"],
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    address = daemon.stdout.readline().strip()
+
+    def connect():
+        return Gio.DBusConnection.new_for_address_sync(
+            address, Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT
+            | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, None, None)
+
+    def ask_bus(conn, method, args=None):
+        conn.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+                       method, args, None, Gio.DBusCallFlags.NONE, 5000, None)
+
+    app_side, sender = connect(), connect()
+    monkeypatch.setattr(Gio, "bus_get", lambda bus, cancel, done, *data: done(None, None, *data))
+    monkeypatch.setattr(Gio, "bus_get_finish", lambda _result: app_side)
+    monkeypatch.setattr(rolodex.UnlockDialog, "present", lambda self: None)
+
+    def send(service, path, interface, signal, value, own=True):
+        if own:
+            ask_bus(sender, "RequestName", GLib.Variant("(su)", (service, 0)))
+        sender.emit_signal(None, path, interface, signal, GLib.Variant("(b)", (value,)))
+        sender.flush_sync(None)
+        ask_bus(sender, "GetId")  # the bus has now passed the signal on
+        ask_bus(app_side, "GetId")  # and the app's side has received it
+        while GLib.MainContext.default().iteration(False):
+            pass
+
+    yield send
+    app_side.close_sync(None)
+    sender.close_sync(None)
+    daemon.kill()
+    daemon.wait()
+
+
+@pytest.mark.parametrize("signal", [LOGIN1, KDE_SAVER, GNOME_SAVER], ids=lambda s: s[0])
+def test_ROLO0127_sleep_or_a_screen_lock_locks_the_vault(app, tmp_path, monkeypatch, desktop,
+                                                         signal):
+    """The idle clock stops while the computer sleeps, so a vault left open was still open on
+    waking (auto-lock INV-16)."""
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    desktop(*signal, False)
+    assert win.vault is not None, "waking up or unlocking the screen is not a reason to lock"
+    desktop(*signal, True)
+    assert win.vault is None and win._key is None
+    desktop(*signal, True)  # a second signal finds it locked already
+
+
+def test_ROLO0127_another_program_cannot_lock_the_vault(app, tmp_path, monkeypatch, desktop):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    desktop(*LOGIN1, True, own=False)
+    assert win.vault is not None
+
+
+def test_ROLO0127_a_closed_window_stops_listening(app, tmp_path, monkeypatch, desktop):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    locks = []
+    monkeypatch.setattr(win, "_lock", lambda: locks.append(1))
+    desktop(*LOGIN1, True)
+    assert locks == [1]
+    win._on_close_request()
+    desktop(*LOGIN1, True)
+    assert locks == [1]
+
+
+def test_ROLO0127_auto_lock_off_also_ignores_sleep(app, tmp_path, monkeypatch, desktop):
+    (tmp_path / "conf").write_text('{"idle_lock_seconds": 0}')
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    desktop(*LOGIN1, True)
+    assert win.vault is not None
+
+
+def test_ROLO0127_no_message_bus_is_not_an_error(app, tmp_path, monkeypatch):
+    """Flatpak's sandbox, or a system without the services."""
+    tried = []
+
+    def refuse(_result):
+        tried.append(1)
+        raise GLib.Error("no bus")
+
+    monkeypatch.setattr(Gio, "bus_get", lambda bus, cancel, done, *data: done(None, None, *data))
+    monkeypatch.setattr(Gio, "bus_get_finish", refuse)
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    assert len(tried) == 2 and win.vault is not None
+    win._on_close_request()
+
+
+def test_ROLO0127_a_lock_during_the_changed_vault_question_runs_once(app, tmp_path, monkeypatch):
+    """Closing that question answers "reload", which locks: the lock ran again inside itself,
+    showed two unlock screens and forgot the last entry."""
+    shown = []
+    monkeypatch.setattr(rolodex.UnlockDialog, "present", lambda self: shown.append(self))
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    entry = next(iter(win.vault["entries"]))
+    win._current_entry_id = entry
+    win.present()
+    win._confirm_overwrite_changed_vault()
+    win._lock()
+    assert len(shown) == 1
+    assert rolodex.load_config()[rolodex.LAST_ENTRY_KEY] == entry
