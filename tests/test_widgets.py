@@ -2698,3 +2698,31 @@ def test_ROLO0148_large_type_does_not_mirror_brackets():
         assert cell.get_first_child().get_direction() == Gtk.TextDirection.LTR
     finally:
         Gtk.Widget.set_default_direction(before)
+
+
+# --- Installing an update (ROLO-0149) -------------------------------------------------------
+
+
+def test_ROLO0149_an_update_waits_for_an_open_editor(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    win.present()
+    installed = []
+    monkeypatch.setattr(rolodex, "apply_update", lambda *a, **k: installed.append(1))
+    dlg = rolodex.AddEditDialog(win, "Add")
+    dlg.present(win)
+    staged = rolodex.StagedUpdate(str(tmp_path / "staged"), "")
+    win._install_update(staged)
+    assert not _settle(lambda: installed, seconds=1.5)
+    dlg.force_close()
+    assert _settle(lambda: installed, seconds=10)
+    win.destroy()
+
+
+def test_ROLO0149_an_update_wipes_a_copied_secret_before_the_restart(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    wiped = []
+    monkeypatch.setattr(rolodex, "clear_clipboard_if_unchanged",
+                        lambda value: (time.sleep(0.2), wiped.append(value)))
+    win._clipboard_pending_value = "s3cret"
+    win._wipe_secrets_for_update()
+    assert wiped == ["s3cret"], "the process exits as soon as this returns"

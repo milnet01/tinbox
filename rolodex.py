@@ -5029,6 +5029,10 @@ class MainWindow(Adw.ApplicationWindow):
                 pass
             self._set_update_busy(False)
             return
+        if self.get_visible_dialog() is not None:
+            # An editor may hold unsaved typing, which the restart would lose (ROLO-0149).
+            GLib.timeout_add_seconds(1, self._install_update, staged)
+            return
         try:
             apply_update(staged, on_before_exec=self._wipe_secrets_for_update)
         except UpdateError as exc:
@@ -5041,6 +5045,8 @@ class MainWindow(Adw.ApplicationWindow):
         The relaunch exits via os._exit, so no GTK teardown or destructor runs -- anything
         that must be cleared has to be cleared here.
         """
+        self._clear_clipboard_on_lock()
+        self._clip_pool.shutdown(wait=True)  # each clipboard tool has its own time limit
         self.password = None
         self.vault = None
         self.salt = None
