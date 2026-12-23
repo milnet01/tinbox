@@ -7,16 +7,17 @@ temporary directory that is removed on exit. Run it under a private display, e.g
     demoreel shot -o docs/screenshots/detail.png -s 1280x800 -- \
         python3 scripts/demo-screenshots.py detail
 
-Scenes: detail (an entry with a live 2FA code), health, edit, history, unlock, preferences, and
-narrow and narrow-detail, the list and the entry page of a phone-width window (ROLO-0024),
-and select and narrow-select, every entry selected with the bulk bar showing (ROLO-0025).
+Scenes: detail (an entry with a live 2FA code), health, health-checks (the same report, scrolled
+to its end), edit, history, bin, unlock, preferences, and narrow and narrow-detail, the list and
+the entry page of a phone-width window (ROLO-0024), and select and narrow-select, every entry
+selected with the bulk bar showing (ROLO-0025).
 Optional second and third arguments pick the theme and the accent (ROLO-0015), e.g.
 `detail light teal`.
 
 `demoreel shot` takes the picture as soon as the main window draws, which is before any scene
-that opens something on a timer has opened it. For those (health, edit, history, preferences,
-narrow-detail, select, narrow-select) add `-a 'wait 6'`: at two seconds the edit dialog was
-still fading in. The narrow scenes also need a narrow display, `-s 400x800`.
+that opens something on a timer has opened it. For those (health, health-checks, edit, history,
+bin, preferences, narrow-detail, select, narrow-select) add `-a 'wait 6'`: at two seconds the
+edit dialog was still fading in. The narrow scenes also need a narrow display, `-s 400x800`.
 """
 import os
 import shutil
@@ -73,6 +74,19 @@ def populate(vault):
     ], notes="Ask IT before changing the MFA device.", category="Work")
 
 
+def scroll_to_end(widget):
+    """Scroll the first scrolled window inside *widget* to its end; False, so a timer runs once."""
+    if isinstance(widget, rolodex.Gtk.ScrolledWindow):
+        adjustment = widget.get_vadjustment()
+        adjustment.set_value(adjustment.get_upper())
+        return False
+    child = widget.get_first_child()
+    while child is not None:
+        scroll_to_end(child)
+        child = child.get_next_sibling()
+    return False
+
+
 def main():
     scene = sys.argv[1] if len(sys.argv) > 1 else "detail"
     theme = sys.argv[2] if len(sys.argv) > 2 else rolodex.DEFAULT_THEME
@@ -104,8 +118,22 @@ def main():
                 GLib.timeout_add(500, lambda: row.activate() and False)  # once, not repeating
             if scene.endswith("select"):  # select and narrow-select: several entries (ROLO-0025)
                 GLib.timeout_add(500, lambda: win.listbox.emit("select-all") and False)
-            if scene == "health":
-                GLib.timeout_add(500, lambda: rolodex.PasswordHealthDialog(win).present(win))
+            if scene in ("health", "health-checks"):
+                # Give each entry-level check something to find (ROLO-0114).
+                for entry in vault["entries"].values():
+                    if entry["name"] == "Bookshop":
+                        entry["fields"].append(f("URL", "http://shop.example.com"))
+                    elif entry["name"] == "Old webmail":
+                        entry["modified"] = "2022-03-14T10:00:00+00:00"
+                    elif entry["name"] == "Office VPN":  # one row fewer, so all three checks fit
+                        entry["fields"] = [x for x in entry["fields"] if x["label"] != "Server"]
+
+                def open_health():
+                    dialog = rolodex.PasswordHealthDialog(win)
+                    dialog.present(win)
+                    if scene == "health-checks":  # scrolled down to those checks
+                        GLib.timeout_add(1500, lambda: scroll_to_end(dialog))
+                GLib.timeout_add(500, open_health)
             elif scene == "edit":
                 GLib.timeout_add(500, lambda: win._on_edit(None, first))
             elif scene == "history":  # the entry's earlier versions, the newest unfolded
@@ -119,6 +147,11 @@ def main():
                     dialog.present(win)
                     dialog.box.get_first_child().get_row_at_index(0).set_expanded(True)
                 GLib.timeout_add(500, open_history)
+            elif scene == "bin":
+                rolodex.trash_entries(vault, [i for i, e in vault["entries"].items()
+                                              if e["name"] in ("Old webmail", "Bookshop")])
+                win._refresh_list(select_id=first)
+                GLib.timeout_add(500, lambda: rolodex.RecycleBinDialog(win).present(win))
             elif scene == "preferences":
                 GLib.timeout_add(500, lambda: win._on_preferences())
 
