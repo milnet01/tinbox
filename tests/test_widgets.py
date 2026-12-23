@@ -2867,3 +2867,36 @@ def test_ROLO0157_a_place_with_no_local_path_is_said(app, tmp_path, monkeypatch)
     win._on_backup_chosen(Chooser(), None, rolodex.CheckBackupDialog)
     assert win._export_path(Chooser(), None) is None
     assert shown == ["Choose Another Folder"] * 3
+
+
+def test_ROLO0157_a_long_category_name_does_not_widen_the_list():
+    from gi.repository import Gtk
+    row = rolodex.CategoryHeaderRow("Household and insurance paperwork " * 4, 3, False)
+    assert row.measure(Gtk.Orientation.HORIZONTAL, -1)[0] < 200
+
+
+def test_ROLO0157_a_window_that_fails_to_open_is_removed(app, tmp_path, monkeypatch):
+    monkeypatch.setattr(rolodex, "CONFIG_FILE", str(tmp_path / "conf"))
+    path = str(tmp_path / "v.vault")
+    vault, salt, key = rolodex.create_vault_with_key(PW, path)
+
+    def broken(self):
+        raise RuntimeError("no signals")
+    monkeypatch.setattr(rolodex.MainWindow, "_watch_lock_signals", broken)
+    before = set(app.get_windows())
+    dlg = rolodex.UnlockDialog(app, path, is_new=False)
+    dlg._unlock_ok(vault, salt, PW, key)
+    left = [w for w in app.get_windows()
+            if w not in before and isinstance(w, rolodex.MainWindow)]
+    assert left == []
+
+
+@pytest.mark.parametrize("vault, offered", [
+    ({"version": 3, "categories": [], "entries": {}, "trash": 5}, True),
+    ({"version": 99, "categories": [], "entries": {}, "trash": {}}, False)])
+def test_ROLO0157_a_vault_with_bad_contents_offers_a_way_out(app, tmp_path, vault, offered):
+    path = str(tmp_path / "v.vault")
+    rolodex.create_vault_with_key(PW, path)
+    dlg = rolodex.UnlockDialog(app, path, is_new=False)
+    dlg._unlock_ok(vault, b"s" * 16, PW, b"k")
+    assert dlg.recover_box.get_visible() is offered

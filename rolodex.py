@@ -68,9 +68,10 @@ def _os_ui_languages() -> list[str] | None:
     try:
         if sys.platform == "win32":
             import ctypes
-            buf = ctypes.create_unicode_buffer(85)  # LOCALE_NAME_MAX_LENGTH
-            if ctypes.windll.kernel32.GetUserDefaultLocaleName(buf, len(buf)):
-                name = buf.value.replace("-", "_")  # "de-DE" -> "de_DE"
+            import locale
+            # The display language. GetUserDefaultLocaleName gives the region's formats instead.
+            language = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+            name = locale.windows_locale.get(language, "")  # 0x0407 -> "de_DE"
         elif sys.platform == "darwin":
             out = subprocess.run(["defaults", "read", "-g", "AppleLocale"],
                                  capture_output=True, text=True, timeout=5, check=False)
@@ -236,6 +237,19 @@ def derive_key_pbkdf2(password: str, salt: bytes) -> bytes:
     return base64.urlsafe_b64encode(kdf.derive(password.encode("utf-8")))
 
 
+def _flush_to_disk(fd: int) -> None:
+    """fsync, and on macOS F_FULLFSYNC, since there fsync leaves the data in the drive's cache."""
+    if sys.platform == "darwin":
+        import fcntl
+
+        try:
+            fcntl.fcntl(fd, fcntl.F_FULLFSYNC)
+            return
+        except OSError:  # a drive without it, such as a network share
+            pass
+    os.fsync(fd)
+
+
 def write_private_file(path: str, data: bytes) -> None:
     """Atomically write bytes to path with owner-only (0600) permissions.
 
@@ -258,7 +272,7 @@ def write_private_file(path: str, data: bytes) -> None:
         with os.fdopen(fd, "wb") as fp:
             fp.write(data)
             fp.flush()
-            os.fsync(fp.fileno())
+            _flush_to_disk(fp.fileno())
         os.replace(tmp, path)
     except BaseException:
         # BaseException, not Exception: KeyboardInterrupt and SystemExit are not Exceptions,
@@ -2082,12 +2096,24 @@ if (!board.writeObjects($([item]))) throw new Error("copy refused");
 
 def _clipboard_env(tool: str) -> dict[str, str] | None:
     """The environment for *tool*. pbcopy and pbpaste take their encoding from the locale, and an
-    app opened from Finder has none, so an accented password would come back changed."""
-    return {**os.environ, "LC_ALL": "en_US.UTF-8"} if tool in ("pbcopy", "pbpaste") else None
+    app opened from Finder has none, so an accented password would come back changed. A packaged
+    build's own libraries are kept from every tool, as _open_url keeps them from the browser."""
+    if tool in ("pbcopy", "pbpaste"):
+        return {**os.environ, "LC_ALL": "en_US.UTF-8"}
+    if not getattr(sys, "frozen", False):
+        return None
+    env = dict(os.environ)
+    for var, value in env_without_bundle(os.environ, BUNDLE_DIR).items():
+        if value is None:
+            del env[var]
+        else:
+            env[var] = value
+    return env
 
 
 def read_clipboard() -> str | None:
     """Return the current clipboard text, or None if no reader tool is available / it fails.
+    "" when it holds no text, such as a picture.
 
     Mirrors copy_to_clipboard's tool priority (Wayland first, then X11) so a read pairs with
     the writer used for the copy. Used by the auto-clear timer to only wipe the clipboard when
@@ -2098,6 +2124,7 @@ def read_clipboard() -> str | None:
             return _windows_clipboard()
         except OSError:
             return None
+    no_text = False
     for cmd in [
         ["pbpaste"],  # macOS
         ["wl-paste", "--no-newline"],
@@ -2114,9 +2141,11 @@ def read_clipboard() -> str | None:
                     # PowerShell ends its output with a line break of its own. Left on, the text
                     # never equals what was copied, so it was never wiped (ROLO-0143).
                     return text.removesuffix("\r\n") if cmd[0] == "powershell.exe" else text
+                # Without a display the copy would have failed too, so here xclip found no text.
+                no_text = no_text or cmd[0] == "xclip"
             except (subprocess.TimeoutExpired, OSError):
                 continue
-    return None
+    return "" if no_text else None
 
 
 def copy_to_clipboard(text: str) -> bool:
@@ -2352,6 +2381,8 @@ PALETTES: dict[str, dict] = {
         "fields": {"credential": "#f6d32d", "key": "#dc8add", "identity": "#1c71d8",
                    "url": "#57e389", "date": "#e66100", "other": "#77767b"},
         "extra_css": "",
+        # libadwaita's own dialog is lighter than the text colours above are measured against.
+        "adw": {"dialog_bg_color": "#1b2027"},
     },
     "light": {
         "dark": False,
@@ -2378,6 +2409,7 @@ PALETTES: dict[str, dict] = {
         "fields": {"credential": "#a77605", "key": "#813d9c", "identity": "#3387f8",
                    "url": "#1b7f4d", "date": "#b10025", "other": "#6e6e78"},
         "extra_css": "",
+        "adw": {"dialog_bg_color": "#f7f9fc"},
     },
     # One look, white on black, whatever the desktop does (user decision 2026-09-25).
     "high-contrast": {
@@ -3617,10 +3649,18 @@ class UnlockDialog(Gtk.Window):
         # decrypted in memory and nothing on screen explaining why.
         try:
             read_version = layout_version(vault)
-            migrate_vault(vault)
+            try:
+                migrate_vault(vault)
+            except ValueError as exc:
+                # A newer Tinbox can still read a newer layout; anything else needs a way out.
+                self._unlock_fail(
+                    _("The vault opened but could not be loaded: {error}").format(error=exc),
+                    unreadable=read_version <= VAULT_VERSION)
+                return
             self.app.open_main(vault, salt, pw, self.vault_path, key, lock=self.lock,
                                fingerprint=fingerprint, read_version=read_version)
         except Exception as exc:  # noqa: BLE001 - last resort; the alternative is a frozen dialog
+            self._drop_half_built_window()
             self._unlock_fail(
                 _("The vault opened but could not be loaded: {error}").format(error=exc))
             return
@@ -3634,12 +3674,21 @@ class UnlockDialog(Gtk.Window):
         except Exception as e:  # noqa: BLE001 - a thread's escape would strand "Creating..."
             GLib.idle_add(self._create_fail, str(e))
 
+    def _drop_half_built_window(self):
+        """Remove a main window whose set-up failed part way: the app would keep it, with the
+        decrypted vault and nothing to lock it."""
+        for window in self.app.get_windows():
+            if isinstance(window, MainWindow):
+                window.vault = window.password = window.salt = window._key = None
+                window.destroy()
+
     def _create_ok(self, vault, salt, pw, key):
         # Guarded for the same reason as _unlock_ok: an exception here, in an idle callback with
         # the button disabled, would leave the screen stuck on "Creating...".
         try:
             self.app.open_main(vault, salt, pw, self.vault_path, key, lock=self.lock)
         except Exception as exc:  # noqa: BLE001 - last resort; the alternative is a frozen dialog
+            self._drop_half_built_window()
             return self._create_fail(
                 _("The vault was created but could not be opened: {error}").format(error=exc))
         self._wipe_password_entries()
@@ -3827,7 +3876,8 @@ class CategoryHeaderRow(Gtk.ListBoxRow):
 
         # Category name
         display_name = category_name if category_name else _("Uncategorised")
-        name_label = Gtk.Label(label=display_name.upper(), xalign=0, hexpand=True)
+        name_label = Gtk.Label(label=display_name.upper(), xalign=0, hexpand=True,
+                               ellipsize=Pango.EllipsizeMode.END, tooltip_text=display_name)
         name_label.add_css_class("category-header-label")
         box.append(name_label)
 
@@ -5659,8 +5709,9 @@ class MainWindow(Adw.ApplicationWindow):
                                             category=category)
         saved = self._save()
         self._refresh_list()
-        self._toast(ngettext("Imported {n} entry.", "Imported {n} entries.",
-                             imported).format(n=imported))
+        if saved:
+            self._toast(ngettext("Imported {n} entry.", "Imported {n} entries.",
+                                 imported).format(n=imported))
         return saved
 
     def _note_import_source(self, path):

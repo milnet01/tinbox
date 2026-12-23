@@ -1050,3 +1050,49 @@ def test_ROLO0106_prgname_is_the_app_id_before_any_window(monkeypatch):
     with pytest.raises(SystemExit):
         rolodex.main()
     assert seen["prgname"] == rolodex.APP_ID == "io.github.milnet01.Tinbox"
+
+
+# --- Medium findings of the code review (ROLO-0157) ----------------------------------------
+
+
+def test_ROLO0157_windows_uses_the_display_language(monkeypatch):
+    import ctypes
+    import types
+    for var in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setattr(rolodex.sys, "platform", "win32")
+    kernel32 = types.SimpleNamespace(GetUserDefaultUILanguage=lambda: 0x0407)
+    monkeypatch.setattr(ctypes, "windll", types.SimpleNamespace(kernel32=kernel32), raising=False)
+    assert rolodex._os_ui_languages() == ["de_DE"]
+
+
+def test_ROLO0157_a_mac_save_is_flushed_to_the_drive(monkeypatch):
+    import fcntl
+    calls = []
+    monkeypatch.setattr(rolodex.sys, "platform", "darwin")
+    monkeypatch.setattr(fcntl, "F_FULLFSYNC", 51, raising=False)
+    monkeypatch.setattr(fcntl, "fcntl", lambda fd, op: calls.append((fd, op)))
+    rolodex._flush_to_disk(7)
+    assert calls == [(7, 51)]
+
+
+def test_ROLO0157_a_picture_on_x11_is_not_wiped(monkeypatch):
+    monkeypatch.setattr(rolodex.sys, "platform", "linux")
+    monkeypatch.setattr(rolodex.shutil, "which", lambda c: c if c == "xclip" else None)
+    ran = []
+
+    def run(cmd, **_kwargs):
+        ran.append(cmd)
+        return subprocess.CompletedProcess(cmd, 1, stdout=b"", stderr=b"")
+    monkeypatch.setattr(rolodex.subprocess, "run", run)
+    rolodex.clear_clipboard_if_unchanged("pw")
+    assert ran == [["xclip", "-selection", "clipboard", "-o"]], "read, and nothing written"
+
+
+def test_ROLO0157_a_packaged_build_keeps_its_libraries_from_clipboard_tools(monkeypatch):
+    monkeypatch.setattr(rolodex.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(rolodex, "BUNDLE_DIR", "/tmp/_MEIx")
+    monkeypatch.setenv("LD_LIBRARY_PATH", "/tmp/_MEIx")
+    monkeypatch.delenv("LD_LIBRARY_PATH_ORIG", raising=False)
+    env = rolodex._clipboard_env("wl-copy")
+    assert env is not None and "LD_LIBRARY_PATH" not in env

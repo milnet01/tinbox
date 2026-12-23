@@ -182,3 +182,11 @@ def test_a_valid_theme_in_the_config_is_kept():
     conf = {rolodex.THEME_KEY: "high-contrast"}
     assert rolodex.config_choice(conf, rolodex.THEME_KEY, rolodex.THEMES,
                                  rolodex.DEFAULT_THEME) == "high-contrast"
+
+
+@pytest.mark.parametrize("name", sorted(rolodex.PALETTES))
+def test_ROLO0157_text_is_readable_on_the_dialog_background(name):
+    p = rolodex.PALETTES[name]
+    background = p["adw"]["dialog_bg_color"]
+    for color in [*p["text"].values(), rolodex.accent_tokens("#3584e4", p)["accent_text"]]:
+        assert rolodex.contrast_ratio(color, background) >= 4.5, color
