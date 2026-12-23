@@ -2667,3 +2667,34 @@ def test_ROLO0147_a_restore_clears_the_old_entry_from_the_pane(app, tmp_path, mo
     vault, salt, key = rolodex.create_vault_with_key("backup-pw", str(tmp_path / "b.vault"))
     win._finish_restore(vault, salt, "backup-pw", key)
     assert win.detail_box.get_first_child() is None
+
+
+# --- Never the wrong password (ROLO-0148) ---------------------------------------------------
+
+
+def test_ROLO0148_copy_secret_leaves_an_entry_hidden_by_a_search_alone(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    eid = rolodex.add_entry(win.vault, "Gmail", [
+        {"label": "Password", "value": "", "sensitive": True},
+        {"label": "API key", "value": "k-1", "sensitive": True}])
+    copied = []
+    monkeypatch.setattr(win, "_copy_value", lambda value, label, toast=None: copied.append(value))
+    win._refresh_list(select_id=eid)
+    win._show_detail(eid)
+    win._copy_secret()
+    assert copied == ["k-1"], "an empty field must not be copied"
+    win.search_entry.set_text("Steam")
+    win._refresh_list()
+    win._copy_secret()
+    assert copied == ["k-1"]
+
+
+def test_ROLO0148_large_type_does_not_mirror_brackets():
+    from gi.repository import Gtk
+    before = Gtk.Widget.get_default_direction()
+    Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL)
+    try:
+        cell = rolodex.LargeTypeDialog._cell("(", "1")
+        assert cell.get_first_child().get_direction() == Gtk.TextDirection.LTR
+    finally:
+        Gtk.Widget.set_default_direction(before)

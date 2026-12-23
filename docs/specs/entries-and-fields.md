@@ -137,11 +137,12 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
   `test_ROLO0131_the_open_button_stands_beside_web_addresses_only`,
   `test_ROLO0131_the_browser_gets_the_address_and_a_failure_is_said`,
   `test_ROLO0131_only_what_the_bundle_changed_is_taken_out_of_the_environment`.
-- **INV-23** The shortcuts for the username, the 2FA code, the web address and editing
-  (ROLO-0132) act only on the entry on show, never on one a search has hidden, and do nothing
+- **INV-23** The shortcuts for the first filled hidden field (ROLO-0148), the username, the 2FA
+  code, the web address and editing (ROLO-0132) act only on the entry on show, never on one a search has hidden, and do nothing
   behind a dialog. `ShortcutsDialog` lists every shortcut the window binds. Tests:
   `test_ROLO0132_an_entry_hidden_by_a_search_is_left_alone`,
   `test_ROLO0132_the_shortcuts_do_nothing_behind_a_dialog`,
+  `test_ROLO0148_copy_secret_leaves_an_entry_hidden_by_a_search_alone`,
   `test_ROLO0132_every_window_shortcut_is_listed_with_its_own_keys`.
 - **INV-24** `duplicate_entry` adds a new entry holding a deep copy of the original's fields,
   notes, category, tags, expiry and attachments. It is named "{name} (copy)", gets its own

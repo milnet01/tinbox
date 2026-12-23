@@ -5065,12 +5065,10 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _copy_secret(self, *_args):
         """Copy the selected entry's first sensitive field (Ctrl+Shift+C)."""
-        entry_id = self._current_entry_id
-        if not entry_id or entry_id not in self.vault["entries"]:
-            self._toast(_("Select an entry first"))
+        entry = self._shortcut_entry()
+        if entry is None:
             return
-        field = next((f for f in self.vault["entries"][entry_id]["fields"]
-                      if field_is_sensitive(f)), None)
+        field = next((f for f in entry["fields"] if f["value"] and field_is_sensitive(f)), None)
         if field is None:
             self._toast(_("No sensitive field to copy"))
             return
@@ -7847,7 +7845,7 @@ class LargeTypeDialog(Adw.Dialog):
     @staticmethod
     def _cell(char, caption):
         cell = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        big = Gtk.Label(label=char)
+        big = keep_digit_order(Gtk.Label(label=char))  # a mirrored window flips "(" to ")"
         if char == " ":
             big.set_label("\N{OPEN BOX}")
             a11y_label(big, _("Space"))
