@@ -6898,6 +6898,8 @@ class RestorePasswordDialog(Adw.Dialog):
     def __init__(self, main_win):
         super().__init__()
         self.main_win = main_win
+        self._closed = False
+        self.connect("closed", self._on_closed)
 
         header, clamp = make_dialog_scaffold(
             self, self.TITLE, width=460, height=-1, clamp_max=340, margin=24, cancel=True)
@@ -6961,11 +6963,14 @@ class RestorePasswordDialog(Adw.Dialog):
         except Exception:  # noqa: BLE001 - anything else would leave the dialog on "Decrypting..."
             GLib.idle_add(self._unlock_fail, self.FAILED)
 
+    def _on_closed(self, *_args):
+        self._closed = True
+
     def _unlock_ok(self, vault, salt, pw, key):
         # The KDF runs on a background thread and Cancel/Esc only closes this dialog -- it does
         # not cancel or disown the thread. Without this check a cancelled restore still landed
         # and overwrote the live vault, which is the one operation here that cannot be undone.
-        if not self.get_presented():
+        if self._closed:
             return
         self.main_win._finish_restore(vault, salt, pw, key)
         self.pw_entry.set_text("")  # ROLO-0059: the backup password is handed over by now

@@ -163,8 +163,6 @@ def test_ROLO0059_restore_dialog_wipes_the_backup_password_on_success():
     win = FakeMainWindow()
     dlg = rolodex.RestorePasswordDialog(win)
     dlg.pw_entry.set_text(PW)
-    # _unlock_ok bails out unless the dialog is on screen; nothing here is ever presented.
-    dlg.get_presented = lambda: True
 
     dlg._unlock_ok({"version": 2, "categories": [], "entries": {}}, b"\x00" * 16, PW, b"k")
 
@@ -2188,6 +2186,39 @@ def test_ROLO0134_no_template_stores_a_secret_in_the_open():
 def test_ROLO0134_editing_an_entry_offers_no_template():
     entry = {"name": "Mail", "fields": [], "notes": "", "category": "", "expires": ""}
     assert rolodex.AddEditDialog(FakeMainWindow(), "Edit", "id", entry).template_row is None
+
+
+# --- Restore through the real dialog (ROLO-0147) --------------------------------------------
+
+
+@pytest.mark.parametrize("cancel", [False, True])
+def test_ROLO0147_a_restore_from_the_open_dialog_replaces_the_vault(app, tmp_path, monkeypatch, cancel):
+    """The dialog asked for a method libadwaita does not have, so every restore stopped at
+    "Decrypting...". The unit test above supplied that method and passed."""
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    before = copy.deepcopy(win.vault)
+    backup = tmp_path / "b.vault"
+    vault, salt = rolodex.create_vault("backup-pw", str(backup))
+    rolodex.add_entry(vault, "FromBackup", [])
+    rolodex.save_vault(vault, "backup-pw", salt, str(backup))
+    win.present()
+    win._restore_path = str(backup)
+    dlg = rolodex.RestorePasswordDialog(win)
+    dlg.present(win)
+    done = []
+    real = dlg._unlock_ok
+    monkeypatch.setattr(dlg, "_unlock_ok", lambda *a: (real(*a), done.append(1)) and None)
+    dlg.pw_entry.set_text("backup-pw")
+    dlg._on_unlock()
+    if cancel:
+        dlg.force_close()
+    assert _settle(lambda: done, seconds=30)
+    if cancel:
+        assert win.vault == before, "a cancelled restore must not land"
+    else:
+        assert [e["name"] for e in win.vault["entries"].values()] == ["FromBackup"]
+        assert rolodex.load_vault_with_key("backup-pw", win.vault_path)[0]["entries"]
+    win.destroy()
 
 
 # --- Check a backup (ROLO-0136) ------------------------------------------------------------
