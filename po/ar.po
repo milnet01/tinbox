@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:07+0200\n"
+"POT-Creation-Date: 2026-12-23 23:19+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -431,6 +431,10 @@ msgstr "استيراد من ملف CSV..."
 #: rolodex.py
 msgid "Backup vault..."
 msgstr "نسخ الخزنة احتياطيًا..."
+
+#: rolodex.py
+msgid "Check a backup..."
+msgstr "فحص نسخة احتياطية..."
 
 #: rolodex.py
 msgid "Restore vault from backup..."
@@ -947,6 +951,60 @@ msgstr[4] "استُورد {n} مدخلًا."
 msgstr[5] "استُورد {n} مدخل."
 
 #: rolodex.py
+#, python-brace-format
+msgid ""
+"“{filename}” is not protected: anyone who can open it can read the passwords "
+"in it. To check your imported entries first, choose Cancel and delete the "
+"file yourself later."
+msgstr "الملف «{filename}» غير محمي: يستطيع أي شخص يفتحه قراءة كلمات المرور فيه. للتحقق أولًا من المدخلات المستوردة، اختر «إلغاء» واحذف الملف بنفسك لاحقًا."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry in it was not imported."
+msgid_plural "{n} entries in it were not imported."
+msgstr[0] "لم يُستورد {n} مدخل منه."
+msgstr[1] "لم يُستورد {n} مدخل منه."
+msgstr[2] "لم يُستورد {n} مدخلان منه."
+msgstr[3] "لم تُستورد {n} مدخلات منه."
+msgstr[4] "لم يُستورد {n} مدخلًا منه."
+msgstr[5] "لم يُستورد {n} مدخل منه."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} column in it was not imported."
+msgid_plural "{n} columns in it were not imported."
+msgstr[0] "لم يُستورد {n} عمود منه."
+msgstr[1] "لم يُستورد {n} عمود منه."
+msgstr[2] "لم يُستورد {n} عمودان منه."
+msgstr[3] "لم تُستورد {n} أعمدة منه."
+msgstr[4] "لم يُستورد {n} عمودًا منه."
+msgstr[5] "لم يُستورد {n} عمود منه."
+
+#: rolodex.py
+msgid "Copies can remain in your backups, and traces on the drive."
+msgstr "قد تبقى نسخ في نسخك الاحتياطية، وآثار على القرص."
+
+#: rolodex.py
+msgid "Delete the Imported File?"
+msgstr "حذف الملف المستورد؟"
+
+#: rolodex.py
+msgid "Delete File"
+msgstr "حذف الملف"
+
+#: rolodex.py
+msgid "It has changed since it was imported."
+msgstr "لقد تغيّر منذ استيراده."
+
+#: rolodex.py
+msgid "The File Was Not Deleted"
+msgstr "لم يُحذف الملف"
+
+#: rolodex.py
+msgid "Imported file deleted"
+msgstr "حُذف الملف المستورد"
+
+#: rolodex.py
 msgid "Backup vault to..."
 msgstr "نسخ الخزنة احتياطيًا إلى..."
 
@@ -1014,6 +1072,10 @@ msgstr "تصدير نسخة احتياطية غير مشفرة"
 #: rolodex.py
 msgid "This will export all entries in plaintext. Continue?"
 msgstr "سيُصدّر هذا كل المدخلات نصًا صريحًا. أتتابع؟"
+
+#: rolodex.py
+msgid "Delete the file once you no longer need it."
+msgstr "احذف الملف عندما لا تعود بحاجة إليه."
 
 #: rolodex.py
 msgid "Export"
@@ -1395,6 +1457,10 @@ msgid "Restore from Backup"
 msgstr "استعادة من نسخة احتياطية"
 
 #: rolodex.py
+msgid "Could not restore that backup file."
+msgstr "تعذّرت استعادة ملف النسخة الاحتياطية هذا."
+
+#: rolodex.py
 msgid "Enter the master password for the backup vault."
 msgstr "أدخل كلمة المرور الرئيسية لخزنة النسخة الاحتياطية."
 
@@ -1419,8 +1485,28 @@ msgid "Could not read that backup file."
 msgstr "تعذّرت قراءة ملف النسخة الاحتياطية هذا."
 
 #: rolodex.py
-msgid "Could not restore that backup file."
-msgstr "تعذّرت استعادة ملف النسخة الاحتياطية هذا."
+msgid "Check a Backup"
+msgstr "فحص نسخة احتياطية"
+
+#: rolodex.py
+msgid "Check"
+msgstr "فحص"
+
+#: rolodex.py
+#, python-brace-format
+msgid "This backup opens. It holds {n} entry."
+msgid_plural "This backup opens. It holds {n} entries."
+msgstr[0] "تُفتح هذه النسخة الاحتياطية. تحتوي على {n} مدخل."
+msgstr[1] "تُفتح هذه النسخة الاحتياطية. تحتوي على {n} مدخل."
+msgstr[2] "تُفتح هذه النسخة الاحتياطية. تحتوي على {n} مدخلين."
+msgstr[3] "تُفتح هذه النسخة الاحتياطية. تحتوي على {n} مدخلات."
+msgstr[4] "تُفتح هذه النسخة الاحتياطية. تحتوي على {n} مدخلًا."
+msgstr[5] "تُفتح هذه النسخة الاحتياطية. تحتوي على {n} مدخل."
+
+#: rolodex.py
+#, python-brace-format
+msgid "An entry in it was last edited on {date}."
+msgstr "آخر تعديل لمدخل فيها كان بتاريخ {date}."
 
 #: rolodex.py
 msgid "Rename"
@@ -1874,6 +1960,10 @@ msgstr "تعذّر حفظ هذا الإعداد. سيبقى ساريًا حتى 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "تعذّر حفظ هذا الإعداد. سيبقى ساريًا حتى يُغلق Tinbox."
+
+#, python-brace-format
+#~ msgid "Its newest entry was changed on {date}."
+#~ msgstr "عُدّل أحدث مدخل فيها بتاريخ {date}."
 
 #, python-brace-format
 #~ msgid "Delete {names}?"

@@ -11,6 +11,15 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Added
 
+- **Check that a backup opens.** (ROLO-0136)
+  *Check a backup* in the menu tests a backup with its password and says how many entries it
+  holds. Your vault is not touched.
+
+- **Tinbox offers to delete the file you imported.** (ROLO-0137)
+  That file holds your passwords without protection. Tinbox asks first, says what was not
+  imported, and keeps a file that changed in the meantime. The two unencrypted exports now
+  remind you to delete the file.
+
 - **Large type for passwords and codes.** (ROLO-0128)
   A button beside each value shows it in big, numbered characters. Digits have a solid line
   under them and symbols a dashed one. A 2FA code stays current while you read it.

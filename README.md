@@ -102,6 +102,7 @@ characters). This one password protects everything.
 > ⚠️ **There is no way to recover a forgotten master password.** It is never saved anywhere —
 > it's the only key to your data. If you lose it, the data is gone for good. Make a backup you
 > can restore from (menu → *Backup vault…*) and keep your master password somewhere safe.
+> *Check a backup…* tells you whether a backup opens, without changing your vault.
 
 ## Importing a list
 
@@ -118,7 +119,8 @@ is a ready-made example to copy. The format:
 
 Before anything is saved, a preview lists every entry. Entries whose name you already have start
 unticked, and you can file the whole import under one category. The limits are 10 MB and 2000
-entries per file.
+entries per file. Afterwards Tinbox offers to delete the file you imported, because it is not
+protected.
 
 **Import from CSV file** (in the app menu) reads the CSV export of Bitwarden, KeePassXC,
 Chrome, Edge, Brave, Firefox or 1Password, and Tinbox's own CSV export. The file must use

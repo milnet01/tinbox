@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:12+0200\n"
+"POT-Creation-Date: 2026-12-23 23:19+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -410,6 +410,10 @@ msgstr ""
 
 #: rolodex.py
 msgid "Backup vault..."
+msgstr ""
+
+#: rolodex.py
+msgid "Check a backup..."
 msgstr ""
 
 #: rolodex.py
@@ -869,6 +873,52 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: rolodex.py
+#, python-brace-format
+msgid ""
+"“{filename}” is not protected: anyone who can open it can read the passwords "
+"in it. To check your imported entries first, choose Cancel and delete the "
+"file yourself later."
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry in it was not imported."
+msgid_plural "{n} entries in it were not imported."
+msgstr[0] ""
+msgstr[1] ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} column in it was not imported."
+msgid_plural "{n} columns in it were not imported."
+msgstr[0] ""
+msgstr[1] ""
+
+#: rolodex.py
+msgid "Copies can remain in your backups, and traces on the drive."
+msgstr ""
+
+#: rolodex.py
+msgid "Delete the Imported File?"
+msgstr ""
+
+#: rolodex.py
+msgid "Delete File"
+msgstr ""
+
+#: rolodex.py
+msgid "It has changed since it was imported."
+msgstr ""
+
+#: rolodex.py
+msgid "The File Was Not Deleted"
+msgstr ""
+
+#: rolodex.py
+msgid "Imported file deleted"
+msgstr ""
+
+#: rolodex.py
 msgid "Backup vault to..."
 msgstr ""
 
@@ -929,6 +979,10 @@ msgstr ""
 
 #: rolodex.py
 msgid "This will export all entries in plaintext. Continue?"
+msgstr ""
+
+#: rolodex.py
+msgid "Delete the file once you no longer need it."
 msgstr ""
 
 #: rolodex.py
@@ -1288,6 +1342,10 @@ msgid "Restore from Backup"
 msgstr ""
 
 #: rolodex.py
+msgid "Could not restore that backup file."
+msgstr ""
+
+#: rolodex.py
 msgid "Enter the master password for the backup vault."
 msgstr ""
 
@@ -1312,7 +1370,23 @@ msgid "Could not read that backup file."
 msgstr ""
 
 #: rolodex.py
-msgid "Could not restore that backup file."
+msgid "Check a Backup"
+msgstr ""
+
+#: rolodex.py
+msgid "Check"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "This backup opens. It holds {n} entry."
+msgid_plural "This backup opens. It holds {n} entries."
+msgstr[0] ""
+msgstr[1] ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "An entry in it was last edited on {date}."
 msgstr ""
 
 #: rolodex.py

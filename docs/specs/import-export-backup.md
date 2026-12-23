@@ -52,6 +52,16 @@ Retroactive spec for the data-movement features (`parse_text_file`, `import_entr
   once, in first-named order, for imported entries only. A parsed `created` or `modified`
   replaces the fresh timestamp (ROLO-0012 spec § 4.4).
 
+- **INV-24** After an import that saved, a question naming the file offers to delete it, since it
+  holds every password unprotected (ROLO-0137). It says how many of its entries, and of the
+  columns the user skipped, were not imported. Cancel is the default. A link is followed to the
+  file itself, and a file that changed after it was read is kept. A failed save
+  asks nothing: the file may be the only copy. Tests:
+  `test_ROLO0137_an_import_offers_to_delete_its_file_and_asks_first`,
+  `test_ROLO0137_a_failed_save_keeps_the_only_copy_out_of_reach`,
+  `test_ROLO0137_a_link_is_followed_to_the_file_with_the_passwords`,
+  `test_ROLO0137_a_file_replaced_since_it_was_read_is_kept`.
+
 ## Encrypted backup
 
 - **INV-9** Backup first saves the current vault, then writes the encrypted `contacts.vault`
@@ -114,9 +124,16 @@ ROLO-0115. `auto_backup` copies the vault file; `MainWindow._write_vault` decide
   password, and is immediately re-saved to `contacts.vault` (so the app's file now uses the
   backup's password). The detail pane clears and a count toast is shown.
 
+- **INV-25** *Check a backup* decrypts and migrates a chosen backup in memory, as a restore does,
+  and reports its entry count and the date an entry in it was last edited (ROLO-0136). It writes nothing
+  and leaves the live vault alone. Tests:
+  `test_ROLO0136_a_good_backup_is_reported_and_not_touched`,
+  `test_ROLO0136_a_backup_that_cannot_be_restored_fails_the_check`.
+
 ## Plaintext export
 
-- **INV-14** Export requires confirmation because it writes **unencrypted** data.
+- **INV-14** Export requires confirmation because it writes **unencrypted** data, and says
+  to delete the file once it is no longer needed.
 - **INV-15** The export is a human-readable text dump (name, optional category, aligned
   label/value pairs, optional notes) written through `write_private_file`, which stages a
   `0600` temp and `os.replace`s it into place — so the export is `0600` on creation **and** on

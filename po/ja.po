@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:07+0200\n"
+"POT-Creation-Date: 2026-12-23 23:19+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -418,6 +418,10 @@ msgstr "CSV ファイルからインポート..."
 #: rolodex.py
 msgid "Backup vault..."
 msgstr "保管庫をバックアップ..."
+
+#: rolodex.py
+msgid "Check a backup..."
+msgstr "バックアップを確認..."
 
 #: rolodex.py
 msgid "Restore vault from backup..."
@@ -884,6 +888,50 @@ msgid_plural "Imported {n} entries."
 msgstr[0] "{n} 件のエントリーをインポートしました。"
 
 #: rolodex.py
+#, python-brace-format
+msgid ""
+"“{filename}” is not protected: anyone who can open it can read the passwords "
+"in it. To check your imported entries first, choose Cancel and delete the "
+"file yourself later."
+msgstr "「{filename}」は保護されていません。開ける人は誰でも中のパスワードを読めます。先にインポートしたエントリーを確認する場合は「キャンセル」を選び、後で自分でファイルを削除してください。"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry in it was not imported."
+msgid_plural "{n} entries in it were not imported."
+msgstr[0] "ファイル内の {n} 件のエントリーはインポートされていません。"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} column in it was not imported."
+msgid_plural "{n} columns in it were not imported."
+msgstr[0] "ファイル内の {n} 列はインポートされていません。"
+
+#: rolodex.py
+msgid "Copies can remain in your backups, and traces on the drive."
+msgstr "バックアップにコピーが、ドライブに痕跡が残ることがあります。"
+
+#: rolodex.py
+msgid "Delete the Imported File?"
+msgstr "インポートしたファイルを削除しますか?"
+
+#: rolodex.py
+msgid "Delete File"
+msgstr "ファイルを削除"
+
+#: rolodex.py
+msgid "It has changed since it was imported."
+msgstr "インポート後に変更されています。"
+
+#: rolodex.py
+msgid "The File Was Not Deleted"
+msgstr "ファイルは削除されませんでした"
+
+#: rolodex.py
+msgid "Imported file deleted"
+msgstr "インポートしたファイルを削除しました"
+
+#: rolodex.py
 msgid "Backup vault to..."
 msgstr "保管庫のバックアップ先..."
 
@@ -947,6 +995,10 @@ msgstr "復号したバックアップをエクスポート"
 #: rolodex.py
 msgid "This will export all entries in plaintext. Continue?"
 msgstr "すべてのエントリーを平文でエクスポートします。続行しますか？"
+
+#: rolodex.py
+msgid "Delete the file once you no longer need it."
+msgstr "不要になったらファイルを削除してください。"
 
 #: rolodex.py
 msgid "Export"
@@ -1314,6 +1366,10 @@ msgid "Restore from Backup"
 msgstr "バックアップから復元"
 
 #: rolodex.py
+msgid "Could not restore that backup file."
+msgstr "そのバックアップファイルを復元できませんでした。"
+
+#: rolodex.py
 msgid "Enter the master password for the backup vault."
 msgstr "バックアップの保管庫のマスターパスワードを入力してください。"
 
@@ -1338,8 +1394,23 @@ msgid "Could not read that backup file."
 msgstr "そのバックアップファイルを読み取れませんでした。"
 
 #: rolodex.py
-msgid "Could not restore that backup file."
-msgstr "そのバックアップファイルを復元できませんでした。"
+msgid "Check a Backup"
+msgstr "バックアップの確認"
+
+#: rolodex.py
+msgid "Check"
+msgstr "確認"
+
+#: rolodex.py
+#, python-brace-format
+msgid "This backup opens. It holds {n} entry."
+msgid_plural "This backup opens. It holds {n} entries."
+msgstr[0] "このバックアップは開けます。{n} 件のエントリーがあります。"
+
+#: rolodex.py
+#, python-brace-format
+msgid "An entry in it was last edited on {date}."
+msgstr "エントリーが最後に編集された日は {date} です。"
 
 #: rolodex.py
 msgid "Rename"
@@ -1759,6 +1830,10 @@ msgstr ""
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "この設定を保存できませんでした。Tinbox を閉じるまでは適用されます。"
+
+#, python-brace-format
+#~ msgid "Its newest entry was changed on {date}."
+#~ msgstr "最も新しいエントリーの変更日は {date} です。"
 
 #, python-brace-format
 #~ msgid "Delete {names}?"

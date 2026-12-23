@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:07+0200\n"
+"POT-Creation-Date: 2026-12-23 23:19+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -410,6 +410,10 @@ msgstr "从 CSV 文件导入..."
 #: rolodex.py
 msgid "Backup vault..."
 msgstr "备份保险库..."
+
+#: rolodex.py
+msgid "Check a backup..."
+msgstr "检查备份..."
 
 #: rolodex.py
 msgid "Restore vault from backup..."
@@ -869,6 +873,50 @@ msgid_plural "Imported {n} entries."
 msgstr[0] "已导入 {n} 个条目。"
 
 #: rolodex.py
+#, python-brace-format
+msgid ""
+"“{filename}” is not protected: anyone who can open it can read the passwords "
+"in it. To check your imported entries first, choose Cancel and delete the "
+"file yourself later."
+msgstr "“{filename}”未受保护：任何能打开它的人都能读取其中的密码。如要先检查导入的条目，请选择“取消”，稍后自行删除该文件。"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry in it was not imported."
+msgid_plural "{n} entries in it were not imported."
+msgstr[0] "其中有 {n} 个条目未导入。"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} column in it was not imported."
+msgid_plural "{n} columns in it were not imported."
+msgstr[0] "其中有 {n} 列未导入。"
+
+#: rolodex.py
+msgid "Copies can remain in your backups, and traces on the drive."
+msgstr "备份中可能仍有副本，磁盘上也可能留有痕迹。"
+
+#: rolodex.py
+msgid "Delete the Imported File?"
+msgstr "删除已导入的文件？"
+
+#: rolodex.py
+msgid "Delete File"
+msgstr "删除文件"
+
+#: rolodex.py
+msgid "It has changed since it was imported."
+msgstr "它在导入后已被更改。"
+
+#: rolodex.py
+msgid "The File Was Not Deleted"
+msgstr "文件未删除"
+
+#: rolodex.py
+msgid "Imported file deleted"
+msgstr "已删除导入的文件"
+
+#: rolodex.py
 msgid "Backup vault to..."
 msgstr "将保险库备份到..."
 
@@ -929,6 +977,10 @@ msgstr "导出已解密的备份"
 #: rolodex.py
 msgid "This will export all entries in plaintext. Continue?"
 msgstr "这将以明文导出所有条目。是否继续？"
+
+#: rolodex.py
+msgid "Delete the file once you no longer need it."
+msgstr "不再需要该文件时，请将其删除。"
 
 #: rolodex.py
 msgid "Export"
@@ -1290,6 +1342,10 @@ msgid "Restore from Backup"
 msgstr "从备份恢复"
 
 #: rolodex.py
+msgid "Could not restore that backup file."
+msgstr "无法恢复该备份文件。"
+
+#: rolodex.py
 msgid "Enter the master password for the backup vault."
 msgstr "请输入备份保险库的主密码。"
 
@@ -1314,8 +1370,23 @@ msgid "Could not read that backup file."
 msgstr "无法读取该备份文件。"
 
 #: rolodex.py
-msgid "Could not restore that backup file."
-msgstr "无法恢复该备份文件。"
+msgid "Check a Backup"
+msgstr "检查备份"
+
+#: rolodex.py
+msgid "Check"
+msgstr "检查"
+
+#: rolodex.py
+#, python-brace-format
+msgid "This backup opens. It holds {n} entry."
+msgid_plural "This backup opens. It holds {n} entries."
+msgstr[0] "此备份可以打开，包含 {n} 个条目。"
+
+#: rolodex.py
+#, python-brace-format
+msgid "An entry in it was last edited on {date}."
+msgstr "其中的条目最后编辑于 {date}。"
 
 #: rolodex.py
 msgid "Rename"
@@ -1725,6 +1796,10 @@ msgstr "无法保存此设置。它将在 Tinbox 锁定前保持生效。"
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "无法保存此设置。它将在 Tinbox 关闭前保持生效。"
+
+#, python-brace-format
+#~ msgid "Its newest entry was changed on {date}."
+#~ msgstr "其中最新的条目修改于 {date}。"
 
 #, python-brace-format
 #~ msgid "Delete {names}?"

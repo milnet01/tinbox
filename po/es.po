@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:07+0200\n"
+"POT-Creation-Date: 2026-12-23 23:19+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -420,6 +420,10 @@ msgstr "Importar desde archivo CSV…"
 #: rolodex.py
 msgid "Backup vault..."
 msgstr "Hacer copia de seguridad de la bóveda…"
+
+#: rolodex.py
+msgid "Check a backup..."
+msgstr "Comprobar una copia de seguridad..."
 
 #: rolodex.py
 msgid "Restore vault from backup..."
@@ -899,6 +903,52 @@ msgstr[0] "Se importó {n} entrada."
 msgstr[1] "Se importaron {n} entradas."
 
 #: rolodex.py
+#, python-brace-format
+msgid ""
+"“{filename}” is not protected: anyone who can open it can read the passwords "
+"in it. To check your imported entries first, choose Cancel and delete the "
+"file yourself later."
+msgstr "«{filename}» no está protegido: cualquiera que pueda abrirlo puede leer las contraseñas que contiene. Para comprobar primero las entradas importadas, elija «Cancelar» y elimine el archivo usted mismo más tarde."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry in it was not imported."
+msgid_plural "{n} entries in it were not imported."
+msgstr[0] "{n} entrada del archivo no se importó."
+msgstr[1] "{n} entradas del archivo no se importaron."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} column in it was not imported."
+msgid_plural "{n} columns in it were not imported."
+msgstr[0] "{n} columna del archivo no se importó."
+msgstr[1] "{n} columnas del archivo no se importaron."
+
+#: rolodex.py
+msgid "Copies can remain in your backups, and traces on the drive."
+msgstr "Pueden quedar copias en sus copias de seguridad y rastros en el disco."
+
+#: rolodex.py
+msgid "Delete the Imported File?"
+msgstr "¿Eliminar el archivo importado?"
+
+#: rolodex.py
+msgid "Delete File"
+msgstr "Eliminar archivo"
+
+#: rolodex.py
+msgid "It has changed since it was imported."
+msgstr "Ha cambiado desde que se importó."
+
+#: rolodex.py
+msgid "The File Was Not Deleted"
+msgstr "El archivo no se eliminó"
+
+#: rolodex.py
+msgid "Imported file deleted"
+msgstr "Archivo importado eliminado"
+
+#: rolodex.py
 msgid "Backup vault to..."
 msgstr "Guardar copia de seguridad de la bóveda en…"
 
@@ -964,6 +1014,10 @@ msgstr "Exportar copia de seguridad descifrada"
 #: rolodex.py
 msgid "This will export all entries in plaintext. Continue?"
 msgstr "Esto exportará todas las entradas en texto plano. ¿Continuar?"
+
+#: rolodex.py
+msgid "Delete the file once you no longer need it."
+msgstr "Elimine el archivo cuando ya no lo necesite."
 
 #: rolodex.py
 msgid "Export"
@@ -1335,6 +1389,10 @@ msgid "Restore from Backup"
 msgstr "Restaurar desde una copia de seguridad"
 
 #: rolodex.py
+msgid "Could not restore that backup file."
+msgstr "No se pudo restaurar ese archivo de copia de seguridad."
+
+#: rolodex.py
 msgid "Enter the master password for the backup vault."
 msgstr ""
 "Introduzca la contraseña maestra de la bóveda de la copia de seguridad."
@@ -1360,8 +1418,24 @@ msgid "Could not read that backup file."
 msgstr "No se pudo leer ese archivo de copia de seguridad."
 
 #: rolodex.py
-msgid "Could not restore that backup file."
-msgstr "No se pudo restaurar ese archivo de copia de seguridad."
+msgid "Check a Backup"
+msgstr "Comprobar una copia de seguridad"
+
+#: rolodex.py
+msgid "Check"
+msgstr "Comprobar"
+
+#: rolodex.py
+#, python-brace-format
+msgid "This backup opens. It holds {n} entry."
+msgid_plural "This backup opens. It holds {n} entries."
+msgstr[0] "Esta copia de seguridad se abre. Contiene {n} entrada."
+msgstr[1] "Esta copia de seguridad se abre. Contiene {n} entradas."
+
+#: rolodex.py
+#, python-brace-format
+msgid "An entry in it was last edited on {date}."
+msgstr "La última edición de una entrada fue el {date}."
 
 #: rolodex.py
 msgid "Rename"
@@ -1791,6 +1865,10 @@ msgstr ""
 msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr ""
 "No se pudo guardar este ajuste. Se aplicará hasta que se cierre Tinbox."
+
+#, python-brace-format
+#~ msgid "Its newest entry was changed on {date}."
+#~ msgstr "Su entrada más reciente se modificó el {date}."
 
 #, python-brace-format
 #~ msgid "Delete {names}?"

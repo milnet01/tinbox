@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:07+0200\n"
+"POT-Creation-Date: 2026-12-23 23:19+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -416,6 +416,10 @@ msgstr "ייבוא מקובץ CSV..."
 #: rolodex.py
 msgid "Backup vault..."
 msgstr "גיבוי הכספת..."
+
+#: rolodex.py
+msgid "Check a backup..."
+msgstr "בדיקת גיבוי..."
 
 #: rolodex.py
 msgid "Restore vault from backup..."
@@ -888,6 +892,52 @@ msgstr[0] "יובאה {n} רשומה."
 msgstr[1] "יובאו {n} רשומות."
 
 #: rolodex.py
+#, python-brace-format
+msgid ""
+"“{filename}” is not protected: anyone who can open it can read the passwords "
+"in it. To check your imported entries first, choose Cancel and delete the "
+"file yourself later."
+msgstr "הקובץ „{filename}” אינו מוגן: כל מי שיכול לפתוח אותו יכול לקרוא את הסיסמאות שבו. כדי לבדוק תחילה את הרשומות שיובאו, יש לבחור „ביטול” ולמחוק את הקובץ ידנית מאוחר יותר."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry in it was not imported."
+msgid_plural "{n} entries in it were not imported."
+msgstr[0] "רשומה {n} שבו לא יובאה."
+msgstr[1] "{n} רשומות שבו לא יובאו."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} column in it was not imported."
+msgid_plural "{n} columns in it were not imported."
+msgstr[0] "עמודה {n} שבו לא יובאה."
+msgstr[1] "{n} עמודות שבו לא יובאו."
+
+#: rolodex.py
+msgid "Copies can remain in your backups, and traces on the drive."
+msgstr "ייתכן שיישארו עותקים בגיבויים שלך ועקבות בכונן."
+
+#: rolodex.py
+msgid "Delete the Imported File?"
+msgstr "למחוק את הקובץ שיובא?"
+
+#: rolodex.py
+msgid "Delete File"
+msgstr "מחיקת הקובץ"
+
+#: rolodex.py
+msgid "It has changed since it was imported."
+msgstr "הוא השתנה מאז שיובא."
+
+#: rolodex.py
+msgid "The File Was Not Deleted"
+msgstr "הקובץ לא נמחק"
+
+#: rolodex.py
+msgid "Imported file deleted"
+msgstr "הקובץ שיובא נמחק"
+
+#: rolodex.py
 msgid "Backup vault to..."
 msgstr "גיבוי הכספת אל..."
 
@@ -951,6 +1001,10 @@ msgstr "ייצוא גיבוי מפוענח"
 #: rolodex.py
 msgid "This will export all entries in plaintext. Continue?"
 msgstr "פעולה זו תייצא את כל הרשומות כטקסט גלוי. להמשיך?"
+
+#: rolodex.py
+msgid "Delete the file once you no longer need it."
+msgstr "יש למחוק את הקובץ כשאין בו עוד צורך."
 
 #: rolodex.py
 msgid "Export"
@@ -1316,6 +1370,10 @@ msgid "Restore from Backup"
 msgstr "שחזור מגיבוי"
 
 #: rolodex.py
+msgid "Could not restore that backup file."
+msgstr "לא ניתן לשחזר את קובץ הגיבוי."
+
+#: rolodex.py
 msgid "Enter the master password for the backup vault."
 msgstr "יש להזין את הסיסמה הראשית של כספת הגיבוי."
 
@@ -1340,8 +1398,24 @@ msgid "Could not read that backup file."
 msgstr "לא ניתן לקרוא את קובץ הגיבוי."
 
 #: rolodex.py
-msgid "Could not restore that backup file."
-msgstr "לא ניתן לשחזר את קובץ הגיבוי."
+msgid "Check a Backup"
+msgstr "בדיקת גיבוי"
+
+#: rolodex.py
+msgid "Check"
+msgstr "בדיקה"
+
+#: rolodex.py
+#, python-brace-format
+msgid "This backup opens. It holds {n} entry."
+msgid_plural "This backup opens. It holds {n} entries."
+msgstr[0] "הגיבוי הזה נפתח. יש בו רשומה {n}."
+msgstr[1] "הגיבוי הזה נפתח. יש בו {n} רשומות."
+
+#: rolodex.py
+#, python-brace-format
+msgid "An entry in it was last edited on {date}."
+msgstr "העריכה האחרונה של רשומה בו הייתה בתאריך {date}."
 
 #: rolodex.py
 msgid "Rename"
@@ -1761,6 +1835,10 @@ msgstr "לא ניתן לשמור הגדרה זו. היא תחול עד לנעי�
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "לא ניתן לשמור הגדרה זו. היא תחול עד לסגירת Tinbox."
+
+#, python-brace-format
+#~ msgid "Its newest entry was changed on {date}."
+#~ msgstr "הרשומה החדשה ביותר בו שונתה בתאריך {date}."
 
 #, python-brace-format
 #~ msgid "Delete {names}?"

@@ -2047,6 +2047,147 @@ def test_ROLO0128_the_button_is_on_each_value_that_can_be_read_off(app, tmp_path
     assert tips == [f"Show {label} in large type" for label in ("Username", "TOTP", "2FA code")]
 
 
+# --- Check a backup (ROLO-0136) ------------------------------------------------------------
+
+
+def _check(monkeypatch, path, password=PW):
+    win = FakeMainWindow()
+    win._restore_path = str(path)
+    dlg = rolodex.CheckBackupDialog(win)
+    dlg.pw_entry.set_text(password)
+    monkeypatch.setattr(rolodex.GLib, "idle_add", lambda fn, *a: fn(*a))
+    dlg._try_unlock(password)
+    return dlg
+
+
+def test_ROLO0136_a_good_backup_is_reported_and_not_touched(app, tmp_path, monkeypatch):
+    path = tmp_path / "b.vault"
+    vault, salt = rolodex.create_vault(PW, str(path))
+    for name, day in (("Mail", "2026-03-01"), ("Bank", "2026-05-09")):
+        eid = rolodex.add_entry(vault, name, [])
+        vault["entries"][eid]["modified"] = f"{day}T10:00:00+00:00"
+    rolodex.save_vault(vault, PW, salt, str(path))
+    before = path.read_bytes(), sorted(os.listdir(tmp_path))
+    dlg = _check(monkeypatch, path)
+    assert dlg.status.get_text() == ("This backup opens. It holds 2 entries.\n"
+                                     "An entry in it was last edited on 2026-05-09.")
+    assert not dlg.status.has_css_class("error") and dlg.pw_entry.get_text() == ""
+    assert dlg.main_win.restored is None
+    assert (path.read_bytes(), sorted(os.listdir(tmp_path))) == before
+
+
+def test_ROLO0136_a_backup_that_cannot_be_restored_fails_the_check(app, tmp_path, monkeypatch):
+    path = tmp_path / "b.vault"
+    vault, salt = rolodex.create_vault(PW, str(path))
+    assert _check(monkeypatch, path, "wrong").status.get_text() == "Wrong password for this backup."
+    vault["version"] = rolodex.VAULT_VERSION + 1
+    rolodex.save_vault(vault, PW, salt, str(path))
+    dlg = _check(monkeypatch, path)
+    assert "newer version of Tinbox" in dlg.status.get_text()
+    assert dlg.status.has_css_class("error") and dlg._unlock_btn.get_sensitive()
+    path.write_bytes(b"not a vault")
+    assert _check(monkeypatch, path).status.has_css_class("error")
+
+
+def test_ROLO0136_the_menu_checks_and_only_a_confirmed_restore_restores(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    asked = []
+
+    class Chooser:
+        def set_initial_folder(self, _folder):
+            pass
+
+        def open(self, _parent, _cancel, _done, dialog_class):
+            asked.append(dialog_class)
+    monkeypatch.setattr(rolodex, "make_file_dialog", lambda *_a, **_k: Chooser())
+    win.lookup_action("check-backup").activate(None)
+    win._on_restore_confirmed(None, "cancel")
+    win._on_restore_confirmed(None, "restore")
+    assert asked == [rolodex.CheckBackupDialog, rolodex.RestorePasswordDialog]
+
+
+# --- Delete the imported file (ROLO-0137) --------------------------------------------------
+
+
+def _import_first_of_two(app, tmp_path, monkeypatch, saves=True):
+    """Import one of a file's two entries; returns (window, file, the question asked if any)."""
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    source = tmp_path / "passwords.csv"
+    source.write_text("secret")
+    asked = []
+    monkeypatch.setattr(win, "_toast", lambda *_a: None)
+    monkeypatch.setattr(win, "_confirm_destructive", lambda *a: asked.append(a))
+    if not saves:
+        monkeypatch.setattr(win, "_save", lambda: False)
+    win._note_import_source(str(source))
+    dlg = rolodex.ImportPreviewDialog(
+        win, [{"name": n, "fields": [], "notes": ""} for n in ("New1", "New2")], str(source), 3)
+    dlg.checks[1][0].set_active(False)
+    dlg._on_import(None)
+    return win, source, asked
+
+
+def test_ROLO0137_an_import_offers_to_delete_its_file_and_asks_first(app, tmp_path, monkeypatch):
+    win, source, [question] = _import_first_of_two(app, tmp_path, monkeypatch)
+    _heading, body, action, _label, respond, *payload = question
+    assert "passwords.csv" in body and "1 entry in it was not imported." in body
+    assert "3 columns in it were not imported." in body
+    respond(None, "cancel", *payload)
+    assert source.exists()
+    respond(None, action, *payload)
+    assert not source.exists()
+
+
+def test_ROLO0137_a_link_is_followed_to_the_file_with_the_passwords(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    source, link = tmp_path / "real.csv", tmp_path / "link.csv"
+    source.write_text("secret")
+    link.symlink_to(source)
+    win._note_import_source(str(link))
+    win._on_delete_imported(None, "delete", *win._import_source)
+    assert not source.exists()
+
+
+def test_ROLO0137_a_file_replaced_since_it_was_read_is_kept(app, tmp_path, monkeypatch):
+    win, source, [question] = _import_first_of_two(app, tmp_path, monkeypatch)
+    said = []
+    monkeypatch.setattr(win, "_show_message", lambda *a: said.append(a))
+    source.write_text("a newer export")
+    question[4](None, "delete", *question[5:])
+    assert source.exists()
+    assert said == [("The File Was Not Deleted", "It has changed since it was imported.")]
+
+
+def test_ROLO0137_skipped_columns_reach_the_preview(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    shown = []
+    monkeypatch.setattr(rolodex.ImportPreviewDialog, "present", lambda self, _p: shown.append(self))
+    dlg = rolodex.CsvMappingDialog(win, ["Name", "Password"], [["Mail", "pw"]], "/x.csv")
+    dlg.combos[1].set_selected(rolodex.CSV_MAPPING_TARGETS.index("skip"))
+    dlg._on_continue(None)
+    assert shown[0].skipped_columns == 1
+
+
+def test_ROLO0137_a_failed_save_keeps_the_only_copy_out_of_reach(app, tmp_path, monkeypatch):
+    _win, source, asked = _import_first_of_two(app, tmp_path, monkeypatch, saves=False)
+    assert asked == [] and source.exists()
+
+
+def test_ROLO0137_a_file_that_cannot_be_deleted_is_reported(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    said = []
+    monkeypatch.setattr(win, "_show_message", lambda *a: said.append(a))
+    source = tmp_path / "a.csv"
+    source.write_text("secret")
+    win._note_import_source(str(source))
+
+    def refuse(_path):
+        raise PermissionError(13, "Permission denied")
+    monkeypatch.setattr(rolodex.os, "remove", refuse)
+    win._on_delete_imported(None, "delete", *win._import_source)
+    assert said == [("The File Was Not Deleted", "Permission denied")]
+
+
 # --- Security times in Preferences (ROLO-0130) --------------------------------------------
 
 
@@ -2225,6 +2366,7 @@ def test_ROLO0129_every_dialog_fits_a_narrow_window(app, tmp_path, monkeypatch, 
         "csv": lambda: rolodex.CsvMappingDialog(win, ["Service", "user", "password"], [row], "a"),
         "password": lambda: rolodex.ChangePasswordDialog(win),
         "restore": lambda: rolodex.RestorePasswordDialog(win),
+        "check backup": lambda: rolodex.CheckBackupDialog(win),
         "categories": lambda: rolodex.ManageCategoriesDialog(win),
         "large type": lambda: rolodex.LargeTypeDialog("Password", "a1#" * 40),
         "bin": lambda: rolodex.RecycleBinDialog(win),

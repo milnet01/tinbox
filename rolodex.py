@@ -3852,6 +3852,7 @@ class MainWindow(Adw.ApplicationWindow):
         menu.append(_("Import from text file..."), "win.import")
         menu.append(_("Import from CSV file..."), "win.import-csv")
         menu.append(_("Backup vault..."), "win.backup")
+        menu.append(_("Check a backup..."), "win.check-backup")
         menu.append(_("Restore vault from backup..."), "win.restore")
         menu.append(_("Export (decrypted plaintext)..."), "win.export")
         menu.append(_("Export as CSV (decrypted)..."), "win.export-csv")
@@ -3876,6 +3877,7 @@ class MainWindow(Adw.ApplicationWindow):
             ("import", self._on_import),
             ("import-csv", self._on_import_csv),
             ("backup", self._on_backup),
+            ("check-backup", self._choose_backup),
             ("restore", self._on_restore),
             ("export", self._on_export),
             ("export-csv", self._on_export_csv),
@@ -5388,6 +5390,7 @@ class MainWindow(Adw.ApplicationWindow):
             return  # the idle lock fired while the file dialog held the input grab
 
         try:
+            self._note_import_source(filepath)
             parsed = parse_text_file(filepath)
         except (OSError, UnicodeDecodeError, ValueError) as e:
             self._show_message(_("Import Error"), str(e))
@@ -5434,6 +5437,7 @@ class MainWindow(Adw.ApplicationWindow):
             return  # no local path, or the idle lock fired while the dialog was open
 
         try:
+            self._note_import_source(filepath)
             header, rows = read_csv_file(filepath)
         except (OSError, UnicodeDecodeError, ValueError) as e:
             self._show_message(_("Import Error"), str(e))
@@ -5448,18 +5452,61 @@ class MainWindow(Adw.ApplicationWindow):
         ImportPreviewDialog(self, csv_rows_to_entries(fmt, header, rows), filepath).present(self)
 
     def _finish_import(self, parsed, category=""):
+        """Add the entries; whether they were saved."""
         if self.vault is None:
-            return  # locked while the preview dialog was open
+            return False  # locked while the preview dialog was open
         if category and category not in self.vault["categories"]:
             category = ""  # deleted while the preview was open; None (from the file) passes
         # The preview hands over exactly the rows the user ticked, duplicates included, so
         # nothing is skipped here: a ticked row that did not import was ROLO-0047.
         imported, _skipped = import_entries(self.vault, parsed, skip_duplicates=False,
                                             category=category)
-        self._save()
+        saved = self._save()
         self._refresh_list()
         self._toast(ngettext("Imported {n} entry.", "Imported {n} entries.",
                              imported).format(n=imported))
+        return saved
+
+    def _note_import_source(self, path):
+        """Remember which file, in which state, is about to be read: only that may be deleted."""
+        real = os.path.realpath(path)  # the file itself, not a link to it
+        self._import_source = (real, vault_fingerprint(real))
+
+    def _offer_to_delete(self, left_out, skipped_columns):
+        """After an import, offer to delete its file: it holds every password in plain text
+        (ROLO-0137). *left_out* is how many of its entries the user did not tick, and
+        *skipped_columns* how many of a CSV's columns they chose not to import."""
+        path, seen = self._import_source
+        body = _("“{filename}” is not protected: anyone who can open it can read the passwords in "
+                 "it. To check your imported entries first, choose Cancel and delete the file "
+                 "yourself later.").format(filename=os.path.basename(path))
+        if left_out:
+            body += "\n\n" + ngettext("{n} entry in it was not imported.",
+                                      "{n} entries in it were not imported.",
+                                      left_out).format(n=left_out)
+        if skipped_columns:
+            body += "\n\n" + ngettext("{n} column in it was not imported.",
+                                      "{n} columns in it were not imported.",
+                                      skipped_columns).format(n=skipped_columns)
+        body += "\n\n" + _("Copies can remain in your backups, and traces on the drive.")
+        self._confirm_destructive(_("Delete the Imported File?"), body, "delete",
+                                  _("Delete File"), self._on_delete_imported, path, seen)
+
+    def _on_delete_imported(self, _dialog, response, path, seen):
+        if response != "delete":
+            return
+        problem = None
+        try:
+            if vault_fingerprint(path) == seen:
+                os.remove(path)
+            else:
+                problem = _("It has changed since it was imported.")
+        except OSError as exc:
+            problem = exc.strerror or str(exc)
+        if problem:
+            self._show_message(_("The File Was Not Deleted"), problem)
+        else:
+            self._toast(_("Imported file deleted"))
 
     # ------------------------------------------------------------------
     # Backup (encrypted copy)
@@ -5512,15 +5559,19 @@ class MainWindow(Adw.ApplicationWindow):
         )
 
     def _on_restore_confirmed(self, dialog, response):
-        if response != "restore":
-            return
+        if response == "restore":
+            self._choose_backup(dialog_class=RestorePasswordDialog)
+
+    def _choose_backup(self, *_args, dialog_class=None):
+        """Pick a backup file, then ask for its password: to check that it opens (ROLO-0136),
+        or in the *dialog_class* given."""
         chooser = make_file_dialog(_("Select vault backup"), _("Vault files"), pattern="*.vault")
         auto = os.path.join(os.path.dirname(os.path.abspath(self.vault_path)), AUTO_BACKUP_DIR)
         if os.path.isdir(auto):
             chooser.set_initial_folder(Gio.File.new_for_path(auto))
-        chooser.open(self, None, self._on_restore_file_chosen)
+        chooser.open(self, None, self._on_backup_chosen, dialog_class or CheckBackupDialog)
 
-    def _on_restore_file_chosen(self, chooser, result):
+    def _on_backup_chosen(self, chooser, result, dialog_class):
         try:
             gfile = chooser.open_finish(result)
         except GLib.Error:
@@ -5532,8 +5583,7 @@ class MainWindow(Adw.ApplicationWindow):
             return  # the idle lock fired while the file dialog held the input grab
         # Prompt for the backup's master password
         self._restore_path = filepath
-        pw_dialog = RestorePasswordDialog(self)
-        pw_dialog.present(self)
+        dialog_class(self).present(self)
 
     def _finish_restore(self, vault, salt, password, key):
         if self.vault is None:
@@ -5574,7 +5624,8 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _on_export(self, *_args):
         self._confirm_destructive(_("Export decrypted backup"),
-                                  _("This will export all entries in plaintext. Continue?"),
+                                  _("This will export all entries in plaintext. Continue?")
+                                  + "\n\n" + _("Delete the file once you no longer need it."),
                                   "export", _("Export"), self._on_export_confirmed,
                                   "txt", self._on_export_file_chosen)
 
@@ -5587,6 +5638,7 @@ class MainWindow(Adw.ApplicationWindow):
         else:
             body = _("This will export all entries to an unencrypted CSV file. Anyone who can "
                      "read the file can read every password. Continue?")
+        body += "\n\n" + _("Delete the file once you no longer need it.")
         self._confirm_destructive(_("Export as CSV"), body, "export", _("Export"),
                                   self._on_export_confirmed, "csv", self._on_export_csv_file_chosen)
 
@@ -6378,8 +6430,9 @@ class AddEditDialog(Adw.Dialog):
 
 
 class ImportPreviewDialog(Adw.Dialog):
-    def __init__(self, main_win, parsed, filepath):
+    def __init__(self, main_win, parsed, filepath, skipped_columns=0):
         super().__init__()
+        self.skipped_columns = skipped_columns
         self.main_win = main_win
         self.parsed = parsed
         self.filepath = filepath
@@ -6479,8 +6532,10 @@ class ImportPreviewDialog(Adw.Dialog):
             self.status.set_text(_("Tick at least one entry to import."))  # ROLO-0070
             self.status.set_visible(True)
             return
-        self.main_win._finish_import(selected, self.choices[self.cat_row.get_selected()])
+        saved = self.main_win._finish_import(selected, self.choices[self.cat_row.get_selected()])
         self.close()
+        if saved:
+            self.main_win._offer_to_delete(len(self.parsed) - len(selected), self.skipped_columns)
 
 
 class CsvMappingDialog(Adw.Dialog):
@@ -6550,7 +6605,8 @@ class CsvMappingDialog(Adw.Dialog):
             return
         entries = entries_from_mapping(self.header, self.rows, self.mapping())
         self.close()
-        ImportPreviewDialog(self.main_win, entries, self.filepath).present(self.main_win)
+        ImportPreviewDialog(self.main_win, entries, self.filepath,
+                            self.mapping().count("skip")).present(self.main_win)
 
 
 # --------------------------------------------------------------------------
@@ -6636,14 +6692,18 @@ class ChangePasswordDialog(Adw.Dialog):
 
 
 class RestorePasswordDialog(Adw.Dialog):
+    TITLE = _("Restore from Backup")
+    ACTION = _("Restore")
+    FAILED = _("Could not restore that backup file.")
+
     def __init__(self, main_win):
         super().__init__()
         self.main_win = main_win
 
         header, clamp = make_dialog_scaffold(
-            self, _("Restore from Backup"), width=460, height=-1, clamp_max=340, margin=24, cancel=True)
+            self, self.TITLE, width=460, height=-1, clamp_max=340, margin=24, cancel=True)
 
-        unlock_btn = Gtk.Button(label=_("Restore"), can_shrink=True)
+        unlock_btn = Gtk.Button(label=self.ACTION, can_shrink=True)
         unlock_btn.add_css_class("suggested-action")
         unlock_btn.connect("clicked", self._on_unlock)
         self._unlock_btn = unlock_btn
@@ -6700,7 +6760,7 @@ class RestorePasswordDialog(Adw.Dialog):
             # place to print it (ROLO-0072).
             GLib.idle_add(self._unlock_fail, _("Could not read that backup file."))
         except Exception:  # noqa: BLE001 - anything else would leave the dialog on "Decrypting..."
-            GLib.idle_add(self._unlock_fail, _("Could not restore that backup file."))
+            GLib.idle_add(self._unlock_fail, self.FAILED)
 
     def _unlock_ok(self, vault, salt, pw, key):
         # The KDF runs on a background thread and Cancel/Esc only closes this dialog -- it does
@@ -6714,9 +6774,39 @@ class RestorePasswordDialog(Adw.Dialog):
 
     def _unlock_fail(self, msg):
         self._unlock_btn.set_sensitive(True)
-        self._unlock_btn.set_label(_("Restore"))
+        self._unlock_btn.set_label(self.ACTION)
         self.status.set_text(msg)
         self.status.set_visible(True)
+
+
+class CheckBackupDialog(RestorePasswordDialog):
+    """Say whether a backup opens and what it holds, changing neither it nor the live vault
+    (ROLO-0136)."""
+
+    TITLE = _("Check a Backup")
+    ACTION = _("Check")
+    FAILED = _("Could not read that backup file.")
+
+    def _unlock_ok(self, vault, _salt, _pw, _key):
+        self.pw_entry.set_text("")
+        try:
+            migrate_vault(vault)  # a restore does this too, so a backup it refuses fails here
+        except ValueError as exc:
+            self._unlock_fail(str(exc))
+            return
+        n = len(vault["entries"])
+        text = ngettext("This backup opens. It holds {n} entry.",
+                        "This backup opens. It holds {n} entries.", n).format(n=n)
+        newest = max((str(e.get("modified", "")) for e in vault["entries"].values()), default="")
+        if newest:
+            text += "\n" + _("An entry in it was last edited on {date}.").format(date=newest[:10])
+        self._unlock_btn.set_label(self.ACTION)  # the check is done, so this stays insensitive
+        self.pw_entry.set_sensitive(False)
+        self.status.remove_css_class("error")
+        self.status.set_text(text)
+        self.status.set_visible(True)
+        self.status.set_focusable(True)  # so a screen reader says it
+        self.status.grab_focus()
 
 
 # --------------------------------------------------------------------------
