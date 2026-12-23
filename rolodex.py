@@ -1222,6 +1222,18 @@ def add_entry(vault: dict, name: str, fields: list[dict], notes: str = "", categ
     return entry_id
 
 
+def duplicate_entry(vault: dict, entry_id: str) -> str:
+    """Add a copy of an entry and return its id (ROLO-0133). The copy is a new entry: its own
+    stamps, not pinned, and none of the original's earlier versions."""
+    entry = copy.deepcopy(vault["entries"][entry_id])
+    # Translators: the name given to a copy of an entry.
+    new_id = add_entry(vault, _("{name} (copy)").format(name=entry["name"]), entry["fields"],
+                       entry["notes"], entry["category"])
+    for part in ("tags", "expires", "attachments"):
+        vault["entries"][new_id][part] = entry[part]
+    return new_id
+
+
 def update_entry(vault: dict, entry_id: str, name: str | None = None,
                  fields: list[dict] | None = None, notes: str | None = None,
                  category: str | None = None) -> None:
@@ -3901,6 +3913,7 @@ class MainWindow(Adw.ApplicationWindow):
             ("copy-url", self._copy_url, ["<Control>u"]),
             ("open-url", self._open_first_url, ["<Control>o"]),
             ("edit", self._edit_current, ["<Control>e"]),
+            ("duplicate", self._duplicate_current, ["<Control>d"]),
             ("shortcuts", self._show_shortcuts, ["<Control>question"]),
             ("preferences", self._on_preferences, ["<Control>comma"]),
         ]:
@@ -4514,6 +4527,9 @@ class MainWindow(Adw.ApplicationWindow):
                 open_btn.connect("clicked", lambda _b, u=url: self._open_url(u))
                 row.add_suffix(open_btn)
 
+            if 0 < len(field["value"]) <= LARGE_TYPE_MAX:
+                row.add_suffix(self._large_type_button(field["label"], field["value"]))
+
             # Copy button
             copy_btn = Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER,
                                   tooltip_text=_("Copy {label}").format(label=field["label"]))
@@ -4612,6 +4628,14 @@ class MainWindow(Adw.ApplicationWindow):
             self._show_detail(self._current_entry_id)  # add the warning to rows already drawn
         return False
 
+    def _large_type_button(self, label, value="", totp_cfg=None):
+        name = _("Show {label} in large type").format(label=label)
+        btn = a11y_label(Gtk.Button(icon_name="zoom-in-symbolic", tooltip_text=name,
+                                    valign=Gtk.Align.CENTER), name)
+        btn.add_css_class("flat")
+        btn.connect("clicked", lambda _b: LargeTypeDialog(label, value, totp_cfg).present(self))
+        return btn
+
     def _build_totp_row(self, cfg):
         """A 'Code' row: grouped live digits, a depleting ring, seconds left, and copy."""
         state = {"code": "", "fraction": 1.0}
@@ -4647,6 +4671,7 @@ class MainWindow(Adw.ApplicationWindow):
         countdown.append(rem_label)
         row.add_suffix(wrapping_line(code_label, countdown, spacing=6, valign=Gtk.Align.CENTER))
 
+        row.add_suffix(self._large_type_button(_("2FA code"), totp_cfg=cfg))
         copy_btn = a11y_label(Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER,
                                          tooltip_text=_("Copy 2FA code")), _("Copy 2FA code"))
         copy_btn.add_css_class("flat")
@@ -5031,6 +5056,16 @@ class MainWindow(Adw.ApplicationWindow):
     def _edit_current(self, *_args):
         if self._shortcut_entry() is not None:
             self._on_edit(None, self._current_entry_id)
+
+    def _duplicate_current(self, *_args):
+        if self._shortcut_entry() is not None:
+            self._duplicate(self._current_entry_id)
+
+    def _duplicate(self, entry_id):
+        new_id = duplicate_entry(self.vault, entry_id)
+        self._save()
+        self._refresh_list(select_id=new_id)
+        self._toast(_('Added "{name}"').format(name=self.vault["entries"][new_id]["name"]))
 
     def _open_url(self, url):
         """Hand *url*, which web_url() has passed, to the desktop's browser (ROLO-0131)."""
@@ -5690,24 +5725,19 @@ class MainWindow(Adw.ApplicationWindow):
         return False
 
     def _attach_entry_context_menu(self, entry_row):
-        """Attach a right-click context menu with 'Move to...' to an EntryRow."""
-        categories = self.vault.get("categories", [])
-        if not categories:
-            return
+        """Attach a right-click menu, Duplicate and "Move to...", to an EntryRow."""
         gesture = Gtk.GestureClick(button=3)
         gesture.connect("pressed", self._on_entry_right_click, entry_row)
         entry_row.add_controller(gesture)
 
     def _on_entry_right_click(self, gesture, n_press, x, y, entry_row):
-        categories = self.vault.get("categories", [])
-        if not categories:
-            return
         entry = self.vault["entries"].get(entry_row.entry_id)
         if not entry:
             return
         popover = self._category_menu(
             entry_row, entry.get("category", ""),
-            lambda cat: self._move_entry_to_category(entry_row.entry_id, cat))
+            lambda cat: self._move_entry_to_category(entry_row.entry_id, cat),
+            on_duplicate=lambda: self._duplicate(entry_row.entry_id))
         rect = Gdk.Rectangle()
         rect.x = int(x)
         rect.y = int(y)
@@ -5721,12 +5751,27 @@ class MainWindow(Adw.ApplicationWindow):
         entry_row.connect("destroy", lambda _r, p=popover: p.unparent() if p.get_parent() else None)
         popover.popup()
 
-    def _category_menu(self, parent, current_cat, on_pick):
+    def _category_menu(self, parent, current_cat, on_pick, on_duplicate=None):
         """A "Move to..." popover on *parent* listing Uncategorised and every category except
-        *current_cat* (None lists them all). Picking one closes it and calls on_pick(category)."""
+        *current_cat* (None lists them all). Picking one closes it and calls on_pick(category).
+        *on_duplicate* adds a Duplicate button on top, which is all a vault with no categories
+        gets."""
         popover = Gtk.Popover()
         popover.set_parent(parent)
+        popover.connect("closed", lambda p: p.unparent())
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        popover.set_child(vbox)
+        if on_duplicate is not None:
+            def duplicate(_btn):
+                popover.popdown()
+                on_duplicate()
+            dup_btn = Gtk.Button(label=_("Duplicate"))
+            dup_btn.add_css_class("flat")
+            dup_btn.connect("clicked", duplicate)
+            vbox.append(dup_btn)
+            if not self.vault["categories"]:
+                return popover
+            vbox.append(Gtk.Separator())
         header = Gtk.Label(label=_("Move to..."), xalign=0)
         header.add_css_class("heading")
         header.set_margin_top(6)
@@ -5748,8 +5793,6 @@ class MainWindow(Adw.ApplicationWindow):
                 btn.add_css_class("flat")
                 btn.connect("clicked", make_handler(cat))
                 vbox.append(btn)
-        popover.set_child(vbox)
-        popover.connect("closed", lambda p: p.unparent())
         return popover
 
     # ------------------------------------------------------------------
@@ -7164,6 +7207,25 @@ window.background {
     letter-spacing: 2px;
 }
 
+/* Large type (ROLO-0128): the line under a character says digit or symbol without colour */
+.large-char {
+    font-family: monospace;
+    font-size: 2.6em;
+    font-weight: 700;
+    padding: 0 8px;
+    border-bottom: 4px solid transparent;
+}
+
+.large-digit {
+    color: @rolo_accent_text;
+    border-bottom: 4px solid @rolo_accent;
+}
+
+.large-symbol {
+    color: @rolo_revealed;
+    border-bottom: 4px dashed @rolo_revealed;
+}
+
 /* Revealed sensitive value */
 .field-revealed-sensitive {
     color: @rolo_revealed;
@@ -7449,6 +7511,84 @@ class RecycleBinDialog(Adw.Dialog):
         self._rebuild()
 
 
+LARGE_TYPE_MAX = 128  # characters; each is a widget, and a longer value is no longer read off
+
+
+class LargeTypeDialog(Adw.Dialog):
+    """One value in large, numbered characters, to read or type elsewhere (ROLO-0128). With
+    *totp_cfg* it shows that 2FA seed's live code instead of *value*. A digit has a solid line
+    under it and a symbol a dashed one, so neither is told apart by colour alone."""
+
+    def __init__(self, label, value="", totp_cfg=None):
+        super().__init__()
+        self._cfg = totp_cfg
+        self._shown = None
+        self._tick_id = None
+        _header, clamp = make_dialog_scaffold(
+            self, label, width=560, height=-1, clamp_max=540, margin=16)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        self.cells = wrapping_line(max_children_per_line=16)
+        self.cells.set_direction(Gtk.TextDirection.LTR)  # position 1 is on the left, always
+        body.append(self.cells)
+        legend = wrapping_line(self._cell("0", _("Digit")), self._cell("#", _("Symbol")), spacing=16)
+        body.append(legend)
+        self.remaining = Gtk.Label(xalign=0, visible=totp_cfg is not None)
+        body.append(self.remaining)
+        clamp.set_child(body)
+        self.connect("closed", self._on_closed)
+        if totp_cfg is None:
+            self._show(value)
+        else:
+            self._tick()
+            self._tick_id = GLib.timeout_add_seconds(1, self._tick)
+
+    @staticmethod
+    def _cell(char, caption):
+        cell = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        big = Gtk.Label(label=char)
+        if char == " ":
+            big.set_label("\N{OPEN BOX}")
+            a11y_label(big, _("Space"))
+        elif not char.isprintable():  # a tab or another character that draws nothing
+            big.set_label(f"U+{ord(char):04X}")
+        big.add_css_class("large-char")
+        if char.isdigit():
+            big.add_css_class("large-digit")
+        elif not char.isalpha():
+            big.add_css_class("large-symbol")
+        cell.append(big)
+        small = Gtk.Label(label=caption)
+        small.add_css_class("caption")
+        cell.append(small)
+        return cell
+
+    def _show(self, value):
+        if value == self._shown:
+            return
+        self._shown = value
+        self.cells.remove_all()
+        for i, char in enumerate(value, 1):
+            # Focusable, so the arrow keys step through a long value and scroll it, and a screen
+            # reader says one character at a time.
+            self.cells.append(a11y_label(Gtk.FlowBoxChild(child=self._cell(char, str(i))),
+                                         f"{i}: {_('Space') if char == ' ' else char}"))
+
+    def _tick(self):
+        now, cfg = time.time(), self._cfg
+        self._show(totp_code(cfg["secret"], now, cfg["digits"], cfg["period"], cfg["algorithm"]))
+        n = totp_remaining(now, cfg["period"])
+        self.remaining.set_text(ngettext("Changes in {n} second", "Changes in {n} seconds", n).format(n=n))
+        return True  # repeat until _on_closed
+
+    def _on_closed(self, *_args):
+        """Stop the clock and drop the value, a lock included."""
+        if self._tick_id is not None:
+            GLib.source_remove(self._tick_id)
+            self._tick_id = None
+        self._cfg = self._shown = None
+        self.cells.remove_all()
+
+
 class HistoryDialog(Adw.Dialog):
     """An entry's earlier versions, newest first, each with its fields and Restore, plus Clear
     History (ROLO-0118). The detail pane offers it only while the entry has a version."""
@@ -7703,6 +7843,7 @@ class ShortcutsDialog(Adw.Dialog):
         ("<Control>u", _("Copy web address")),
         ("<Control>o", _("Open web address")),
         ("<Control>e", _("Edit entry")),
+        ("<Control>d", _("Duplicate entry")),
         ("<Control>l", _("Lock vault")),
         ("Escape", _("Clear search")),
         ("<Control>a", _("Select every entry in the list")),

@@ -40,7 +40,9 @@ your machine. It runs on Linux, Windows, and macOS.
   (not in the Flatpak version). Save an entry you are editing first: a lock drops unsaved typing.
 - **Quick to use.** Open a web address in your browser with the button beside it. Common jobs
   have shortcuts, such as `Ctrl+B` to copy the username, `Ctrl+T` for the 2FA code and
-  `Ctrl+E` to edit; `Ctrl+?` lists them all.
+  `Ctrl+E` to edit; `Ctrl+?` lists them all. `Ctrl+D`, or a right-click, duplicates an entry.
+- **Large type.** Show a password or code in big, numbered characters, with digits and symbols
+  underlined differently, so it is easy to read or type on another device.
 - **Import your existing list** from a plain text file, or from a CSV file that Bitwarden,
   KeePassXC, Chrome, Edge, Brave, Firefox or 1Password exported — with a preview and a
   skip-duplicates step.

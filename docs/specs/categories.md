@@ -56,7 +56,7 @@ Retroactive spec for category grouping (`add_category`, `rename_category`, `dele
 ### Moving entries
 
 - **INV-11** An entry can be moved to a category by dragging its row onto a category header, or
-  via the right-click "Move to…" context menu (only present when categories exist).
+  via the right-click context menu's "Move to…" part (only present when categories exist).
 - **INV-12** Moving an entry sets its `category`, updates `modified`, saves the vault, and
   refreshes; the "Move to…" menu omits the entry's current category and offers "Uncategorised"
   only when the entry is currently in a category.

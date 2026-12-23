@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 22:54+0200\n"
+"POT-Creation-Date: 2026-12-23 23:07+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -109,6 +109,12 @@ msgstr "Buena"
 #: rolodex.py
 msgid "Strong"
 msgstr "Fuerte"
+
+#. Translators: the name given to a copy of an entry.
+#: rolodex.py
+#, python-brace-format
+msgid "{name} (copy)"
+msgstr "{name} (copia)"
 
 #: rolodex.py
 #, python-brace-format
@@ -627,6 +633,11 @@ msgstr[0] "{n} versión anterior"
 msgstr[1] "{n} versiones anteriores"
 
 #: rolodex.py
+#, python-brace-format
+msgid "Show {label} in large type"
+msgstr "Mostrar {label} en letra grande"
+
+#: rolodex.py
 msgid "Code"
 msgstr "Código"
 
@@ -639,12 +650,12 @@ msgstr ""
 "rechazarse. Active la hora automática en la configuración del sistema."
 
 #: rolodex.py
-msgid "Copy 2FA code"
-msgstr "Copiar código 2FA"
-
-#: rolodex.py
 msgid "2FA code"
 msgstr "Código 2FA"
+
+#: rolodex.py
+msgid "Copy 2FA code"
+msgstr "Copiar código 2FA"
 
 #. Translators: seconds left before a 2FA code changes; "s" abbreviates "seconds".
 #: rolodex.py
@@ -757,6 +768,11 @@ msgid "No web address starting with http:// or https://"
 msgstr "No hay ninguna dirección web que empiece por http:// o https://"
 
 #: rolodex.py
+#, python-brace-format
+msgid "Added \"{name}\""
+msgstr "Se añadió \"{name}\""
+
+#: rolodex.py
 msgid "Could not open the web address"
 msgstr "No se pudo abrir la dirección web"
 
@@ -829,11 +845,6 @@ msgstr[1] "{n} entradas restauradas"
 #: rolodex.py
 msgid "Add Entry"
 msgstr "Añadir entrada"
-
-#: rolodex.py
-#, python-brace-format
-msgid "Added \"{name}\""
-msgstr "Se añadió \"{name}\""
 
 #: rolodex.py
 msgid "Edit Entry"
@@ -1025,6 +1036,10 @@ msgstr ""
 #: rolodex.py
 msgid "Master password changed"
 msgstr "Contraseña maestra cambiada"
+
+#: rolodex.py
+msgid "Duplicate"
+msgstr "Duplicar"
 
 #: rolodex.py
 msgid "Move to..."
@@ -1534,6 +1549,21 @@ msgstr[0] "{n} entrada eliminada para siempre"
 msgstr[1] "{n} entradas eliminadas para siempre"
 
 #: rolodex.py
+msgid "Digit"
+msgstr "Cifra"
+
+#: rolodex.py
+msgid "Symbol"
+msgstr "Símbolo"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Changes in {n} second"
+msgid_plural "Changes in {n} seconds"
+msgstr[0] "Cambia en {n} segundo"
+msgstr[1] "Cambia en {n} segundos"
+
+#: rolodex.py
 msgid "Earlier Versions"
 msgstr "Versiones anteriores"
 
@@ -1659,6 +1689,10 @@ msgstr "Abrir la dirección web"
 #: rolodex.py
 msgid "Edit entry"
 msgstr "Editar la entrada"
+
+#: rolodex.py
+msgid "Duplicate entry"
+msgstr "Duplicar la entrada"
 
 #: rolodex.py
 msgid "Clear search"

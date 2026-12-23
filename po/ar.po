@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 22:54+0200\n"
+"POT-Creation-Date: 2026-12-23 23:07+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -106,6 +106,12 @@ msgstr "جيدة"
 #: rolodex.py
 msgid "Strong"
 msgstr "قوية"
+
+#. Translators: the name given to a copy of an entry.
+#: rolodex.py
+#, python-brace-format
+msgid "{name} (copy)"
+msgstr "{name} (نسخة)"
 
 #: rolodex.py
 #, python-brace-format
@@ -656,6 +662,11 @@ msgstr[4] "{n} إصدارًا سابقًا"
 msgstr[5] "{n} إصدار سابق"
 
 #: rolodex.py
+#, python-brace-format
+msgid "Show {label} in large type"
+msgstr "عرض {label} بخط كبير"
+
+#: rolodex.py
 msgid "Code"
 msgstr "الرمز"
 
@@ -668,12 +679,12 @@ msgstr ""
 "إعدادات النظام."
 
 #: rolodex.py
-msgid "Copy 2FA code"
-msgstr "نسخ رمز 2FA"
-
-#: rolodex.py
 msgid "2FA code"
 msgstr "رمز 2FA"
+
+#: rolodex.py
+msgid "Copy 2FA code"
+msgstr "نسخ رمز 2FA"
 
 #. Translators: seconds left before a 2FA code changes; "s" abbreviates "seconds".
 #: rolodex.py
@@ -781,6 +792,11 @@ msgid "No web address starting with http:// or https://"
 msgstr "لا يوجد عنوان ويب يبدأ بـ http:// أو https://"
 
 #: rolodex.py
+#, python-brace-format
+msgid "Added \"{name}\""
+msgstr "أُضيف «{name}»"
+
+#: rolodex.py
 msgid "Could not open the web address"
 msgstr "تعذّر فتح عنوان الويب"
 
@@ -873,11 +889,6 @@ msgstr[5] "استُعيد {n} إدخال"
 #: rolodex.py
 msgid "Add Entry"
 msgstr "إضافة مدخل"
-
-#: rolodex.py
-#, python-brace-format
-msgid "Added \"{name}\""
-msgstr "أُضيف «{name}»"
 
 #: rolodex.py
 msgid "Edit Entry"
@@ -1075,6 +1086,10 @@ msgstr ""
 #: rolodex.py
 msgid "Master password changed"
 msgstr "تغيّرت كلمة المرور الرئيسية"
+
+#: rolodex.py
+msgid "Duplicate"
+msgstr "تكرار"
 
 #: rolodex.py
 msgid "Move to..."
@@ -1605,6 +1620,25 @@ msgstr[4] "حُذف {n} مدخلًا نهائيًا"
 msgstr[5] "حُذف {n} مدخل نهائيًا"
 
 #: rolodex.py
+msgid "Digit"
+msgstr "رقم"
+
+#: rolodex.py
+msgid "Symbol"
+msgstr "رمز"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Changes in {n} second"
+msgid_plural "Changes in {n} seconds"
+msgstr[0] "يتغيّر خلال {n} ثانية"
+msgstr[1] "يتغيّر خلال {n} ثانية"
+msgstr[2] "يتغيّر خلال {n} ثانيتين"
+msgstr[3] "يتغيّر خلال {n} ثوانٍ"
+msgstr[4] "يتغيّر خلال {n} ثانية"
+msgstr[5] "يتغيّر خلال {n} ثانية"
+
+#: rolodex.py
 msgid "Earlier Versions"
 msgstr "الإصدارات السابقة"
 
@@ -1744,6 +1778,10 @@ msgstr "فتح عنوان الويب"
 #: rolodex.py
 msgid "Edit entry"
 msgstr "تحرير المدخل"
+
+#: rolodex.py
+msgid "Duplicate entry"
+msgstr "تكرار المدخل"
 
 #: rolodex.py
 msgid "Clear search"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:02+0200\n"
+"POT-Creation-Date: 2026-12-23 23:12+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -104,6 +104,12 @@ msgstr ""
 
 #: rolodex.py
 msgid "Strong"
+msgstr ""
+
+#. Translators: the name given to a copy of an entry.
+#: rolodex.py
+#, python-brace-format
+msgid "{name} (copy)"
 msgstr ""
 
 #: rolodex.py
@@ -610,6 +616,11 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: rolodex.py
+#, python-brace-format
+msgid "Show {label} in large type"
+msgstr ""
+
+#: rolodex.py
 msgid "Code"
 msgstr ""
 
@@ -620,11 +631,11 @@ msgid ""
 msgstr ""
 
 #: rolodex.py
-msgid "Copy 2FA code"
+msgid "2FA code"
 msgstr ""
 
 #: rolodex.py
-msgid "2FA code"
+msgid "Copy 2FA code"
 msgstr ""
 
 #. Translators: seconds left before a 2FA code changes; "s" abbreviates "seconds".
@@ -729,6 +740,11 @@ msgid "No web address starting with http:// or https://"
 msgstr ""
 
 #: rolodex.py
+#, python-brace-format
+msgid "Added \"{name}\""
+msgstr ""
+
+#: rolodex.py
 msgid "Could not open the web address"
 msgstr ""
 
@@ -800,11 +816,6 @@ msgstr[1] ""
 
 #: rolodex.py
 msgid "Add Entry"
-msgstr ""
-
-#: rolodex.py
-#, python-brace-format
-msgid "Added \"{name}\""
 msgstr ""
 
 #: rolodex.py
@@ -979,6 +990,10 @@ msgstr ""
 
 #: rolodex.py
 msgid "Master password changed"
+msgstr ""
+
+#: rolodex.py
+msgid "Duplicate"
 msgstr ""
 
 #: rolodex.py
@@ -1484,6 +1499,21 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: rolodex.py
+msgid "Digit"
+msgstr ""
+
+#: rolodex.py
+msgid "Symbol"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Changes in {n} second"
+msgid_plural "Changes in {n} seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: rolodex.py
 msgid "Earlier Versions"
 msgstr ""
 
@@ -1602,6 +1632,10 @@ msgstr ""
 
 #: rolodex.py
 msgid "Edit entry"
+msgstr ""
+
+#: rolodex.py
+msgid "Duplicate entry"
 msgstr ""
 
 #: rolodex.py

@@ -8,6 +8,7 @@ runs this suite under xvfb-run. Run with: pytest tests/
 """
 
 import base64
+import copy
 import hashlib
 import os
 import shutil
@@ -1917,6 +1918,135 @@ def test_ROLO0132_every_window_shortcut_is_listed_with_its_own_keys(app, tmp_pat
     assert set(bound) <= {accel for accel, _desc in rolodex.ShortcutsDialog.SHORTCUTS}
 
 
+# --- Duplicate an entry (ROLO-0133) --------------------------------------------------------
+
+
+def test_ROLO0133_a_copy_is_a_new_entry_that_shares_nothing(app, tmp_path, monkeypatch):
+    win, did = _entry_window(app, tmp_path, monkeypatch, SHOP)
+    eid = win._current_entry_id
+    entry = win.vault["entries"][eid]
+    rolodex.update_entry(win.vault, eid, notes="changed")
+    entry.update(pinned=True, tags=["work"], expires="2030-01-01", created="2020-01-01T00:00:00+00:00")
+    before = copy.deepcopy(entry)
+    win.lookup_action("duplicate").activate(None)
+    new_id = win._current_entry_id
+    assert new_id != eid and did == [("say", 'Added "Shop (copy)"')]
+    new = win.vault["entries"][new_id]
+    assert new["name"] == "Shop (copy)"
+    assert {k: new[k] for k in ("fields", "notes", "category", "tags", "expires")} == {
+        k: before[k] for k in ("fields", "notes", "category", "tags", "expires")}
+    assert new["history"] == [] and new["pinned"] is False
+    assert new["created"] == new["modified"] > before["created"]
+    new["fields"][0]["value"] = "other"
+    new["tags"].append("x")
+    assert win.vault["entries"][eid] == before
+    assert new_id in rolodex.load_vault_with_key(win.password, win.vault_path)[0]["entries"]
+
+
+@pytest.mark.parametrize("categories", [[], ["Games"]])
+def test_ROLO0133_the_right_click_menu_offers_duplicate(app, tmp_path, monkeypatch, categories):
+    from gi.repository import Gtk
+    win = _window_with(app, tmp_path, monkeypatch, categories)
+    win.present()
+    row = next(r for r in win.listbox if isinstance(r, rolodex.EntryRow))
+    menus = []
+    real = win._category_menu
+
+    def record(*args, **kwargs):
+        menus.append(real(*args, **kwargs))
+        return menus[-1]
+    monkeypatch.setattr(win, "_category_menu", record)
+    for gesture in list(row.observe_controllers()):
+        if isinstance(gesture, Gtk.GestureClick) and gesture.get_button() == 3:
+            gesture.emit("pressed", 1, 5.0, 5.0)
+    first = menus[0].get_child().get_first_child()
+    assert first.get_label() == "Duplicate"
+    # With no category there is nowhere to move an entry to, so the menu ends there.
+    assert (first.get_next_sibling() is None) == (not categories)
+    before = len(win.vault["entries"])
+    first.emit("clicked")
+    assert len(win.vault["entries"]) == before + 1
+    win.destroy()
+
+
+# --- Large type (ROLO-0128) ----------------------------------------------------------------
+
+
+def _cells(dlg):
+    """(character, kind class, position) of each character the dialog shows."""
+    out = []
+    child = dlg.cells.get_first_child()
+    while child is not None:
+        big = child.get_child().get_first_child()
+        kind = [c for c in big.get_css_classes() if c in ("large-digit", "large-symbol")]
+        out.append((big.get_label(), kind[0] if kind else "", big.get_next_sibling().get_label()))
+        child = child.get_next_sibling()
+    return out
+
+
+def test_ROLO0128_each_character_is_numbered_and_its_kind_is_marked(app):
+    dlg = rolodex.LargeTypeDialog("Password", "aO0 #\t")
+    assert _cells(dlg) == [("a", "", "1"), ("O", "", "2"), ("0", "large-digit", "3"),
+                           ("\N{OPEN BOX}", "large-symbol", "4"), ("#", "large-symbol", "5"), ("U+0009", "large-symbol", "6")]
+    dlg._on_closed()
+    assert _cells(dlg) == [] and dlg._shown is None
+
+
+def test_ROLO0128_a_2fa_code_follows_the_clock_until_the_dialog_closes(app, monkeypatch):
+    cfg = rolodex.parse_totp_field("TOTP", "JBSWY3DPEHPK3PXP")
+    now = [59.0]
+    monkeypatch.setattr(rolodex.time, "time", lambda: now[0])
+    dlg = rolodex.LargeTypeDialog("2FA code", totp_cfg=cfg)
+
+    def shown():
+        return "".join(char for char, _kind, _n in _cells(dlg))
+    assert shown() == rolodex.totp_code(cfg["secret"], 59.0)
+    assert dlg.remaining.get_text() == "Changes in 1 second"
+    now[0] = 60.0
+    dlg._tick()
+    assert shown() == rolodex.totp_code(cfg["secret"], 60.0)
+    assert dlg.remaining.get_text() == "Changes in 30 seconds"
+    source = dlg._tick_id
+    dlg._on_closed()
+    assert GLib.MainContext.default().find_source_by_id(source) is None and dlg._cfg is None
+
+
+def test_ROLO0128_a_lock_closes_it(app, tmp_path, monkeypatch):
+    monkeypatch.setattr(rolodex.UnlockDialog, "present", lambda self: None)
+    win, _did = _entry_window(app, tmp_path, monkeypatch, SHOP)
+    win.present()
+    opened = []
+    real = rolodex.LargeTypeDialog
+
+    def record(*args):
+        opened.append(real(*args))
+        return opened[-1]
+    monkeypatch.setattr(rolodex, "LargeTypeDialog", record)
+    cfg = rolodex.parse_totp_field("TOTP", "JBSWY3DPEHPK3PXP")
+    win._large_type_button("2FA code", totp_cfg=cfg).emit("clicked")
+    assert win.get_visible_dialog() is opened[0] and len(_cells(opened[0])) == 6
+    win._lock()
+    assert _cells(opened[0]) == [] and opened[0]._tick_id is None
+
+
+def test_ROLO0128_the_button_is_on_each_value_that_can_be_read_off(app, tmp_path, monkeypatch):
+    from gi.repository import Gtk
+    win, _did = _entry_window(app, tmp_path, monkeypatch, [
+        ("Username", "sam", False), ("TOTP", "JBSWY3DPEHPK3PXP", True), ("Empty", "", False),
+        ("Long", "x" * (rolodex.LARGE_TYPE_MAX + 1), False)])
+    tips = []
+
+    def collect(widget):
+        if isinstance(widget, Gtk.Button) and widget.get_icon_name() == "zoom-in-symbolic":
+            tips.append(widget.get_tooltip_text())
+        child = widget.get_first_child()
+        while child is not None:
+            collect(child)
+            child = child.get_next_sibling()
+    collect(win.detail_box)
+    assert tips == [f"Show {label} in large type" for label in ("Username", "TOTP", "2FA code")]
+
+
 # --- Security times in Preferences (ROLO-0130) --------------------------------------------
 
 
@@ -2096,6 +2226,7 @@ def test_ROLO0129_every_dialog_fits_a_narrow_window(app, tmp_path, monkeypatch, 
         "password": lambda: rolodex.ChangePasswordDialog(win),
         "restore": lambda: rolodex.RestorePasswordDialog(win),
         "categories": lambda: rolodex.ManageCategoriesDialog(win),
+        "large type": lambda: rolodex.LargeTypeDialog("Password", "a1#" * 40),
         "bin": lambda: rolodex.RecycleBinDialog(win),
         "history": lambda: rolodex.HistoryDialog(win, eid),
         "health": lambda: rolodex.PasswordHealthDialog(win),

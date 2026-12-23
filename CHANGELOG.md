@@ -11,6 +11,13 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Added
 
+- **Large type for passwords and codes.** (ROLO-0128)
+  A button beside each value shows it in big, numbered characters. Digits have a solid line
+  under them and symbols a dashed one. A 2FA code stays current while you read it.
+
+- **Duplicate an entry.** (ROLO-0133)
+  Press `Ctrl+D`, or right-click it in the list. The copy starts with no earlier versions.
+
 - **Open a web address from its entry.** (ROLO-0131)
   A button beside the address, or `Ctrl+O`, opens it in your browser. Only addresses starting
   with `http://` or `https://` open.

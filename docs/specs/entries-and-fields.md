@@ -140,6 +140,17 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
   `test_ROLO0132_an_entry_hidden_by_a_search_is_left_alone`,
   `test_ROLO0132_the_shortcuts_do_nothing_behind_a_dialog`,
   `test_ROLO0132_every_window_shortcut_is_listed_with_its_own_keys`.
+- **INV-24** `duplicate_entry` adds a new entry holding a deep copy of the original's fields,
+  notes, category, tags, expiry and attachments. It is named "{name} (copy)", gets its own
+  stamps, is not pinned and has no earlier versions (ROLO-0133). Test:
+  `test_ROLO0133_a_copy_is_a_new_entry_that_shares_nothing`.
+- **INV-25** `LargeTypeDialog` shows one value a character at a time, each numbered, with a solid
+  line under a digit and a dashed one under a symbol, so colour is never the only cue
+  (ROLO-0128). It is offered for a value of 1 to `LARGE_TYPE_MAX` characters and for a live 2FA
+  code, which it keeps current. Closing it, a lock included, drops the value. Tests:
+  `test_ROLO0128_each_character_is_numbered_and_its_kind_is_marked`,
+  `test_ROLO0128_a_2fa_code_follows_the_clock_until_the_dialog_closes`,
+  `test_ROLO0128_a_lock_closes_it`.
 
 ## Notes
 
