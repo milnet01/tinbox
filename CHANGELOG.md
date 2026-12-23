@@ -56,6 +56,11 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Fixed
 
+- **Tinbox says so when it could not save.** (ROLO-0157)
+  Several actions said they had worked although the vault had not been written. A backup or export
+  to a phone or server that has no folder on this computer now tells you. On Windows, Tinbox
+  follows the display language instead of the region.
+
 - **The Linux download starts on Ubuntu 24.04 again.** (ROLO-0159)
   Versions 2.0.0 to 2.4.1 needed a newer system and stopped at once on Ubuntu 24.04 and others
   of its age. If Tinbox no longer opens after an update, download this version by hand; your
@@ -105,6 +110,9 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
   It happened when Tinbox locked while asking about a vault changed elsewhere.
 
 ### Security
+
+- **Entry names no longer stay in memory after a lock.** (ROLO-0157)
+  Each time the list was redrawn, its old rows were kept until Tinbox closed.
 
 - **Passwords and 2FA secrets that were shown are now hidden.** (ROLO-0154)
   Fields named *password* in Spanish, Chinese, Japanese, Hebrew or Arabic, and 2FA addresses

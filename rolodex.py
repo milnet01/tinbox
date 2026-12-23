@@ -2380,10 +2380,7 @@ PALETTES: dict[str, dict] = {
                  "revealed": "#f5c211"},
         "fields": {"credential": "#f6d32d", "key": "#dc8add", "identity": "#1c71d8",
                    "url": "#57e389", "date": "#e66100", "other": "#77767b"},
-        "extra_css": "",
-        # libadwaita's own dialog is lighter than the text colours above are measured against.
-        "adw": {"dialog_bg_color": "#1b2027"},
-    },
+        "extra_css": "",    },
     "light": {
         "dark": False,
         "glow": False,
@@ -2408,9 +2405,7 @@ PALETTES: dict[str, dict] = {
                  "revealed": "#845400"},
         "fields": {"credential": "#a77605", "key": "#813d9c", "identity": "#3387f8",
                    "url": "#1b7f4d", "date": "#b10025", "other": "#6e6e78"},
-        "extra_css": "",
-        "adw": {"dialog_bg_color": "#f7f9fc"},
-    },
+        "extra_css": "",    },
     # One look, white on black, whatever the desktop does (user decision 2026-09-25).
     "high-contrast": {
         "dark": True,

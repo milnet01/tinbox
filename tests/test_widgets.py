@@ -2875,20 +2875,21 @@ def test_ROLO0157_a_long_category_name_does_not_widen_the_list():
     assert row.measure(Gtk.Orientation.HORIZONTAL, -1)[0] < 200
 
 
-def test_ROLO0157_a_window_that_fails_to_open_is_removed(app, tmp_path, monkeypatch):
+def test_ROLO0157_a_window_that_fails_to_open_is_removed(tmp_path, monkeypatch):
     monkeypatch.setattr(rolodex, "CONFIG_FILE", str(tmp_path / "conf"))
+    app = rolodex.RolodexApp()
+    app.set_flags(Gio.ApplicationFlags.NON_UNIQUE)
+    app.register(None)  # only a registered app keeps a list of its windows
     path = str(tmp_path / "v.vault")
     vault, salt, key = rolodex.create_vault_with_key(PW, path)
 
     def broken(self):
         raise RuntimeError("no signals")
     monkeypatch.setattr(rolodex.MainWindow, "_watch_lock_signals", broken)
-    before = set(app.get_windows())
     dlg = rolodex.UnlockDialog(app, path, is_new=False)
     dlg._unlock_ok(vault, salt, PW, key)
-    left = [w for w in app.get_windows()
-            if w not in before and isinstance(w, rolodex.MainWindow)]
-    assert left == []
+    assert "no signals" in dlg.status.get_text()
+    assert [w for w in app.get_windows() if isinstance(w, rolodex.MainWindow)] == []
 
 
 @pytest.mark.parametrize("vault, offered", [

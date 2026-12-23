@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:28+0200\n"
+"POT-Creation-Date: 2026-12-24 00:51+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1044,6 +1044,15 @@ msgstr ""
 
 #: rolodex.py
 msgid "Export to file"
+msgstr ""
+
+#: rolodex.py
+msgid "Choose Another Folder"
+msgstr ""
+
+#: rolodex.py
+msgid ""
+"Tinbox can only use a folder on this computer. Nothing was read or written."
 msgstr ""
 
 #: rolodex.py
