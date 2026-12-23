@@ -33,7 +33,7 @@ code derived from it, and the live "Code" row in the detail pane. Pure layer:
 - **INV-6** `_decode_base32` tolerates lower case, missing `=` padding, and any run of
   whitespace or `-` inside the seed. It returns `None` rather than raising, so "not a seed" and
   "malformed seed" are indistinguishable to the caller.
-- **INV-7** The value is validated against `[A-Za-z2-7]*` **before** case folding, and against
+- **INV-7** After any `=` at its end is dropped, the value is validated against `[A-Za-z2-7]*` **before** case folding, and against
   the ASCII ranges only. `str.upper()` applies full Unicode case mapping, so characters outside
   base32 fold *into* it (`ı` → `I`, `ſ` → `S`) and would otherwise decode silently to a
   **different secret** rather than failing. Validating after the fold cannot catch this.
@@ -69,7 +69,8 @@ code derived from it, and the live "Code" row in the detail pane. Pure layer:
   `SENSITIVE_KEYWORDS` and `TOTP_LABEL_KEYWORDS` overlap only on `authenticator` — so without
   this a field labelled `2FA`, `TOTP`, `OTP` or `One-time` was stored non-sensitive and then
   rendered in permanent cleartext beside the live code derived from it. A seed-phrase label is a
-  third case (`entries-and-fields.md` INV-10).
+  third case (`entries-and-fields.md` INV-10), and any `otpauth://` or `otpauth-migration://`
+  value a fourth, usable or not (ROLO-0154).
 - **INV-16** This is checked **at render as well as at save**, so entries already sitting in a
   vault are masked too, not only newly edited ones.
 

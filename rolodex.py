@@ -158,7 +158,11 @@ ARGON2_LANES = 4
 ARGON2_MAX_MEMORY_KIB = 4_194_304  # 4 GiB
 ARGON2_MAX_ITERATIONS = 64
 ARGON2_MAX_LANES = 64
-SENSITIVE_KEYWORDS = {"password", "pass", "secret", "key", "token", "pin", "authenticator", "seed", "mnemonic"}
+# "Password" in the shipped languages whose word holds no English keyword (ROLO-0154). Labels are
+# stored as typed or imported, so these are matched whatever language Tinbox runs in.
+PASSWORD_WORDS = {"contraseña", "密码", "パスワード", "סיסמה", "סיסמא", "كلمة المرور", "كلمة السر"}
+SENSITIVE_KEYWORDS = {"password", "pass", "secret", "key", "token", "pin", "authenticator", "seed",
+                      "mnemonic"} | PASSWORD_WORDS
 MIN_PASSWORD_LENGTH = 12
 MASK = "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
 
@@ -729,7 +733,7 @@ def is_sensitive_label(label: str) -> bool:
 
 # Field category classification — order matters (first match wins)
 FIELD_CATEGORIES = [
-    ("credential", {"password", "pass", "pin", "authenticator", "guard"}),
+    ("credential", {"password", "pass", "pin", "authenticator", "guard"} | PASSWORD_WORDS),
     ("key",        {"key", "token", "secret", "seed", "2fa", "totp", "otp"}),  # ROLO-0094
     ("identity",   {"username", "user", "email", "mail", "account", "id", "gamertag", "tag"}),
     ("url",        {"url", "website", "link", "domain", "http"}),
@@ -824,14 +828,15 @@ _TOTP_HASHES = {"sha1": hashlib.sha1, "sha256": hashlib.sha256, "sha512": hashli
 
 
 def _decode_base32(s: str) -> bytes | None:
-    """Decode a base32 secret, tolerating lower-case, spaces/dashes, and missing padding.
+    """Decode a base32 secret, tolerating lower-case, spaces/dashes, and padding present or
+    missing.
 
     Returns None (rather than raising) on anything that isn't valid base32, so the detection
     path can treat "not a seed" and "malformed seed" identically.
     """
     # Strip any whitespace, not just U+0020: the docstring promises tolerance, and a seed pasted
     # with a tab, newline or non-breaking space would otherwise be rejected as "not a seed".
-    stripped = re.sub(r"[\s\-]+", "", s)
+    stripped = re.sub(r"[\s\-]+", "", s).rstrip("=")
     if not stripped:
         return None
     # Validate BEFORE folding case, and against the ASCII ranges only. str.upper() applies full
@@ -981,7 +986,12 @@ def field_is_sensitive(field: dict) -> bool:
     label = field.get("label", "")
     if any(kw in label.lower() for kw in ALWAYS_HIDDEN_KEYWORDS):
         return True
-    return parse_totp_field(label, field.get("value", "")) is not None
+    value = field.get("value", "")
+    # Any otpauth address holds a secret, also one no code can be made from: a counter-based one,
+    # odd settings, or an authenticator app's export.
+    if value.strip().lower().startswith(("otpauth://", "otpauth-migration://")):
+        return True
+    return parse_totp_field(label, value) is not None
 
 
 # ROLO-0093: the most-guessed passwords, which length and variety alone rate Fair or better
@@ -1101,6 +1111,7 @@ def password_strength(secret: str) -> int:
         any(c.isupper() for c in secret),
         any(c.isdigit() for c in secret),
         any(not c.isalnum() for c in secret),
+        any(c.isalpha() and not c.islower() and not c.isupper() for c in secret),  # no capitals
     ))
     length = len(secret)
     if length >= 20 and classes >= 2 and len(set(secret)) >= 8:
@@ -1120,8 +1131,8 @@ ISSUED_NUMBER_LABELS = {"pin", "security code", "cvv", "cvc", "card number", "do
 
 
 def audit_passwords(vault: dict) -> list[dict]:
-    """Analyse every non-empty sensitive field across the vault, worst first, leaving out the
-    ISSUED_NUMBER_LABELS.
+    """Analyse every non-empty sensitive field across the vault, worst first, leaving out what
+    was issued rather than chosen: ISSUED_NUMBER_LABELS, keys and 2FA seeds.
 
     Returns one finding per field: {entry_id, entry_name, label, strength, strength_label,
     reused, reuse_count}. `reuse_count` is the number of distinct ENTRIES sharing this value and
@@ -1142,7 +1153,9 @@ def audit_passwords(vault: dict) -> list[dict]:
         for f in entry["fields"]:
             value = f.get("value", "")
             if (not f.get("sensitive") or not value
-                    or name_key(f.get("label", "")) in ISSUED_NUMBER_LABELS):
+                    or name_key(f.get("label", "")) in ISSUED_NUMBER_LABELS
+                    or field_category(f.get("label", "")) == "key"
+                    or parse_totp_field(f.get("label", ""), value) is not None):
                 continue
             score = password_strength(value)
             reuse_count = len(entry_ids.get(value, ()))

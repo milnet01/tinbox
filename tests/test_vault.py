@@ -800,3 +800,41 @@ def test_ROLO0153_odd_json_reads_as_no_settings(tmp_path):
     conf = tmp_path / "conf"
     conf.write_text('{"a": ' + "9" * 5000 + "}")
     assert rolodex.load_config(str(conf)) == {}
+
+
+# --- What is hidden and rated (ROLO-0154) ---------------------------------------------------
+
+
+@pytest.mark.parametrize("label", ["Passwort", "Contraseña", "Mot de passe", "密码", "パスワード",
+                                   "סיסמה", "كلمة المرور"])
+def test_ROLO0154_a_password_label_in_a_shipped_language_is_hidden(label):
+    assert rolodex.is_sensitive_label(label)
+    assert rolodex.field_category(label) == "credential"
+
+
+@pytest.mark.parametrize("value", [
+    "otpauth://hotp/x?secret=JBSWY3DPEHPK3PXP", "otpauth-migration://offline?data=AAAA",
+    "otpauth://totp/x?secret=JBSWY3DPEHPK3PXP&digits=5"])
+def test_ROLO0154_an_otpauth_address_is_hidden_even_when_it_makes_no_code(value):
+    assert rolodex.parse_totp_field("Link", value) is None
+    assert rolodex.field_is_sensitive({"label": "Link", "value": value, "sensitive": False})
+
+
+def test_ROLO0154_a_padded_seed_makes_the_same_code():
+    seed = "JBSWY3DPEHPK3PXPJBSWY3DPEE"
+    padded = rolodex.parse_totp_field("2FA", seed + "======")
+    assert padded is not None and padded == rolodex.parse_totp_field("2FA", seed)
+
+
+def test_ROLO0154_letters_without_capitals_are_a_class():
+    assert rolodex.password_strength("س" * 16) == 1
+    assert rolodex.password_strength("密码" * 8) == 1
+
+
+def test_ROLO0154_health_rates_no_seed_or_key():
+    vault = {"version": 3, "categories": [], "entries": {}}
+    rolodex.add_entry(vault, "Shop", [
+        {"label": "2FA", "value": "JBSWY3DPEHPK3PXP", "sensitive": True},
+        {"label": "API key", "value": "abc", "sensitive": True},
+        {"label": "Password", "value": "abc", "sensitive": True}])
+    assert [f["label"] for f in rolodex.audit_passwords(vault)] == ["Password"]
