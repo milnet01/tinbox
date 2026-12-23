@@ -316,3 +316,13 @@ def test_INV15_expiry_window():
     assert [e["name"] for _eid, e in rolodex.expiring_entries(vault, on)] == ["past", "day30"]
     bad = next(e for e in vault["entries"].values() if e["name"] == "bad")
     assert rolodex.entry_expiry(bad) is None and bad["expires"] == "2026-02-30"
+
+
+def test_INV13_tags_are_searchable_and_listed_once():
+    vault = {"version": rolodex.VAULT_VERSION, "categories": [], "entries": {}, "trash": {}}
+    rolodex.add_entry(vault, "Bank", [], tags=["Work", "Zoo"])
+    rolodex.add_entry(vault, "Mail", [], tags=["work", "apple"])
+    rolodex.add_entry(vault, "Plain", [])
+    assert [e["name"] for _eid, e in rolodex.search_entries(vault, "zoo")] == ["Bank"]
+    assert [e["name"] for _eid, e in rolodex.search_entries(vault, "", tag="work")] == ["Bank", "Mail"]
+    assert [t.casefold() for t in rolodex.all_tags(vault)] == ["apple", "work", "zoo"]

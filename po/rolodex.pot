@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:22+0200\n"
+"POT-Creation-Date: 2026-12-24 03:25+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -553,11 +553,11 @@ msgid "Search entries"
 msgstr ""
 
 #: rolodex.py
-msgid "All categories"
+msgid "Show category"
 msgstr ""
 
 #: rolodex.py
-msgid "Show category"
+msgid "Show tag"
 msgstr ""
 
 #: rolodex.py
@@ -622,6 +622,14 @@ msgstr ""
 msgid "Saved over the changed vault"
 msgstr ""
 
+#: rolodex.py
+msgid "All categories"
+msgstr ""
+
+#: rolodex.py
+msgid "All tags"
+msgstr ""
+
 #. Translators: the count under the entry list while a search or filter is active.
 #: rolodex.py
 #, python-brace-format
@@ -680,6 +688,11 @@ msgstr ""
 
 #: rolodex.py
 msgid "Notes"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Tags: {tags}"
 msgstr ""
 
 #: rolodex.py
@@ -1399,6 +1412,10 @@ msgstr ""
 
 #: rolodex.py
 msgid "Add Field"
+msgstr ""
+
+#: rolodex.py
+msgid "Tags, separated by commas"
 msgstr ""
 
 #: rolodex.py

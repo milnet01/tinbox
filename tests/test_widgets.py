@@ -58,11 +58,11 @@ class FakeMainWindow:
         self.edited = None
         self.restored = None
 
-    def _finish_add(self, name, fields, notes, category, expires):
-        self.added = (name, fields, notes, category, expires)
+    def _finish_add(self, name, fields, notes, category, expires, tags):
+        self.added = (name, fields, notes, category, tags, expires)
 
-    def _finish_edit(self, entry_id, name, fields, notes, category, expires):
-        self.edited = (entry_id, name, fields, notes, category, expires)
+    def _finish_edit(self, entry_id, name, fields, notes, category, expires, tags):
+        self.edited = (entry_id, name, fields, notes, category, tags, expires)
 
     def _finish_restore(self, vault, salt, password, key):
         self.restored = (vault, salt, password, key)
@@ -215,6 +215,7 @@ def test_ROLO0059_add_edit_dialog_wipes_field_values_when_closed_without_saving(
         "fields": [{"label": "Password", "value": "s3cr3t-value", "sensitive": True}],
         "notes": "",
         "expires": "",
+        "tags": [],
     }
     win = FakeMainWindow({"version": 2, "categories": [], "entries": {"id1": entry}})
     dlg = rolodex.AddEditDialog(win, "Edit", entry_id="id1", entry=entry)
@@ -2048,6 +2049,49 @@ def test_ROLO0128_the_button_is_on_each_value_that_can_be_read_off(app, tmp_path
     assert tips == [f"Show {label} in large type" for label in ("Username", "TOTP", "2FA code")]
 
 
+# --- Tags (ROLO-0119) ----------------------------------------------------------------------
+
+
+def test_ROLO0119_tags_are_typed_with_commas_in_any_script():
+    win = FakeMainWindow()
+    dlg = rolodex.AddEditDialog(win, "Add")
+    dlg.tags_entry.set_text("Work, Banking\N{IDEOGRAPHIC COMMA}Joint\N{ARABIC COMMA}Tax")
+    assert dlg._is_dirty(), "closing must ask before losing a tag"
+    dlg.name_entry.set_text("Bank")
+    dlg._on_save(None)
+    assert [t.strip() for t in win.added[4]] == ["Work", "Banking", "Joint", "Tax"]
+
+
+def test_ROLO0119_a_tag_filter_narrows_the_list_and_goes_with_its_last_tag(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, ["Games"])
+    assert not win.tag_filter.get_visible()
+    win._finish_add("Bank", [], "", "", "", ["Work", " work ", "Money"])
+    win._finish_add("Mail", [], "", "Games", "", ["WORK"])
+    ids = {e["name"]: eid for eid, e in win.vault["entries"].items()}
+    assert win.vault["entries"][ids["Bank"]]["tags"] == ["Work", "Money"]
+
+    def names():
+        return [win.vault["entries"][e]["name"] for e in _listed(win)]
+    assert win.tag_filter.get_visible() and win.tag_filter.get_model().get_n_items() == 3
+    win.tag_filter.set_selected(2)  # after "All tags" and "Money"
+    assert names() == ["Bank", "Mail"]
+    win.category_filter.set_selected(1)
+    assert names() == ["Mail"], "both filters apply"
+    win.category_filter.set_selected(0)
+    win.search_entry.set_text("bank")
+    win._refresh_list()
+    assert names() == ["Bank"], "the search narrows the tag's entries"
+    win.search_entry.set_text("")
+    win._finish_edit(ids["Mail"], "Mail", [], "", "Games", "", ["work"])
+    assert win.tag_filter.get_model().get_string(2) == "work", "the filter shows the new spelling"
+    win._show_detail(ids["Bank"])
+    assert "Tags: Work, Money" in [lb.get_text() for lb in _labels(win.detail_box)]
+    win._finish_edit(ids["Bank"], "Bank", [], "", "", "", [])
+    win._finish_edit(ids["Mail"], "Mail", [], "", "", "", [])
+    assert not win.tag_filter.get_visible()
+    assert len(names()) == len(win.vault["entries"]), "the filter must not outlive its tag"
+
+
 # --- Expiry dates (ROLO-0120) --------------------------------------------------------------
 
 
@@ -2074,7 +2118,7 @@ def test_ROLO0120_the_editor_takes_a_real_date_only():
 
 def test_ROLO0120_an_unreadable_stored_date_does_not_block_an_edit():
     win = FakeMainWindow()
-    entry = {"name": "Card", "fields": [], "notes": "", "category": "", "expires": "03/27 "}
+    entry = {"name": "Card", "fields": [], "notes": "", "category": "", "tags": [], "expires": "03/27 "}
     dlg = rolodex.AddEditDialog(win, "Edit", "id", entry)
     dlg._on_save(None)
     assert win.edited[-1] == "03/27"
@@ -2185,7 +2229,7 @@ def test_ROLO0134_no_template_stores_a_secret_in_the_open():
 
 
 def test_ROLO0134_editing_an_entry_offers_no_template():
-    entry = {"name": "Mail", "fields": [], "notes": "", "category": "", "expires": ""}
+    entry = {"name": "Mail", "fields": [], "notes": "", "category": "", "tags": [], "expires": ""}
     assert rolodex.AddEditDialog(FakeMainWindow(), "Edit", "id", entry).template_row is None
 
 

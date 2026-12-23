@@ -1303,7 +1303,7 @@ def now_iso() -> str:
 
 
 def add_entry(vault: dict, name: str, fields: list[dict], notes: str = "", category: str = "",
-              expires: str = "") -> str:
+              expires: str = "", tags: Iterable[str] = ()) -> str:
     entry_id = str(uuid.uuid4())
     now = now_iso()
     vault["entries"][entry_id] = {
@@ -1314,7 +1314,7 @@ def add_entry(vault: dict, name: str, fields: list[dict], notes: str = "", categ
         "created": now,
         "modified": now,
         "pinned": False,
-        "tags": [],
+        "tags": normalize_tags(list(tags)),
         "expires": expires,
         "history": [],
         "attachments": [],
@@ -1371,7 +1371,8 @@ def duplicate_entry(vault: dict, entry_id: str) -> str:
 
 def update_entry(vault: dict, entry_id: str, name: str | None = None,
                  fields: list[dict] | None = None, notes: str | None = None,
-                 category: str | None = None, expires: str | None = None) -> None:
+                 category: str | None = None, expires: str | None = None,
+                 tags: list[str] | None = None) -> None:
     """Change the given parts of an entry; None leaves a part alone. When the name, fields or
     notes would really change, the values they replace join the entry's history first, which
     keeps the newest HISTORY_KEEP versions (ROLO-0118)."""
@@ -1394,6 +1395,8 @@ def update_entry(vault: dict, entry_id: str, name: str | None = None,
         entry["category"] = category
     if expires is not None:
         entry["expires"] = expires
+    if tags is not None:
+        entry["tags"] = normalize_tags(tags)
     entry["modified"] = now_iso()
 
 
@@ -1455,9 +1458,9 @@ def _fold(text: str) -> str:
 
 
 def _entry_search_texts(entry: dict, hidden: bool = True) -> list[str]:
-    """Every searchable string of an entry, folded: name, category, each field's label
+    """Every searchable string of an entry, folded: name, category, tags, each field's label
     and value (sensitive ones only with *hidden*, search.md INV-3), and notes."""
-    texts = [entry["name"], entry.get("category", "")]
+    texts = [entry["name"], entry.get("category", ""), *entry.get("tags", [])]
     for field in entry["fields"]:
         texts.append(field.get("label", ""))
         if hidden or not field_is_sensitive(field):
@@ -1473,21 +1476,29 @@ def entry_category(vault: dict, entry: dict) -> str:
     return cat if cat in vault["categories"] else ""
 
 
-def search_entries(vault: dict, query: str,
-                   category: str | None = None,
-                   hidden: bool = True) -> list[tuple[str, dict]]:
+def all_tags(vault: dict) -> list[str]:
+    """Every tag on a live entry, one spelling per casefold(), sorted by it (ROLO-0119)."""
+    found = {tag.casefold(): tag for entry in vault["entries"].values() for tag in entry["tags"]}
+    return [found[key] for key in sorted(found)]
+
+
+def search_entries(vault: dict, query: str, category: str | None = None,
+                   tag: str | None = None, hidden: bool = True) -> list[tuple[str, dict]]:
     """Entries matching *query*, sorted by name (search.md).
 
     The query is split into words, and an entry matches when EVERY word appears somewhere in
     it -- not necessarily in the same field, and in any order -- so "gmail work" finds an entry
     named "Work Gmail" (ROLO-0009). A one-word query behaves exactly as the old substring
-    search did. *category* narrows the result to one category ("" = uncategorised); None
-    applies no category filter. Without *hidden*, hidden values are not looked at.
+    search did. *category* narrows the result to one category ("" = uncategorised), and *tag*, a
+    casefold() form, to the entries carrying that tag; None applies no such filter. Without
+    *hidden*, hidden values are not looked at.
     """
     words = _fold(query).split()
     results = []
     for eid, entry in vault["entries"].items():
         if category is not None and entry_category(vault, entry) != category:
+            continue
+        if tag is not None and tag not in (t.casefold() for t in entry["tags"]):
             continue
         texts = _entry_search_texts(entry, hidden)
         if all(any(w in t for t in texts) for w in words):
@@ -3954,6 +3965,40 @@ class UnlockDialog(Gtk.Window):
 # --------------------------------------------------------------------------
 
 
+class FilterDropDown(Gtk.DropDown):
+    """A sidebar filter: one of some options, None being "all". *choice* is the option picked,
+    and *on_change()* runs when the user picks another."""
+
+    def __init__(self, name: str, on_change):
+        super().__init__(margin_start=8, margin_end=8, margin_bottom=4)
+        a11y_label(self, name)
+        self.choice: str | None = None
+        self._options: list[str | None] = []
+        self._labels: list[str] = []
+        self._on_change = on_change
+        self._syncing = False  # offer() is changing the selection, not the user
+        self.connect("notify::selected", self._on_selected)
+
+    def offer(self, options: list[str | None], labels: list[str], visible: bool) -> None:
+        """Set what can be picked, keeping the choice where it still exists and falling back to
+        "all" where it does not."""
+        self.set_visible(visible)
+        if self.choice not in options:
+            self.choice = None
+        self._syncing = True
+        if (options, labels) != (self._options, self._labels):  # a label's case alone can change
+            self._options, self._labels = options, labels
+            self.set_model(Gtk.StringList.new(labels))
+        self.set_selected(options.index(self.choice))
+        self._syncing = False
+
+    def _on_selected(self, _self, _pspec):
+        position = self.get_selected()
+        if not self._syncing and position < len(self._options):
+            self.choice = self._options[position]
+            self._on_change()
+
+
 class EntryRow(Gtk.ListBoxRow):
     def __init__(self, entry_id: str, name: str, pinned: bool = False):
         super().__init__()
@@ -4256,17 +4301,12 @@ class MainWindow(Adw.ApplicationWindow):
         left_box.append(self.search_entry)
 
         # Category filter (ROLO-0009). Shown only while the vault has categories; its options
-        # are rebuilt by _sync_category_filter whenever the category list changes.
-        self._category_filter = None  # None = all, "" = uncategorised, else a category name
-        self._filter_options: list[str | None] = [None]
-        self._syncing_filter = False
-        self.category_filter = Gtk.DropDown.new_from_strings([_("All categories")])
-        self.category_filter.set_margin_start(8)
-        self.category_filter.set_margin_end(8)
-        self.category_filter.set_margin_bottom(4)
-        a11y_label(self.category_filter, _("Show category"))
-        self.category_filter.connect("notify::selected", self._on_category_filter_changed)
+        # are rebuilt whenever the category list changes.
+        self.category_filter = FilterDropDown(_("Show category"), self._on_filter_changed)
         left_box.append(self.category_filter)
+        # Tag filter (ROLO-0119), shown only while an entry has a tag.
+        self.tag_filter = FilterDropDown(_("Show tag"), self._on_filter_changed)
+        left_box.append(self.tag_filter)
 
         # Expiry notice (ROLO-0120): stays for as long as something is running out, and opens
         # Password Health, which lists it.
@@ -4569,29 +4609,8 @@ class MainWindow(Adw.ApplicationWindow):
     # Sidebar list
     # ------------------------------------------------------------------
 
-    def _sync_category_filter(self, categories):
-        """Rebuild the filter's options to match the vault's categories, keeping the current
-        choice where it still exists and falling back to "All categories" where it does not."""
-        options: list[str | None] = [None, *categories, ""]
-        self.category_filter.set_visible(bool(categories))
-        if self._category_filter not in options:
-            self._category_filter = None
-        if options != self._filter_options:
-            self._syncing_filter = True
-            labels = [_("All categories"), *categories, _("Uncategorised")]
-            self.category_filter.set_model(Gtk.StringList.new(labels))
-            self._filter_options = options
-            self._syncing_filter = False
-        self._syncing_filter = True
-        self.category_filter.set_selected(options.index(self._category_filter))
-        self._syncing_filter = False
-
-    def _on_category_filter_changed(self, dropdown, _pspec):
-        if self._syncing_filter or self.vault is None:
-            return
-        pos = dropdown.get_selected()
-        if 0 <= pos < len(self._filter_options):
-            self._category_filter = self._filter_options[pos]
+    def _on_filter_changed(self):
+        if self.vault is not None:
             self._refresh_list()
 
     def _clear_rows(self):
@@ -4613,8 +4632,14 @@ class MainWindow(Adw.ApplicationWindow):
     def _refresh_list(self, select_id=None):
         query = self.search_entry.get_text().strip()
         categories = self.vault.get("categories", [])
-        self._sync_category_filter(categories)
-        cat_filter = self._category_filter if categories else None
+        # "" is the uncategorised entries.
+        self.category_filter.offer(
+            [None, *categories, ""], [_("All categories"), *categories, _("Uncategorised")],
+            bool(categories))
+        cat_filter = self.category_filter.choice if categories else None
+        tags = all_tags(self.vault)
+        self.tag_filter.offer([None, *(t.casefold() for t in tags)], [_("All tags"), *tags], bool(tags))
+        tag_filter = self.tag_filter.choice
 
         # Clear list. gtk_list_box_remove emits ::row-selected(NULL) for the selected row, so
         # _on_row_selected would otherwise wipe _current_entry_id on every rebuild -- before the
@@ -4627,9 +4652,9 @@ class MainWindow(Adw.ApplicationWindow):
         total = len(self.vault["entries"])
         pinned = [e for e in list_entries(self.vault) if e[1]["pinned"]]
 
-        if query or cat_filter is not None:
-            # Search or a category filter active: flat list, no grouping
-            entries = search_entries(self.vault, query, category=cat_filter,
+        if query or cat_filter is not None or tag_filter is not None:
+            # Search or a filter active: flat list, no grouping
+            entries = search_entries(self.vault, query, category=cat_filter, tag=tag_filter,
                                      hidden=not self.ask_again)
             self._append_entry_rows(entries, rows)
             # Translators: the count under the entry list while a search or filter is active.
@@ -4933,6 +4958,11 @@ class MainWindow(Adw.ApplicationWindow):
             notes_text.set_margin_end(12)
             notes_frame.set_child(notes_text)
             vbox.append(notes_frame)
+
+        if entry["tags"]:
+            tags_label = Gtk.Label(label=_("Tags: {tags}").format(tags=", ".join(entry["tags"])),
+                                   xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR)
+            vbox.append(tags_label)
 
         expiry = entry_expiry(entry)
         if expiry is not None:
@@ -5795,8 +5825,9 @@ class MainWindow(Adw.ApplicationWindow):
         dialog = AddEditDialog(self, _("Add Entry"))
         dialog.present(self)
 
-    def _finish_add(self, name, fields, notes, category="", expires=""):
-        eid = add_entry(self.vault, name, fields, notes, category=category, expires=expires)
+    def _finish_add(self, name, fields, notes, category="", expires="", tags=()):
+        eid = add_entry(self.vault, name, fields, notes, category=category, expires=expires,
+                        tags=tags)
         saved = self._save()
         self._refresh_list(select_id=eid)
         if saved:
@@ -5812,9 +5843,9 @@ class MainWindow(Adw.ApplicationWindow):
         self._with_password(lambda: AddEditDialog(
             self, _("Edit Entry"), entry_id=entry_id, entry=entry).present(self))
 
-    def _finish_edit(self, entry_id, name, fields, notes, category="", expires=""):
+    def _finish_edit(self, entry_id, name, fields, notes, category="", expires="", tags=()):
         update_entry(self.vault, entry_id, name=name, fields=fields, notes=notes,
-                     category=category, expires=expires)
+                     category=category, expires=expires, tags=list(tags))
         saved = self._save()
         self._refresh_list(select_id=entry_id)
         self._show_detail(entry_id)
@@ -6865,8 +6896,11 @@ class AddEditDialog(Adw.Dialog):
         add_field_btn.connect("clicked", self._on_add_field)
         vbox.append(add_field_btn)
 
-        # Expiry date (ROLO-0120): typed, or picked from the calendar
+        # Tags (ROLO-0119), and an expiry date (ROLO-0120) typed or picked from the calendar
         expiry_group = Adw.PreferencesGroup()
+        self.tags_entry = Adw.EntryRow(title=_("Tags, separated by commas"))
+        self.tags_entry.set_text(", ".join(entry.get("tags", [])) if entry else "")
+        expiry_group.add(self.tags_entry)
         self.expiry_entry = Adw.EntryRow(title=_("Expires on (YYYY-MM-DD)"))
         self.expiry_entry.set_text(entry["expires"] if entry else "")
         self.expiry_entry.connect("changed", lambda e: e.remove_css_class("error"))
@@ -6967,7 +7001,8 @@ class AddEditDialog(Adw.Dialog):
             (r.label_entry.get_text(), r.value(), r.sens_check.get_active())
             for r in self._get_field_rows()
         )
-        return (self.name_entry.get_text(), category, notes, fields, self.expiry_entry.get_text())
+        return (self.name_entry.get_text(), category, notes, fields, self.expiry_entry.get_text(),
+                self.tags_entry.get_text())
 
     def _is_dirty(self) -> bool:
         return self._snapshot() != self._initial_snapshot
@@ -7096,10 +7131,13 @@ class AddEditDialog(Adw.Dialog):
         self._commit(name, fields, notes, category, expires)
 
     def _commit(self, name, fields, notes, category, expires):
+        # The comma of each script Tinbox is translated into, as its keyboard types it.
+        tags = re.split("[,\N{ARABIC COMMA}\N{IDEOGRAPHIC COMMA}\N{FULLWIDTH COMMA}]",
+                        self.tags_entry.get_text())
         if self.entry_id:
-            self.main_win._finish_edit(self.entry_id, name, fields, notes, category, expires)
+            self.main_win._finish_edit(self.entry_id, name, fields, notes, category, expires, tags)
         else:
-            self.main_win._finish_add(name, fields, notes, category, expires)
+            self.main_win._finish_add(name, fields, notes, category, expires, tags)
         self._close_wiped()  # bypass the unsaved-changes guard — this is a deliberate save
 
 

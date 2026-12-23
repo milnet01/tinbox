@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:22+0200\n"
+"POT-Creation-Date: 2026-12-24 03:25+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -573,12 +573,12 @@ msgid "Search entries"
 msgstr "エントリーを検索"
 
 #: rolodex.py
-msgid "All categories"
-msgstr "すべてのカテゴリ"
-
-#: rolodex.py
 msgid "Show category"
 msgstr "表示するカテゴリ"
+
+#: rolodex.py
+msgid "Show tag"
+msgstr "タグを表示"
 
 #: rolodex.py
 msgid "Clear"
@@ -650,6 +650,14 @@ msgstr "上書き"
 msgid "Saved over the changed vault"
 msgstr "変更された保管庫に上書き保存しました"
 
+#: rolodex.py
+msgid "All categories"
+msgstr "すべてのカテゴリ"
+
+#: rolodex.py
+msgid "All tags"
+msgstr "すべてのタグ"
+
 #. Translators: the count under the entry list while a search or filter is active.
 #: rolodex.py
 #, python-brace-format
@@ -705,6 +713,11 @@ msgstr "{label} をコピー"
 #: rolodex.py
 msgid "Notes"
 msgstr "メモ"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Tags: {tags}"
+msgstr "タグ: {tags}"
 
 #: rolodex.py
 #, python-brace-format
@@ -1439,6 +1452,10 @@ msgstr "ハンドルをドラッグして並べ替え"
 #: rolodex.py
 msgid "Add Field"
 msgstr "フィールドを追加"
+
+#: rolodex.py
+msgid "Tags, separated by commas"
+msgstr "タグ (コンマ区切り)"
 
 #: rolodex.py
 msgid "Expires on (YYYY-MM-DD)"

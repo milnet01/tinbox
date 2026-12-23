@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:22+0200\n"
+"POT-Creation-Date: 2026-12-24 03:25+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -582,12 +582,12 @@ msgid "Search entries"
 msgstr "البحث في المدخلات"
 
 #: rolodex.py
-msgid "All categories"
-msgstr "كل الفئات"
-
-#: rolodex.py
 msgid "Show category"
 msgstr "عرض الفئة"
+
+#: rolodex.py
+msgid "Show tag"
+msgstr "عرض الوسم"
 
 #: rolodex.py
 msgid "Clear"
@@ -656,6 +656,14 @@ msgstr "الكتابة فوقها"
 #: rolodex.py
 msgid "Saved over the changed vault"
 msgstr "حُفظ فوق الخزنة المتغيرة"
+
+#: rolodex.py
+msgid "All categories"
+msgstr "كل الفئات"
+
+#: rolodex.py
+msgid "All tags"
+msgstr "كل الوسوم"
 
 #. Translators: the count under the entry list while a search or filter is active.
 #: rolodex.py
@@ -732,6 +740,11 @@ msgstr "نسخ {label}"
 #: rolodex.py
 msgid "Notes"
 msgstr "ملاحظات"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Tags: {tags}"
+msgstr "الوسوم: {tags}"
 
 #: rolodex.py
 #, python-brace-format
@@ -1518,6 +1531,10 @@ msgstr "اسحب المقبض لإعادة الترتيب"
 #: rolodex.py
 msgid "Add Field"
 msgstr "إضافة حقل"
+
+#: rolodex.py
+msgid "Tags, separated by commas"
+msgstr "الوسوم، مفصولة بفواصل"
 
 #: rolodex.py
 msgid "Expires on (YYYY-MM-DD)"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:22+0200\n"
+"POT-Creation-Date: 2026-12-24 03:25+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -581,12 +581,12 @@ msgid "Search entries"
 msgstr "Einträge durchsuchen"
 
 #: rolodex.py
-msgid "All categories"
-msgstr "Alle Kategorien"
-
-#: rolodex.py
 msgid "Show category"
 msgstr "Kategorie anzeigen"
+
+#: rolodex.py
+msgid "Show tag"
+msgstr "Tag anzeigen"
 
 #: rolodex.py
 msgid "Clear"
@@ -659,6 +659,14 @@ msgstr "Überschreiben"
 msgid "Saved over the changed vault"
 msgstr "Geänderter Tresor wurde überschrieben"
 
+#: rolodex.py
+msgid "All categories"
+msgstr "Alle Kategorien"
+
+#: rolodex.py
+msgid "All tags"
+msgstr "Alle Tags"
+
 #. Translators: the count under the entry list while a search or filter is active.
 #: rolodex.py
 #, python-brace-format
@@ -719,6 +727,11 @@ msgstr "{label} kopieren"
 #: rolodex.py
 msgid "Notes"
 msgstr "Notizen"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Tags: {tags}"
+msgstr "Tags: {tags}"
 
 #: rolodex.py
 #, python-brace-format
@@ -1222,7 +1235,9 @@ msgstr ""
 
 #: rolodex.py
 msgid "Pins, tags, expiry dates and earlier versions are not in the file."
-msgstr "Angeheftete Einträge, Tags, Ablaufdaten und frühere Versionen sind nicht in der Datei."
+msgstr ""
+"Angeheftete Einträge, Tags, Ablaufdaten und frühere Versionen sind nicht in "
+"der Datei."
 
 #: rolodex.py
 msgid "Export as CSV"
@@ -1472,6 +1487,10 @@ msgstr "Zum Umsortieren am Griff ziehen"
 #: rolodex.py
 msgid "Add Field"
 msgstr "Feld hinzufügen"
+
+#: rolodex.py
+msgid "Tags, separated by commas"
+msgstr "Tags, durch Kommas getrennt"
 
 #: rolodex.py
 msgid "Expires on (YYYY-MM-DD)"

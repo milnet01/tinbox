@@ -25,6 +25,10 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
   There is a blank line to write your master password on by hand. Tinbox never fills that in.
   It is in the main menu.
 
+- **Tags.** (ROLO-0119)
+  Give an entry several tags, separated by commas. A list above your entries shows only those
+  with the tag you pick, and search finds tags too.
+
 - **Expiry dates, with a warning.** (ROLO-0120)
   Give an entry an expiry date. From 30 days before, a line above your list says so, and
   *Password health* lists what is running out.

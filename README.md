@@ -21,7 +21,9 @@ your machine. It runs on Linux, Windows, and macOS.
   you're not using, and drag entries from one category to another. Pin the ones you use most to
   the top with a right-click or `Ctrl+P`. Ctrl-click or Shift-click
   several entries to move or delete them together.
-- **Find anything fast.** Search as you type across names, fields, and notes.
+- **Tags.** Give an entry several tags, such as Work and Banking, and list everything with one
+  of them.
+- **Find anything fast.** Search as you type across names, fields, tags and notes.
 - **Secrets stay hidden.** Passwords and keys are masked behind dots and reveal only when you
   ask. Tinbox recognises sensitive-looking fields on its own.
 - **Built-in password generator.** Create a strong random password in a click, with control

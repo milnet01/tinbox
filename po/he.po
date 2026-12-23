@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:22+0200\n"
+"POT-Creation-Date: 2026-12-24 03:25+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -565,12 +565,12 @@ msgid "Search entries"
 msgstr "חיפוש רשומות"
 
 #: rolodex.py
-msgid "All categories"
-msgstr "כל הקטגוריות"
-
-#: rolodex.py
 msgid "Show category"
 msgstr "הצגת קטגוריה"
+
+#: rolodex.py
+msgid "Show tag"
+msgstr "הצגת תגית"
 
 #: rolodex.py
 msgid "Clear"
@@ -640,6 +640,14 @@ msgstr "דריסה"
 msgid "Saved over the changed vault"
 msgstr "נשמר מעל הכספת ששונתה"
 
+#: rolodex.py
+msgid "All categories"
+msgstr "כל הקטגוריות"
+
+#: rolodex.py
+msgid "All tags"
+msgstr "כל התגיות"
+
 #. Translators: the count under the entry list while a search or filter is active.
 #: rolodex.py
 #, python-brace-format
@@ -699,6 +707,11 @@ msgstr "העתקת {label}"
 #: rolodex.py
 msgid "Notes"
 msgstr "הערות"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Tags: {tags}"
+msgstr "תגיות: {tags}"
 
 #: rolodex.py
 #, python-brace-format
@@ -1438,6 +1451,10 @@ msgstr "יש לגרור את הידית כדי לשנות את הסדר"
 #: rolodex.py
 msgid "Add Field"
 msgstr "הוספת שדה"
+
+#: rolodex.py
+msgid "Tags, separated by commas"
+msgstr "תגיות, מופרדות בפסיקים"
 
 #: rolodex.py
 msgid "Expires on (YYYY-MM-DD)"

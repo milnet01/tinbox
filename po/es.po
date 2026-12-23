@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:22+0200\n"
+"POT-Creation-Date: 2026-12-24 03:25+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -573,12 +573,12 @@ msgid "Search entries"
 msgstr "Buscar entradas"
 
 #: rolodex.py
-msgid "All categories"
-msgstr "Todas las categorías"
-
-#: rolodex.py
 msgid "Show category"
 msgstr "Mostrar categoría"
+
+#: rolodex.py
+msgid "Show tag"
+msgstr "Mostrar etiqueta"
 
 #: rolodex.py
 msgid "Clear"
@@ -650,6 +650,14 @@ msgstr "Sobrescribir"
 msgid "Saved over the changed vault"
 msgstr "Guardado sobre la bóveda modificada"
 
+#: rolodex.py
+msgid "All categories"
+msgstr "Todas las categorías"
+
+#: rolodex.py
+msgid "All tags"
+msgstr "Todas las etiquetas"
+
 #. Translators: the count under the entry list while a search or filter is active.
 #: rolodex.py
 #, python-brace-format
@@ -709,6 +717,11 @@ msgstr "Copiar {label}"
 #: rolodex.py
 msgid "Notes"
 msgstr "Notas"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Tags: {tags}"
+msgstr "Etiquetas: {tags}"
 
 #: rolodex.py
 #, python-brace-format
@@ -1212,7 +1225,9 @@ msgstr ""
 
 #: rolodex.py
 msgid "Pins, tags, expiry dates and earlier versions are not in the file."
-msgstr "Los elementos fijados, las etiquetas, las fechas de caducidad y las versiones anteriores no están en el archivo."
+msgstr ""
+"Los elementos fijados, las etiquetas, las fechas de caducidad y las "
+"versiones anteriores no están en el archivo."
 
 #: rolodex.py
 msgid "Export as CSV"
@@ -1461,6 +1476,10 @@ msgstr "Arrastre el asa para reordenar"
 #: rolodex.py
 msgid "Add Field"
 msgstr "Añadir campo"
+
+#: rolodex.py
+msgid "Tags, separated by commas"
+msgstr "Etiquetas, separadas por comas"
 
 #: rolodex.py
 msgid "Expires on (YYYY-MM-DD)"
