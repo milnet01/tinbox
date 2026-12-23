@@ -21,8 +21,8 @@ and what locking tears down. ROLO-0127 added the lock on sleep and on screen loc
   `test_ROLO0130_a_hand_edited_time_is_offered_in_its_place_and_kept`,
   `test_ROLO0130_a_time_that_cannot_be_saved_says_so`.
 - **INV-2** It is read through `config_int`, which returns the default rather than raising on a
-  missing key or an unparseable value. That matters here specifically: the read happens in
-  `MainWindow.__init__`, which runs from a `GLib.idle_add` callback after the unlock dialog has
+  missing key, an unparseable value or a number outside 32 bits (ROLO-0145). That matters here
+  specifically: the read happens in `MainWindow.__init__`, which runs from a `GLib.idle_add` callback after the unlock dialog has
   disabled its button — an exception there leaves the dialog stuck on "Unlocking..." forever
   with the vault decrypted in memory and nothing on screen explaining why.
 - **INV-3** A value of **0 or less disables auto-lock entirely**: no timer runs, and INV-16's

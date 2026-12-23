@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: ROLO=144 -->
+<!-- ants-roadmap-id-high-water: ROLO=145 -->
 
 # Rolodex Roadmap
 
@@ -1242,6 +1242,17 @@ Wanted work not yet promised to any release.
   **Layman:** On Windows and Macs, closing the lid or locking the screen would lock Tinbox straight away, as on Linux.
   Kind: security.
   Source: in-session-2026-12-23 (ROLO-0127).
+
+- ✅ [ROLO-0145] **A number too big in the settings file stops Tinbox opening.**
+  config_int let Infinity raise, and passed on numbers past 32 bits, which
+  GTK refuses: the window never opened after unlocking, or a copied password
+  was never wiped. Such a number now falls back to the default. Contract:
+  docs/specs/auto-lock.md INV-2. Found by the cold review of ROLO-0130.
+
+  Priority: 3 — needs a hand-typed absurd value; no data is lost.
+  **Layman:** A mistyped, enormous number in the settings file no longer stops Tinbox opening or leaves a copied password on the clipboard.
+  Kind: fix.
+  Source: review-code-2026-12-23.
 
 ## High priority
 

@@ -100,6 +100,17 @@ def test_config_int_falls_back_on_bad_or_missing_values():
     assert rolodex.config_int({"x": 9}, "x", 42) == 9
 
 
+@pytest.mark.parametrize("raw", ["Infinity", "1e999", "4294967296", "2147483648", "-2147483649"])
+def test_ROLO0145_a_number_too_big_for_gtk_falls_back(raw):
+    """Infinity raised from int(), and anything past 32 bits from GTK or from the wipe timer:
+    the window never opened, or a copied password was never wiped."""
+    assert rolodex.config_int(json.loads(f'{{"x": {raw}}}'), "x", 42) == 42
+
+
+def test_ROLO0145_the_largest_number_gtk_takes_is_kept():
+    assert rolodex.config_int({"x": 2147483647}, "x", 42) == 2147483647
+
+
 # --- save_config: atomic write, no lost keys, no leftover temp -----------------------------
 
 

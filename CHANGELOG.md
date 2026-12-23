@@ -18,6 +18,10 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Fixed
 
+- **An enormous number in the settings file no longer stops Tinbox opening.** (ROLO-0145)
+  A value such as `Infinity` in `.rolodex.conf` left the unlock window stuck, and a huge
+  clipboard time meant a copied password was never wiped. Tinbox now uses its default instead.
+
 - **One lock no longer shows two unlock windows.** (ROLO-0127)
   It happened when Tinbox locked while asking about a vault changed elsewhere.
 

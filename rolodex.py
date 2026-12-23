@@ -2091,11 +2091,15 @@ def config_int(conf: dict, key: str, default: int) -> int:
     `int("five")` inside MainWindow.__init__ raised from a GLib.idle_add callback after the
     unlock dialog had already disabled its button, leaving it stuck on "Unlocking..." forever
     with the vault decrypted in memory and nothing on screen to say why.
+
+    A number GTK's 32-bit integers cannot hold falls back too: it raised the same way for the
+    window size, and for the clipboard time it raised after a copy, so nothing was wiped.
     """
     try:
-        return int(conf.get(key, default))
-    except (TypeError, ValueError):
+        value = int(conf.get(key, default))
+    except (TypeError, ValueError, OverflowError):  # OverflowError: JSON's Infinity
         return default
+    return value if -2**31 <= value < 2**31 else default
 
 
 def duration_choices(offered: Collection[int], current: int) -> list[int]:
