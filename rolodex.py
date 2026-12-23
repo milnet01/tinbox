@@ -2171,6 +2171,10 @@ ACCENT_KEY = "accent"
 THEMES = {"auto": _("Automatic"), "dark": _("Dark"), "light": _("Light"),
           "high-contrast": _("High contrast")}
 DEFAULT_THEME = "auto"
+TEXT_SIZE_KEY = "text_size"
+# Percent of the desktop's own text size (ROLO-0129).
+TEXT_SIZES = (100, 110, 125, 150, 175, 200)
+DEFAULT_TEXT_SIZE = 100
 # libadwaita's own accent values, so a preset matches what the desktop would draw. Red and
 # yellow are left out on purpose: red reads as "delete" here, and yellow text is unreadable on
 # the Light theme (user decision 2026-09-25).
@@ -3110,6 +3114,25 @@ def keep_digit_order(widget):
     return widget
 
 
+def stored_value_label(value: str) -> Gtk.Label:
+    """A selectable label for a stored value. A long one wraps, so it never pushes the buttons
+    after it off a narrow window; NaturalWrapMode.NONE keeps one that fits on one line."""
+    return keep_digit_order(Gtk.Label(
+        label=value, selectable=True, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR,
+        natural_wrap_mode=Gtk.NaturalWrapMode.NONE, xalign=1))
+
+
+def wrapping_line(*widgets, spacing=8, **props) -> Gtk.FlowBox:
+    """*widgets* side by side, going on to more lines where they do not fit (ROLO-0129)."""
+    line = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=spacing,
+                       row_spacing=spacing, accessible_role=Gtk.AccessibleRole.GROUP, **props)
+    for widget in widgets:
+        widget.set_halign(Gtk.Align.START)
+        # Tab goes to the widget itself, not to the cell around it.
+        line.append(Gtk.FlowBoxChild(child=widget, focusable=False))
+    return line
+
+
 def attach_reorder_keys(row, reorder, refocus) -> None:
     """Ctrl+Up / Ctrl+Down on *row* call reorder(row, neighbour), mirroring drag-and-drop.
 
@@ -3168,17 +3191,27 @@ def make_file_dialog(title, filter_name, *, pattern=None, mime_type=None):
 
 
 def make_dialog_scaffold(dialog, title, *, width=None, height=None,
-                         clamp_max=500, margin=16, scrolled=False):
-    """Build the common Adw.Dialog shell: ToolbarView + HeaderBar + (optional scroll) + Clamp.
+                         clamp_max=500, margin=16, on_narrow=None,
+                         cancel=False):
+    """Build the common Adw.Dialog shell: ToolbarView + HeaderBar + scroll + Clamp.
 
     Returns (header, clamp). The caller packs its own buttons into `header` and sets the body
     via clamp.set_child(...). Centralises the wiring every Adw.Dialog otherwise repeats (ROLO-0019).
+
+    *width* and *height* are for normal-size text and grow with it (ROLO-0129), as the clamp
+    already does. A height of -1 fits the content.
+
+    *on_narrow*, a (width, function) pair, calls the function with whether the dialog is at most
+    that wide, each time that changes. *cancel* adds a Cancel button that closes the dialog.
     """
     dialog.set_title(title)
+
+    def grown(size):
+        return round(Adw.LengthUnit.to_px(Adw.LengthUnit.SP, size, None)) if size > 0 else size
     if width is not None:
-        dialog.set_content_width(width)
+        dialog.set_content_width(grown(width))
     if height is not None:
-        dialog.set_content_height(height)
+        dialog.set_content_height(grown(height))
 
     toolbar = Adw.ToolbarView()
     header = Adw.HeaderBar()
@@ -3190,13 +3223,44 @@ def make_dialog_scaffold(dialog, title, *, width=None, height=None,
     clamp.set_margin_start(margin)
     clamp.set_margin_end(margin)
 
-    if scrolled:
-        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
-        scroll.set_child(clamp)
-        toolbar.set_content(scroll)
-    else:
-        toolbar.set_content(clamp)
+    scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+    scroll.set_child(clamp)
+    toolbar.set_content(scroll)
     dialog.set_child(toolbar)
+
+    if height == -1:
+        # As tall as the content, and scrolling only once that is taller than the window.
+        def fit(*_args):
+            wide = scroll.get_width() or dialog.get_content_width()
+            dialog.set_content_height(header.measure(Gtk.Orientation.VERTICAL, -1)[1]
+                                      + clamp.measure(Gtk.Orientation.VERTICAL, wide)[1])
+            return False
+
+        def fit_later(*_args):  # GTK is laying the dialog out, so not now
+            GLib.idle_add(fit)
+        dialog.connect("map", fit)
+        # The content's height changed, such as when an error line appears.
+        scroll.get_vadjustment().connect("changed", fit_later)
+
+    # Breakpoints need the smallest size stated; the main window is never narrower than this.
+    dialog.set_size_request(320, 150)
+    # Only the last breakpoint that matches applies, so the narrower one is added last.
+    if on_narrow is not None:
+        limit, notify = on_narrow
+        dialog.add_breakpoint(Adw.Breakpoint.new(
+            Adw.BreakpointCondition.parse(f"max-width: {limit}sp")))
+        dialog.connect("notify::current-breakpoint",
+                       lambda d, _p: notify(d.get_current_breakpoint() is not None))
+    # Too narrow for the whole header, which would draw its parts over each other. The close
+    # button does what Cancel does.
+    tight = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 300sp"))
+    tight.add_setter(header, "show-title", False)
+    if cancel:
+        cancel_btn = Gtk.Button(label=_("Cancel"))
+        cancel_btn.connect("clicked", lambda _b: dialog.close())
+        header.pack_start(cancel_btn)
+        tight.add_setter(cancel_btn, "visible", False)
+    dialog.add_breakpoint(tight)
     return header, clamp
 
 
@@ -3266,7 +3330,7 @@ class UnlockDialog(Gtk.Window):
         self.add_controller(key_ctrl)
 
         # Status label
-        self.status = Gtk.Label()
+        self.status = Gtk.Label(wrap=True)
         self.status.add_css_class("error")
         self.status.set_visible(False)
         vbox.append(self.status)
@@ -4332,8 +4396,8 @@ class MainWindow(Adw.ApplicationWindow):
         clamp = Adw.Clamp(maximum_size=560)
         clamp.set_margin_top(20)
         clamp.set_margin_bottom(20)
-        clamp.set_margin_start(20)
-        clamp.set_margin_end(20)
+        clamp.set_margin_start(16)
+        clamp.set_margin_end(16)
 
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
 
@@ -4343,6 +4407,7 @@ class MainWindow(Adw.ApplicationWindow):
         name_label.add_css_class("entry-title")
         name_label.set_selectable(True)
         name_label.set_wrap(True)
+        name_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
         vbox.append(name_label)
 
         # Separator
@@ -4374,10 +4439,11 @@ class MainWindow(Adw.ApplicationWindow):
             else:
                 display = field["value"]
 
-            val_label = keep_digit_order(Gtk.Label(label=display))
-            val_label.set_selectable(True)
+            val_label = stored_value_label(display)
             if is_sensitive and not self._revealed:
                 val_label.add_css_class("field-masked")
+                # GTK leaves the mask's letter spacing out of its width, so it would wrap.
+                val_label.set_wrap(False)
                 # Otherwise a screen reader spells out eight bullet characters (ROLO-0017).
                 a11y_label(val_label, _("Hidden value"))
             elif is_sensitive and self._revealed:
@@ -4410,7 +4476,8 @@ class MainWindow(Adw.ApplicationWindow):
 
             notes_frame = Gtk.Frame()
             notes_frame.add_css_class("notes-frame")
-            notes_text = Gtk.Label(label=entry["notes"], xalign=0, selectable=True, wrap=True)
+            notes_text = Gtk.Label(label=entry["notes"], xalign=0, selectable=True, wrap=True,
+                                   wrap_mode=Pango.WrapMode.WORD_CHAR)
             notes_text.set_margin_top(8)
             notes_text.set_margin_bottom(8)
             notes_text.set_margin_start(12)
@@ -4419,27 +4486,22 @@ class MainWindow(Adw.ApplicationWindow):
             vbox.append(notes_frame)
 
         # Action buttons row
-        btn_box = Gtk.Box(spacing=8, margin_top=12)
-        btn_box.set_halign(Gtk.Align.START)
-
         toggle_text = _("Hide sensitive") if self._revealed else _("Reveal sensitive")
-        reveal_btn = Gtk.Button(label=toggle_text)
+        reveal_btn = Gtk.Button(label=toggle_text, can_shrink=True)
         reveal_btn.add_css_class("reveal-btn")
         reveal_btn.connect("clicked", self._on_toggle_reveal, entry_id)
-        btn_box.append(reveal_btn)
         self._reveal_btn = reveal_btn
 
         edit_btn = Gtk.Button(label=_("Edit"))
         edit_btn.add_css_class("edit-btn")
         edit_btn.connect("clicked", self._on_edit, entry_id)
-        btn_box.append(edit_btn)
 
         delete_btn = Gtk.Button(label=_("Delete"))
         delete_btn.add_css_class("destructive-action")
         delete_btn.connect("clicked", self._on_delete, entry_id)
-        btn_box.append(delete_btn)
 
-        vbox.append(btn_box)
+        vbox.append(wrapping_line(reveal_btn, edit_btn, delete_btn, margin_top=12,
+                                  halign=Gtk.Align.START))
 
         # Timestamps
         ts_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_top=16)
@@ -4506,18 +4568,20 @@ class MainWindow(Adw.ApplicationWindow):
 
         code_label = keep_digit_order(Gtk.Label(valign=Gtk.Align.CENTER, selectable=True))
         code_label.add_css_class("totp-code")
-        row.add_suffix(code_label)
 
         ring = Gtk.DrawingArea(valign=Gtk.Align.CENTER)
         ring.add_css_class("totp-ring")
         ring.set_content_width(18)
         ring.set_content_height(18)
         ring.set_draw_func(self._draw_totp_ring, state)
-        row.add_suffix(ring)
 
         rem_label = Gtk.Label(valign=Gtk.Align.CENTER)
         rem_label.add_css_class("totp-remaining")
-        row.add_suffix(rem_label)
+
+        countdown = Gtk.Box(spacing=6)
+        countdown.append(ring)
+        countdown.append(rem_label)
+        row.add_suffix(wrapping_line(code_label, countdown, spacing=6, valign=Gtk.Align.CENTER))
 
         copy_btn = a11y_label(Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER,
                                          tooltip_text=_("Copy 2FA code")), _("Copy 2FA code"))
@@ -5585,19 +5649,24 @@ class FieldRow(Gtk.ListBoxRow):
         self.label_entry = a11y_label(
             Gtk.Entry(placeholder_text=_("Label"), text=label, hexpand=True), _("Field label"))
         self.label_entry.set_size_request(110, -1)
-        box.append(self.label_entry)
+        # The two boxes and the controls: one line, or three in a narrow dialog (set_narrow).
+        self._parts = Gtk.Box(spacing=6, hexpand=True)
+        self._controls = controls = Gtk.Box(spacing=6)
+        self._parts.append(self.label_entry)
 
         self.value_entry = keep_digit_order(a11y_label(
             Gtk.Entry(placeholder_text=_("Value"), text=value, hexpand=True), _("Field value")))
         self.value_entry.set_size_request(160, -1)
-        box.append(self.value_entry)
+        self._parts.append(self.value_entry)
+        self._parts.append(controls)
+        box.append(self._parts)
 
         # Peek toggle (ROLO-0021): a real button beside the value box, not an entry icon,
         # which GTK gives no accessible name or keyboard focus (ROLO-0091).
         self.peek_btn = Gtk.Button()
         self.peek_btn.add_css_class("flat")
         self.peek_btn.connect("clicked", self._on_peek_clicked)
-        box.append(self.peek_btn)
+        controls.append(self.peek_btn)
 
         # Latches once the user toggles "Hide" by hand, after which the label no longer drives
         # sensitivity (see on_label_changed).
@@ -5614,10 +5683,10 @@ class FieldRow(Gtk.ListBoxRow):
         self.gen_btn.add_css_class("flat")
         self.gen_btn.set_popover(self._build_generator_popover())
         self.gen_btn.set_visible(sensitive)
-        box.append(self.gen_btn)
+        controls.append(self.gen_btn)
 
         self.sens_check = Gtk.CheckButton(label=_("Hide"), active=sensitive)
-        box.append(self.sens_check)
+        controls.append(self.sens_check)
 
         # Strength meter (ROLO-0113), under the row: a bar and the rating's name, so the rating
         # never rests on colour alone. Shown only for a secret with a value to rate.
@@ -5679,13 +5748,14 @@ class FieldRow(Gtk.ListBoxRow):
         remove_btn.add_css_class("flat")
         remove_btn.add_css_class("error")
         remove_btn.connect("clicked", lambda b: self.dialog._remove_field_row(self))
-        box.append(remove_btn)
+        controls.append(remove_btn)
 
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         outer.append(box)
         outer.append(self.strength_box)
         self._update_strength()
         self.set_child(outer)
+        self.set_narrow(dialog.narrow)
         attach_reorder_keys(self, self.dialog._reorder_field, self.label_entry.grab_focus)
 
         # --- Drag source (on the handle) ---
@@ -5700,6 +5770,11 @@ class FieldRow(Gtk.ListBoxRow):
         drop.set_gtypes([FieldRow])
         drop.connect("drop", self._on_drop)
         self.add_controller(drop)
+
+    def set_narrow(self, narrow: bool) -> None:
+        self._controls.set_spacing(0 if narrow else 6)
+        self._parts.set_orientation(
+            Gtk.Orientation.VERTICAL if narrow else Gtk.Orientation.HORIZONTAL)
 
     def _update_strength(self, *_args):
         """Rate the value while it is a hidden credential with something in it; hide the meter
@@ -5872,13 +5947,13 @@ class AddEditDialog(Adw.Dialog):
         self.entry_id = entry_id
 
         header, clamp = make_dialog_scaffold(
-            self, title, width=520, height=560, clamp_max=500, margin=16, scrolled=True)
+            self, title, width=620, height=560, clamp_max=588, margin=12,
+            cancel=True,
+            # Below this a field's boxes and buttons do not fit side by side in every language.
+            on_narrow=(600, self._set_narrow))
+        self.narrow = False
 
-        cancel_btn = Gtk.Button(label=_("Cancel"))
-        cancel_btn.connect("clicked", lambda b: self.close())
-        header.pack_start(cancel_btn)
-
-        save_btn = Gtk.Button(label=_("Save"))
+        save_btn = Gtk.Button(label=_("Save"), can_shrink=True)
         save_btn.add_css_class("suggested-action")
         save_btn.connect("clicked", self._on_save)
         header.pack_end(save_btn)
@@ -5901,6 +5976,7 @@ class AddEditDialog(Adw.Dialog):
             cat_items = [_("(None)")] + categories
             string_list = Gtk.StringList.new(cat_items)
             self.category_row = Adw.ComboRow(title=_("Category"), model=string_list)
+            show_whole_value(self.category_row, Pango.WrapMode.WORD_CHAR)
             # Pre-select current category
             if entry and entry.get("category"):
                 try:
@@ -5921,7 +5997,7 @@ class AddEditDialog(Adw.Dialog):
         fields_header.set_margin_start(4)
         vbox.append(fields_header)
 
-        hint = Gtk.Label(label=_("Drag the handle to reorder"), xalign=0)
+        hint = Gtk.Label(label=_("Drag the handle to reorder"), xalign=0, wrap=True)
         hint.add_css_class("dim-label")
         hint.add_css_class("caption")
         hint.set_margin_start(4)
@@ -5973,6 +6049,11 @@ class AddEditDialog(Adw.Dialog):
         self.set_can_close(False)
         self.connect("close-attempt", self._on_close_attempt)
         self._initial_snapshot = self._snapshot()
+
+    def _set_narrow(self, narrow: bool) -> None:
+        self.narrow = narrow
+        for row in self._get_field_rows():
+            row.set_narrow(narrow)
 
     def _snapshot(self) -> tuple:
         """A comparable signature of the whole form — name, category, notes, and every field
@@ -6120,13 +6201,10 @@ class ImportPreviewDialog(Adw.Dialog):
         self.checks = []
 
         header, clamp = make_dialog_scaffold(
-            self, _("Import Preview"), width=500, height=480, clamp_max=460, margin=12, scrolled=True)
+            self, _("Import Preview"), width=500, height=480, clamp_max=460, margin=12,
+            cancel=True)
 
-        cancel_btn = Gtk.Button(label=_("Cancel"))
-        cancel_btn.connect("clicked", lambda b: self.close())
-        header.pack_start(cancel_btn)
-
-        import_btn = Gtk.Button(label=_("Import Selected"))
+        import_btn = Gtk.Button(label=_("Import Selected"), can_shrink=True)
         import_btn.add_css_class("suggested-action")
         import_btn.connect("clicked", self._on_import)
         header.pack_end(import_btn)
@@ -6134,25 +6212,22 @@ class ImportPreviewDialog(Adw.Dialog):
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
 
         info = Gtk.Label(label=ngettext("Found {n} entry in file.", "Found {n} entries in file.",
-                                        len(parsed)).format(n=len(parsed)), xalign=0)
+                                        len(parsed)).format(n=len(parsed)), xalign=0, wrap=True)
         info.add_css_class("heading")
         vbox.append(info)
-        self.status = Gtk.Label(xalign=0)
+        self.status = Gtk.Label(xalign=0, wrap=True)
         self.status.add_css_class("error")
         self.status.set_visible(False)
         vbox.append(self.status)
 
         # Select all / none
-        ctrl_box = Gtk.Box(spacing=8)
         sel_all = Gtk.Button(label=_("Select All"))
         sel_all.add_css_class("flat")
         sel_all.connect("clicked", lambda b: self._set_all(True))
         sel_none = Gtk.Button(label=_("Select None"))
         sel_none.add_css_class("flat")
         sel_none.connect("clicked", lambda b: self._set_all(False))
-        ctrl_box.append(sel_all)
-        ctrl_box.append(sel_none)
-        vbox.append(ctrl_box)
+        vbox.append(wrapping_line(sel_all, sel_none, halign=Gtk.Align.START))
 
         # ROLO-0067: one target category for the whole import, "No category" by default.
         # ROLO-0012: a file whose entries carry their own categories (a CSV) offers, and
@@ -6165,6 +6240,7 @@ class ImportPreviewDialog(Adw.Dialog):
             labels.insert(0, _("Categories from file"))
         cat_row = Adw.ComboRow(title=_("Add to category"))
         cat_row.set_model(Gtk.StringList.new(labels))
+        show_whole_value(cat_row, Pango.WrapMode.WORD_CHAR)
         cat_group = Gtk.ListBox()
         cat_group.set_selection_mode(Gtk.SelectionMode.NONE)
         cat_group.add_css_class("boxed-list")
@@ -6237,14 +6313,9 @@ class CsvMappingDialog(Adw.Dialog):
         self.filepath = filepath
 
         header_bar, clamp = make_dialog_scaffold(
-            self, _("Match CSV Columns"), width=500, height=520, clamp_max=460, margin=12,
-            scrolled=True)
+            self, _("Match CSV Columns"), width=500, height=520, clamp_max=460, margin=12, cancel=True)
 
-        cancel_btn = Gtk.Button(label=_("Cancel"))
-        cancel_btn.connect("clicked", lambda b: self.close())
-        header_bar.pack_start(cancel_btn)
-
-        self.continue_btn = Gtk.Button(label=_("Continue"))
+        self.continue_btn = Gtk.Button(label=_("Continue"), can_shrink=True)
         self.continue_btn.add_css_class("suggested-action")
         self.continue_btn.connect("clicked", self._on_continue)
         header_bar.pack_end(self.continue_btn)
@@ -6273,6 +6344,7 @@ class CsvMappingDialog(Adw.Dialog):
             row.set_model(Gtk.StringList.new(choice_labels))
             row.set_selected(CSV_MAPPING_TARGETS.index(default))
             row.connect("notify::selected", lambda *_a: self._update_continue())
+            show_whole_value(row)
             self.combos.append(row)
             listbox.append(row)
         vbox.append(listbox)
@@ -6307,13 +6379,10 @@ class ChangePasswordDialog(Adw.Dialog):
         self.main_win = main_win
 
         header, clamp = make_dialog_scaffold(
-            self, _("Change Master Password"), width=380, height=-1, clamp_max=340, margin=24)
+            self, _("Change Master Password"), width=460, height=-1, clamp_max=340, margin=24,
+            cancel=True)
 
-        cancel_btn = Gtk.Button(label=_("Cancel"))
-        cancel_btn.connect("clicked", lambda b: self.close())
-        header.pack_start(cancel_btn)
-
-        save_btn = Gtk.Button(label=_("Change"))
+        save_btn = Gtk.Button(label=_("Change"), can_shrink=True)
         save_btn.add_css_class("suggested-action")
         save_btn.connect("clicked", self._on_save)
         header.pack_end(save_btn)
@@ -6344,7 +6413,7 @@ class ChangePasswordDialog(Adw.Dialog):
 
         vbox.append(new_list)
 
-        self.status = Gtk.Label()
+        self.status = Gtk.Label(wrap=True)
         self.status.add_css_class("error")
         self.status.set_visible(False)
         vbox.append(self.status)
@@ -6387,13 +6456,9 @@ class RestorePasswordDialog(Adw.Dialog):
         self.main_win = main_win
 
         header, clamp = make_dialog_scaffold(
-            self, _("Restore from Backup"), width=380, height=-1, clamp_max=340, margin=24)
+            self, _("Restore from Backup"), width=460, height=-1, clamp_max=340, margin=24, cancel=True)
 
-        cancel_btn = Gtk.Button(label=_("Cancel"))
-        cancel_btn.connect("clicked", lambda b: self.close())
-        header.pack_start(cancel_btn)
-
-        unlock_btn = Gtk.Button(label=_("Restore"))
+        unlock_btn = Gtk.Button(label=_("Restore"), can_shrink=True)
         unlock_btn.add_css_class("suggested-action")
         unlock_btn.connect("clicked", self._on_unlock)
         self._unlock_btn = unlock_btn
@@ -6415,7 +6480,7 @@ class RestorePasswordDialog(Adw.Dialog):
         pw_list.append(self.pw_entry)
         vbox.append(pw_list)
 
-        self.status = Gtk.Label()
+        self.status = Gtk.Label(wrap=True)
         self.status.add_css_class("error")
         self.status.set_visible(False)
         vbox.append(self.status)
@@ -6569,7 +6634,7 @@ class ManageCategoriesDialog(Adw.Dialog):
         self.main_win = main_win
 
         header, clamp = make_dialog_scaffold(
-            self, _("Manage Categories"), width=420, height=460, clamp_max=400, margin=12, scrolled=True)
+            self, _("Manage Categories"), width=420, height=460, clamp_max=400, margin=12)
         # Its own toast overlay: the main window's sits under this dialog, so an Undo shown there
         # would be hidden until the dialog closed (ROLO-0013).
         toolbar = self.get_child()
@@ -6577,7 +6642,7 @@ class ManageCategoriesDialog(Adw.Dialog):
         self._toast_overlay = Adw.ToastOverlay(child=toolbar)
         self.set_child(self._toast_overlay)
 
-        done_btn = Gtk.Button(label=_("Done"))
+        done_btn = Gtk.Button(label=_("Done"), can_shrink=True)
         done_btn.add_css_class("suggested-action")
         done_btn.connect("clicked", lambda b: self.close())
         header.pack_end(done_btn)
@@ -7140,14 +7205,14 @@ class RecycleBinDialog(Adw.Dialog):
         super().__init__()
         self.main_win = main_win
         header, clamp = make_dialog_scaffold(
-            self, _("Recycle Bin"), width=460, height=520, clamp_max=440, margin=16, scrolled=True)
+            self, _("Recycle Bin"), width=460, height=520, clamp_max=440, margin=16)
         # Its own toast overlay, as ManageCategoriesDialog has: the main window's sits under
         # this dialog, so its toasts would stay hidden until the dialog closed.
         toolbar = self.get_child()
         self.set_child(None)
         self._toast_overlay = Adw.ToastOverlay(child=toolbar)
         self.set_child(self._toast_overlay)
-        self.empty_btn = Gtk.Button(label=_("Empty Bin"))
+        self.empty_btn = Gtk.Button(label=_("Empty Bin"), can_shrink=True)
         self.empty_btn.add_css_class("destructive-action")
         self.empty_btn.connect("clicked", lambda _b: self._confirm_purge(None))
         header.pack_end(self.empty_btn)
@@ -7253,18 +7318,17 @@ class HistoryDialog(Adw.Dialog):
         self._revealed = False
         self._secrets = []   # (label widget, value) of each sensitive field shown
         header, clamp = make_dialog_scaffold(
-            self, _("Earlier Versions"), width=460, height=520, clamp_max=440, margin=16,
-            scrolled=True)
+            self, _("Earlier Versions"), width=460, height=520, clamp_max=440, margin=16)
         # Its own toast overlay, for the reason RecycleBinDialog gives.
         toolbar = self.get_child()
         self.set_child(None)
         self._toast_overlay = Adw.ToastOverlay(child=toolbar)
         self.set_child(self._toast_overlay)
-        clear_btn = Gtk.Button(label=_("Clear History"))
+        clear_btn = Gtk.Button(label=_("Clear History"), can_shrink=True)
         clear_btn.add_css_class("destructive-action")
         clear_btn.connect("clicked", self._on_clear)
         header.pack_end(clear_btn)
-        self.reveal_btn = Gtk.Button(halign=Gtk.Align.START)
+        self.reveal_btn = Gtk.Button(halign=Gtk.Align.START, can_shrink=True)
         self.reveal_btn.add_css_class("reveal-btn")
         self.reveal_btn.connect("clicked", self._on_toggle_reveal)
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -7319,11 +7383,7 @@ class HistoryDialog(Adw.Dialog):
     def _field_row(self, field):
         label, value = str(field["label"]), str(field["value"])
         row = Adw.ActionRow(title=GLib.markup_escape_text(label))
-        # A long value wraps, since the dialog has no sideways scrolling; NaturalWrapMode.NONE
-        # keeps one that fits, and the mask, on one line.
-        val_label = keep_digit_order(Gtk.Label(
-            label=value, selectable=True, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR,
-            natural_wrap_mode=Gtk.NaturalWrapMode.NONE, xalign=1))
+        val_label = stored_value_label(value)
         row.add_suffix(val_label)
         if field_is_sensitive(field):
             self._secrets.append((val_label, value))
@@ -7401,7 +7461,7 @@ class PasswordHealthDialog(Adw.Dialog):
     def __init__(self, main_win):
         super().__init__()
         _header, clamp = make_dialog_scaffold(
-            self, _("Password Health"), width=460, height=520, clamp_max=440, margin=16, scrolled=True)
+            self, _("Password Health"), width=460, height=520, clamp_max=440, margin=16)
 
         findings = audit_passwords(main_win.vault)
         weak = [f for f in findings if f["strength"] <= 2]
@@ -7434,19 +7494,18 @@ class PasswordHealthDialog(Adw.Dialog):
                 # row renders blank -- as the detail pane and import preview already do.
                 row = Adw.ActionRow(title=GLib.markup_escape_text(f["entry_name"]),
                                     subtitle=GLib.markup_escape_text(f["label"]))
-                chips = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
                 strength_chip = Gtk.Label(label=f["strength_label"])
                 strength_chip.add_css_class("caption")
                 strength_chip.add_css_class(
                     "error" if f["strength"] <= 1 else
                     "warning" if f["strength"] == 2 else "success")
-                chips.append(strength_chip)
+                chips = [strength_chip]
                 if f["reused"]:
                     reuse_chip = Gtk.Label(label=_("Reused"))
                     reuse_chip.add_css_class("caption")
                     reuse_chip.add_css_class("warning")
                     chips.append(reuse_chip)
-                row.add_suffix(chips)
+                row.add_suffix(wrapping_line(*chips, spacing=6, valign=Gtk.Align.CENTER))
                 listbox.append(row)
             vbox.append(listbox)
 
@@ -7533,6 +7592,9 @@ class ThemeManager:
         self.theme = config_choice(conf, THEME_KEY, THEMES, DEFAULT_THEME)
         self.accent = config_choice(conf, ACCENT_KEY, (ACCENT_SYSTEM, *ACCENT_PRESETS),
                                     DEFAULT_ACCENT)
+        size = config_int(conf, TEXT_SIZE_KEY, DEFAULT_TEXT_SIZE)
+        self.text_size = size if size in TEXT_SIZES else DEFAULT_TEXT_SIZE
+        self._apply_text_size()
         self.palette = ""
         # Kept so a test can detach from the process-wide StyleManager again.
         self.handlers = [self.style.connect("notify::dark", lambda *_: self._restyle())]
@@ -7579,10 +7641,41 @@ class ThemeManager:
         self._restyle()
         return save_config({ACCENT_KEY: accent})
 
+    def _apply_text_size(self) -> None:
+        """Scale this app's text through GTK's font resolution, which also scales the `sp` unit
+        the narrow layout switches on. The reset comes first: it brings back the desktop's own
+        value, so sizes never multiply up and 100% goes on following the desktop. At any other
+        size a change to the desktop's text size counts from the next start."""
+        settings = Gtk.Settings.get_default()
+        settings.reset_property("gtk-xft-dpi")
+        if self.text_size != DEFAULT_TEXT_SIZE:
+            dpi = settings.get_property("gtk-xft-dpi")
+            if dpi <= 0:  # GTK's "not set"
+                dpi = 96 * 1024
+            settings.set_property("gtk-xft-dpi", round(dpi * self.text_size / 100))
+
+    def set_text_size(self, percent: int) -> bool:
+        self.text_size = percent
+        self._apply_text_size()
+        return save_config({TEXT_SIZE_KEY: percent})
+
+
+def show_whole_value(row: Adw.ComboRow, wrap_mode=Pango.WrapMode.WORD) -> None:
+    """Let the row's chosen value wrap. libadwaita cuts it short ("Auto…") when a long subtitle
+    takes the width, as in a narrow window or at a large text size (ROLO-0129). Pass WORD_CHAR
+    for values the user typed, which can be one long word."""
+    factory = Gtk.SignalListItemFactory()
+    factory.connect("setup", lambda _f, item: item.set_child(
+        Gtk.Label(wrap=True, wrap_mode=wrap_mode, xalign=1, justify=Gtk.Justification.RIGHT)))
+    factory.connect("bind", lambda _f, item: item.get_child().set_label(
+        item.get_item().get_string()))
+    row.set_list_factory(row.get_factory())  # the open list keeps libadwaita's tick
+    row.set_factory(factory)
+
 
 class PreferencesDialog(Adw.PreferencesDialog):
-    """The theme and accent colour (ROLO-0015), and the auto-lock and clipboard times
-    (ROLO-0130). Each change applies at once and is saved to .rolodex.conf."""
+    """The theme and accent colour (ROLO-0015), the text size (ROLO-0129), and the auto-lock and
+    clipboard times (ROLO-0130). Each change applies at once and is saved to .rolodex.conf."""
 
     ACCENT_CHOICES: ClassVar[list[tuple[str, str]]] = (
         [(ACCENT_SYSTEM, _("Follow desktop"))]
@@ -7616,6 +7709,16 @@ class PreferencesDialog(Adw.PreferencesDialog):
             lambda row, _p: self._saved(themes.set_accent(accent_keys[row.get_selected()])))
         group.add(self.accent_row)
 
+        self.text_size_row = Adw.ComboRow(
+            title=_("Text size"), subtitle=_("Compared with the text size your desktop uses"),
+            # Translators: a text size, such as 125%.
+            model=Gtk.StringList.new([_("{n}%").format(n=size) for size in TEXT_SIZES]))
+        self.text_size_row.set_selected(TEXT_SIZES.index(themes.text_size))
+        self.text_size_row.connect(
+            "notify::selected",
+            lambda row, _p: self._saved(themes.set_text_size(TEXT_SIZES[row.get_selected()])))
+        group.add(self.text_size_row)
+
         page.add(group)
 
         security = Adw.PreferencesGroup(title=_("Security"))
@@ -7634,6 +7737,9 @@ class PreferencesDialog(Adw.PreferencesDialog):
         security.add(self.clipboard_row)
         page.add(security)
         self.add(page)
+        for row in (self.theme_row, self.accent_row, self.text_size_row, self.idle_row,
+                    self.clipboard_row):
+            show_whole_value(row)
 
     def _duration_row(self, title, subtitle, offered, current, apply) -> Adw.ComboRow:
         """A row choosing a time. *apply* takes the chosen seconds and returns whether they

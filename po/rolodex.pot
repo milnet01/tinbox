@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:33+0200\n"
+"POT-Creation-Date: 2026-12-23 22:29+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -243,6 +243,10 @@ msgid "All files"
 msgstr ""
 
 #: rolodex.py
+msgid "Cancel"
+msgstr ""
+
+#: rolodex.py
 msgid "Create a master password to encrypt your vault."
 msgstr ""
 
@@ -339,10 +343,6 @@ msgid ""
 "The vault that will not open is kept, renamed beside the original with "
 "“.unreadable-” and the date added, so it can still be recovered. A new, "
 "empty vault is then created with a new master password."
-msgstr ""
-
-#: rolodex.py
-msgid "Cancel"
 msgstr ""
 
 #: rolodex.py
@@ -1606,6 +1606,20 @@ msgstr ""
 
 #: rolodex.py
 msgid "Accent colour"
+msgstr ""
+
+#: rolodex.py
+msgid "Text size"
+msgstr ""
+
+#: rolodex.py
+msgid "Compared with the text size your desktop uses"
+msgstr ""
+
+#. Translators: a text size, such as 125%.
+#: rolodex.py
+#, python-brace-format
+msgid "{n}%"
 msgstr ""
 
 #: rolodex.py

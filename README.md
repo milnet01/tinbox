@@ -54,7 +54,8 @@ your machine. It runs on Linux, Windows, and macOS.
   for the common kinds of colourblindness.
 - **Your choice of look.** *Preferences* (`Ctrl+,`) offers Automatic (follows your desktop's
   light or dark setting), Dark, Light and High contrast themes. The accent colour follows your
-  desktop, or you can pick Blue, Teal, Green, Orange, Pink, Purple or Slate.
+  desktop, or you can pick Blue, Teal, Green, Orange, Pink, Purple or Slate. *Text size* makes
+  Tinbox's text up to twice as big without changing the rest of your desktop.
 - **Your language.** Tinbox follows your system's language in German, French, Spanish, Simplified
   Chinese, Japanese, Hebrew and Arabic, and shows English otherwise.
 
@@ -149,8 +150,8 @@ import back in one go.
   unless you change it; *Never* also stops it locking on sleep or screen lock) and how soon a
   copied password is wiped from the clipboard (20 seconds unless you change it). They are stored
   in `.rolodex.conf` (plain text, no secrets) as `idle_lock_seconds` and
-  `clipboard_clear_seconds`, where you can set any other number of seconds. The theme and accent
-  are stored there too (`theme`, `accent`).
+  `clipboard_clear_seconds`, where you can set any other number of seconds. The theme, accent
+  and text size are stored there too (`theme`, `accent`, `text_size`).
 - **Tinbox works offline, with one optional exception.** It can check GitHub for a newer
   version, and it **never does so on its own unless you turn it on** — tick *Check for updates
   automatically* in the app menu, or set `check_for_updates` to `true` in `.rolodex.conf`.

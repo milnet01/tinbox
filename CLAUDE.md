@@ -111,7 +111,7 @@ is right to left. `tests/test_themes.py` fails on a rule with no twin.
 - `contacts.vault` — the user's real encrypted vault. **Never** read, move, or overwrite it
   without explicit instruction; it's live user data.
 - `.rolodex.conf` — plaintext JSON: window geometry plus non-secret preferences
-  (`idle_lock_seconds`, `clipboard_clear_seconds`, `theme`, `accent`). No secrets.
+  (`idle_lock_seconds`, `clipboard_clear_seconds`, `theme`, `accent`, `text_size`). No secrets.
 - `auto-backups/` — the app's own copies of the vault, made before a session's first save
   and kept five deep (ROLO-0115; `docs/specs/import-export-backup.md` INV-17 to INV-21).
 - `Backups/` — a user-maintained folder for backup copies (git-ignored). The app never writes

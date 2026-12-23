@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:47+0200\n"
+"POT-Creation-Date: 2026-12-23 22:18+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -245,6 +245,10 @@ msgid "All files"
 msgstr "כל הקבצים"
 
 #: rolodex.py
+msgid "Cancel"
+msgstr "ביטול"
+
+#: rolodex.py
 msgid "Create a master password to encrypt your vault."
 msgstr "יש ליצור סיסמה ראשית כדי להצפין את הכספת."
 
@@ -345,10 +349,6 @@ msgstr ""
 "הכספת שאינה נפתחת נשמרת בשם חדש לצד המקורית, בתוספת “.unreadable-” והתאריך, "
 "כדי שעדיין יהיה אפשר לשחזר אותה. לאחר מכן נוצרת כספת חדשה וריקה עם סיסמה "
 "ראשית חדשה."
-
-#: rolodex.py
-msgid "Cancel"
-msgstr "ביטול"
 
 #: rolodex.py
 msgid "Start New Vault"
@@ -1642,6 +1642,20 @@ msgid "Accent colour"
 msgstr "צבע הדגשה"
 
 #: rolodex.py
+msgid "Text size"
+msgstr "גודל הטקסט"
+
+#: rolodex.py
+msgid "Compared with the text size your desktop uses"
+msgstr "ביחס לגודל הטקסט בשולחן העבודה"
+
+#. Translators: a text size, such as 125%.
+#: rolodex.py
+#, python-brace-format
+msgid "{n}%"
+msgstr "{n}%"
+
+#: rolodex.py
 msgid "Security"
 msgstr "אבטחה"
 
@@ -1651,15 +1665,18 @@ msgstr "נעילה אוטומטית לאחר"
 
 #: rolodex.py
 msgid ""
-"\"Never\" also stops Tinbox locking when the computer sleeps or its screen locks"
-msgstr "בבחירה ב„אף פעם”, Tinbox גם לא יינעל כשהמחשב עובר למצב שינה או כשהמסך ננעל"
+"\"Never\" also stops Tinbox locking when the computer sleeps or its screen "
+"locks"
+msgstr ""
+"בבחירה ב„אף פעם”, Tinbox גם לא יינעל כשהמחשב עובר למצב שינה או כשהמסך ננעל"
 
 #: rolodex.py
 msgid "Clear the clipboard after"
 msgstr "ניקוי לוח הגזירים לאחר"
 
 #: rolodex.py
-msgid "Locking or closing Tinbox also clears anything copied with a copy button"
+msgid ""
+"Locking or closing Tinbox also clears anything copied with a copy button"
 msgstr "גם נעילה או סגירה של Tinbox מוחקת את מה שהועתק באמצעות לחצן העתקה"
 
 #: rolodex.py

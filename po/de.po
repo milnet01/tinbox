@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:47+0200\n"
+"POT-Creation-Date: 2026-12-23 22:18+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -250,6 +250,10 @@ msgid "All files"
 msgstr "Alle Dateien"
 
 #: rolodex.py
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: rolodex.py
 msgid "Create a master password to encrypt your vault."
 msgstr "Legen Sie ein Master-Passwort fest, um Ihren Tresor zu verschlüsseln."
 
@@ -353,10 +357,6 @@ msgstr ""
 "Original mit dem Zusatz „.unreadable-“ und dem Datum umbenannt und kann so "
 "noch gerettet werden. Danach wird ein neuer, leerer Tresor mit einem neuen "
 "Master-Passwort angelegt."
-
-#: rolodex.py
-msgid "Cancel"
-msgstr "Abbrechen"
 
 #: rolodex.py
 msgid "Start New Vault"
@@ -1679,6 +1679,20 @@ msgid "Accent colour"
 msgstr "Akzentfarbe"
 
 #: rolodex.py
+msgid "Text size"
+msgstr "Textgröße"
+
+#: rolodex.py
+msgid "Compared with the text size your desktop uses"
+msgstr "Im Vergleich zur Textgröße Ihrer Arbeitsumgebung"
+
+#. Translators: a text size, such as 125%.
+#: rolodex.py
+#, python-brace-format
+msgid "{n}%"
+msgstr "{n} %"
+
+#: rolodex.py
 msgid "Security"
 msgstr "Sicherheit"
 
@@ -1688,20 +1702,28 @@ msgstr "Automatisch sperren nach"
 
 #: rolodex.py
 msgid ""
-"\"Never\" also stops Tinbox locking when the computer sleeps or its screen locks"
-msgstr "Bei „Nie“ sperrt Tinbox auch nicht, wenn der Computer in den Ruhezustand geht oder sein Bildschirm gesperrt wird"
+"\"Never\" also stops Tinbox locking when the computer sleeps or its screen "
+"locks"
+msgstr ""
+"Bei „Nie“ sperrt Tinbox auch nicht, wenn der Computer in den Ruhezustand "
+"geht oder sein Bildschirm gesperrt wird"
 
 #: rolodex.py
 msgid "Clear the clipboard after"
 msgstr "Zwischenablage leeren nach"
 
 #: rolodex.py
-msgid "Locking or closing Tinbox also clears anything copied with a copy button"
-msgstr "Auch beim Sperren oder Schließen von Tinbox wird gelöscht, was mit einer Kopierschaltfläche kopiert wurde"
+msgid ""
+"Locking or closing Tinbox also clears anything copied with a copy button"
+msgstr ""
+"Auch beim Sperren oder Schließen von Tinbox wird gelöscht, was mit einer "
+"Kopierschaltfläche kopiert wurde"
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox locks."
-msgstr "Diese Einstellung konnte nicht gespeichert werden. Sie gilt, bis Tinbox gesperrt wird."
+msgstr ""
+"Diese Einstellung konnte nicht gespeichert werden. Sie gilt, bis Tinbox "
+"gesperrt wird."
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."

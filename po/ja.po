@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:47+0200\n"
+"POT-Creation-Date: 2026-12-23 22:18+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -247,6 +247,10 @@ msgid "All files"
 msgstr "すべてのファイル"
 
 #: rolodex.py
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: rolodex.py
 msgid "Create a master password to encrypt your vault."
 msgstr "保管庫を暗号化するためのマスターパスワードを作成してください。"
 
@@ -348,10 +352,6 @@ msgstr ""
 "開けない保管庫は削除されず、元の場所に「.unreadable-」と日付を付けた名前で残"
 "されるため、後から復元できます。その後、新しいマスターパスワードで空の保管庫"
 "を新しく作成します。"
-
-#: rolodex.py
-msgid "Cancel"
-msgstr "キャンセル"
 
 #: rolodex.py
 msgid "Start New Vault"
@@ -1638,6 +1638,20 @@ msgid "Accent colour"
 msgstr "アクセントカラー"
 
 #: rolodex.py
+msgid "Text size"
+msgstr "文字サイズ"
+
+#: rolodex.py
+msgid "Compared with the text size your desktop uses"
+msgstr "デスクトップの文字サイズに対する割合"
+
+#. Translators: a text size, such as 125%.
+#: rolodex.py
+#, python-brace-format
+msgid "{n}%"
+msgstr "{n}%"
+
+#: rolodex.py
 msgid "Security"
 msgstr "セキュリティ"
 
@@ -1647,20 +1661,26 @@ msgstr "自動的にロックするまでの時間"
 
 #: rolodex.py
 msgid ""
-"\"Never\" also stops Tinbox locking when the computer sleeps or its screen locks"
-msgstr "「しない」にすると、コンピューターのスリープ時や画面のロック時にも Tinbox はロックされません"
+"\"Never\" also stops Tinbox locking when the computer sleeps or its screen "
+"locks"
+msgstr ""
+"「しない」にすると、コンピューターのスリープ時や画面のロック時にも Tinbox は"
+"ロックされません"
 
 #: rolodex.py
 msgid "Clear the clipboard after"
 msgstr "クリップボードを消去するまでの時間"
 
 #: rolodex.py
-msgid "Locking or closing Tinbox also clears anything copied with a copy button"
-msgstr "Tinbox をロックまたは閉じたときも、コピーボタンでコピーした内容は消去されます"
+msgid ""
+"Locking or closing Tinbox also clears anything copied with a copy button"
+msgstr ""
+"Tinbox をロックまたは閉じたときも、コピーボタンでコピーした内容は消去されます"
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox locks."
-msgstr "この設定を保存できませんでした。Tinbox をロックするまでは適用されます。"
+msgstr ""
+"この設定を保存できませんでした。Tinbox をロックするまでは適用されます。"
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."

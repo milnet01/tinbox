@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 12:47+0200\n"
+"POT-Creation-Date: 2026-12-23 22:18+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -242,6 +242,10 @@ msgid "All files"
 msgstr "所有文件"
 
 #: rolodex.py
+msgid "Cancel"
+msgstr "取消"
+
+#: rolodex.py
 msgid "Create a master password to encrypt your vault."
 msgstr "创建一个主密码来加密您的保险库。"
 
@@ -340,10 +344,6 @@ msgid ""
 msgstr ""
 "无法打开的保险库会被保留：它在原位置旁重命名，名称后加上“.unreadable-”和日"
 "期，因此仍可恢复。随后将使用新的主密码创建一个新的空保险库。"
-
-#: rolodex.py
-msgid "Cancel"
-msgstr "取消"
 
 #: rolodex.py
 msgid "Start New Vault"
@@ -1608,6 +1608,20 @@ msgid "Accent colour"
 msgstr "强调色"
 
 #: rolodex.py
+msgid "Text size"
+msgstr "文字大小"
+
+#: rolodex.py
+msgid "Compared with the text size your desktop uses"
+msgstr "相对于桌面的文字大小"
+
+#. Translators: a text size, such as 125%.
+#: rolodex.py
+#, python-brace-format
+msgid "{n}%"
+msgstr "{n}%"
+
+#: rolodex.py
 msgid "Security"
 msgstr "安全"
 
@@ -1617,7 +1631,8 @@ msgstr "自动锁定时间"
 
 #: rolodex.py
 msgid ""
-"\"Never\" also stops Tinbox locking when the computer sleeps or its screen locks"
+"\"Never\" also stops Tinbox locking when the computer sleeps or its screen "
+"locks"
 msgstr "选择“从不”后，电脑睡眠或屏幕锁定时 Tinbox 也不会锁定"
 
 #: rolodex.py
@@ -1625,7 +1640,8 @@ msgid "Clear the clipboard after"
 msgstr "清除剪贴板时间"
 
 #: rolodex.py
-msgid "Locking or closing Tinbox also clears anything copied with a copy button"
+msgid ""
+"Locking or closing Tinbox also clears anything copied with a copy button"
 msgstr "锁定或关闭 Tinbox 也会清除用复制按钮复制的内容"
 
 #: rolodex.py

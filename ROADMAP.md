@@ -1074,10 +1074,13 @@ Wanted work not yet promised to any release.
   Kind: accessibility.
   Source: user-request-2026-12-22 (second feature survey).
 
-- 📋 [ROLO-0129] **Add a text-size setting.**
+- ✅ [ROLO-0129] **Add a text-size setting.**
   KeePassXC added one in 2.7.10. In Preferences beside theme and accent,
   kept in .rolodex.conf. Check the narrow layout (ROLO-0024) and every
   dialog at the largest size.
+  Shipped 2026-12-23: Preferences > Appearance. Every dialog and the entry
+  page were surveyed at 200% in a 370 px and a 1280 px window, in English
+  and German, and Arabic at 1280 px; what was cut off was fixed.
   **Layman:** Make all of Tinbox's text bigger without changing the rest of the desktop.
   Kind: accessibility.
   Source: user-request-2026-12-22 (second feature survey).

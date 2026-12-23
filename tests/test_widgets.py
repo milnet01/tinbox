@@ -12,6 +12,7 @@ import hashlib
 import os
 import shutil
 import subprocess
+import time
 
 import pytest
 from cryptography.fernet import Fernet
@@ -580,7 +581,8 @@ def _labels(widget):
 
 def _reads_left_to_right(label):
     text = label.get_text()
-    layout = label.get_layout()
+    layout = label.get_layout().copy()
+    layout.set_width(-1)  # a wrapping label has no width until its window is shown
     return layout.index_to_pos(0).x < layout.index_to_pos(len(text.encode()) - 1).x
 
 
@@ -911,6 +913,7 @@ def make_themes(tmp_path, monkeypatch, request):
             for h in tm.handlers:
                 tm.style.disconnect(h)
             Gtk.StyleContext.remove_provider_for_display(Gdk.Display.get_default(), tm.provider)
+            Gtk.Settings.get_default().reset_property("gtk-xft-dpi")
             tm.style.set_color_scheme(Adw.ColorScheme.DEFAULT)
         request.addfinalizer(detach)
         return tm
@@ -1864,3 +1867,163 @@ def test_ROLO0130_a_time_that_cannot_be_saved_says_so(app, tmp_path, monkeypatch
     _choose(dlg.idle_row, "1 minute")
     assert said == ["Could not save this setting. It applies until Tinbox locks."]
     assert win.idle_lock_seconds == 60
+
+
+# --- Text size in Preferences (ROLO-0129) -------------------------------------------------
+
+
+def _dpi():
+    from gi.repository import Gtk
+    return Gtk.Settings.get_default().get_property("gtk-xft-dpi")
+
+
+def test_ROLO0129_a_chosen_text_size_applies_at_once_and_is_remembered(make_themes):
+    tm = make_themes()
+    desktop = _dpi()
+    dlg = rolodex.PreferencesDialog(tm, PreferencesWin())
+    assert _choices(dlg.text_size_row)[dlg.text_size_row.get_selected()] == "100%"
+    for label, size in (("150%", 150), ("200%", 200)):  # the second must not build on the first
+        _choose(dlg.text_size_row, label)
+        assert _dpi() == round(desktop * size / 100)
+        assert rolodex.load_config()[rolodex.TEXT_SIZE_KEY] == size
+    _choose(dlg.text_size_row, "100%")
+    assert _dpi() == desktop
+
+
+def test_ROLO0129_the_saved_text_size_is_used_at_the_next_start(make_themes):
+    desktop = _dpi()
+    tm = make_themes(text_size=125)
+    assert _dpi() == round(desktop * 1.25)
+    dlg = rolodex.PreferencesDialog(tm, PreferencesWin())
+    assert _choices(dlg.text_size_row)[dlg.text_size_row.get_selected()] == "125%"
+
+
+@pytest.mark.parametrize("bad", ["huge", 0, 9999, None, [125]])
+def test_ROLO0129_a_hand_edited_bad_text_size_falls_back(make_themes, bad):
+    assert make_themes(text_size=bad).text_size == 100
+
+
+def _settle(done, seconds=3.0):
+    """Run the main loop until done() or the time is up; returns done()'s last answer."""
+    ctx = GLib.MainContext.default()
+    end = time.monotonic() + seconds
+    while not done() and time.monotonic() < end:
+        ctx.iteration(False)
+    return done()
+
+
+def _narrow_window(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, ["Games"])
+    win.set_default_size(375, 700)
+    win.present()
+    return win
+
+
+@pytest.mark.parametrize("size", [100, 200])
+def test_ROLO0129_every_dialog_fits_a_narrow_window(app, tmp_path, monkeypatch, make_themes, size):
+    """A dialog that needs more width than the window is cut off at its edge, buttons included.
+    The Edit dialog's Save was out of reach this way at normal text size."""
+    from gi.repository import Gtk
+    themes = make_themes(text_size=size)
+    win = _narrow_window(app, tmp_path, monkeypatch)
+    eid = rolodex.add_entry(win.vault, "Mail", [
+        {"label": "Password", "value": "x" * 60, "sensitive": True}], notes="n")
+    rolodex.update_entry(win.vault, eid, notes="changed")
+    entry = win.vault["entries"][eid]
+    row = ["Mail", "sam@example.com", "pw"]
+    dialogs = {
+        "edit": lambda: rolodex.AddEditDialog(win, "Edit", eid, entry),
+        "import": lambda: rolodex.ImportPreviewDialog(win, [dict(entry)], "/x/a.csv"),
+        "csv": lambda: rolodex.CsvMappingDialog(win, ["Service", "user", "password"], [row], "a"),
+        "password": lambda: rolodex.ChangePasswordDialog(win),
+        "restore": lambda: rolodex.RestorePasswordDialog(win),
+        "categories": lambda: rolodex.ManageCategoriesDialog(win),
+        "bin": lambda: rolodex.RecycleBinDialog(win),
+        "history": lambda: rolodex.HistoryDialog(win, eid),
+        "health": lambda: rolodex.PasswordHealthDialog(win),
+        "shortcuts": rolodex.ShortcutsDialog,
+        "preferences": lambda: rolodex.PreferencesDialog(themes, PreferencesWin()),
+    }
+
+    def needed(child):
+        return child.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+    too_wide = {}
+    for name, build in dialogs.items():
+        dlg = build()
+        dlg.present(win)
+        child = dlg.get_child()
+        if hasattr(dlg, "status"):  # an error line must not widen the dialog either
+            dlg.status.set_text("Incorrect current password, or some other long message.")
+            dlg.status.set_visible(True)
+        if not _settle(lambda c=child: c.get_width() > 0 and needed(c) <= win.get_width()):
+            too_wide[name] = (needed(child), win.get_width())
+        dlg.force_close()
+    win.destroy()
+    assert too_wide == {}
+
+
+def test_ROLO0129_a_long_value_leaves_the_copy_button_in_a_narrow_window(app, tmp_path,
+                                                                         monkeypatch, make_themes):
+    from gi.repository import Gtk
+    make_themes(text_size=200)
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    eid = rolodex.add_entry(win.vault, "Shop", [
+        {"label": "URL", "value": "https://example.com/" + "a" * 200, "sensitive": False},
+        {"label": "TOTP", "value": "JBSWY3DPEHPK3PXP", "sensitive": True}], notes="n" * 200)
+    rolodex.update_entry(win.vault, eid, name="S" * 200)
+    win._show_detail(eid)
+    assert win._totp_widgets, "the live code is the widest row, so it must be here"
+    assert win.detail_box.measure(Gtk.Orientation.HORIZONTAL, -1)[0] <= 360
+
+
+def test_ROLO0129_a_password_dialog_is_as_tall_as_its_content(app, tmp_path, monkeypatch):
+    from gi.repository import Gtk
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    win.set_default_size(800, 800)
+    win.present()
+    dlg = rolodex.ChangePasswordDialog(win)
+    dlg.present(win)
+    scroll = dlg.status.get_ancestor(Gtk.ScrolledWindow)
+    assert scroll is not None
+    bar = scroll.get_vadjustment()
+    assert _settle(lambda: bar.get_page_size() > 0 and bar.get_upper() <= bar.get_page_size())
+    before = bar.get_upper()
+    dlg.current_pw.set_text("wrong")
+    dlg._on_save(None)  # shows an error line
+    assert _settle(lambda: bar.get_upper() > before)
+    assert _settle(lambda: bar.get_upper() <= bar.get_page_size()), "the error line needs scrolling"
+    win.destroy()
+
+
+def test_ROLO0129_a_chosen_value_is_shown_whole_in_a_narrow_window(app, tmp_path, monkeypatch,
+                                                                   make_themes):
+    win = _narrow_window(app, tmp_path, monkeypatch)
+    dlg = rolodex.PreferencesDialog(make_themes(), PreferencesWin())
+    dlg.present(win)
+    rows = {dlg.theme_row: "Automatic", dlg.accent_row: "Follow desktop",
+            dlg.text_size_row: "100%", dlg.idle_row: "5 minutes", dlg.clipboard_row: "20 seconds"}
+
+    def value(row):
+        return next(lb for lb in _labels(row) if lb.get_text() == rows[row])
+    assert _settle(lambda: all(value(r).get_width() > 0 for r in rows))
+    cut = [rows[r] for r in rows if value(r).get_layout().is_ellipsized()]
+    win.destroy()
+    assert cut == []
+
+
+def test_ROLO0129_large_text_in_a_narrow_dialog_leaves_the_header_to_the_main_button(
+        app, tmp_path, monkeypatch, make_themes):
+    """Cancel, the title and the main button were drawn over each other. The close button, which
+    does what Cancel does, stays."""
+    make_themes(text_size=200)
+    win = _narrow_window(app, tmp_path, monkeypatch)
+    dlg = rolodex.ChangePasswordDialog(win)
+    dlg.present(win)
+
+    def shown():
+        return {lb.get_text() for lb in _labels(dlg) if lb.get_mapped()}
+    assert _settle(lambda: "Change" in shown() and "Cancel" not in shown())
+    assert "Change Master Password" not in shown()
+    win.set_default_size(1000, 700)
+    assert _settle(lambda: {"Cancel", "Change Master Password"} <= shown())
+    win.destroy()

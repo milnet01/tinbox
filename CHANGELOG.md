@@ -11,12 +11,25 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Added
 
+- **Make Tinbox's text bigger.** (ROLO-0129)
+  *Text size* in Preferences goes up to 200% of the size your desktop uses, and changes nothing
+  outside Tinbox. Every window was checked at the largest size.
+
 - **Choose the auto-lock and clipboard times in Preferences.** (ROLO-0130)
   Pick how soon Tinbox locks and how soon it wipes a copied password, or *Never*. Until now
   this meant editing a settings file. On Linux, *Never* for the lock also stops Tinbox locking
   when the computer sleeps or its screen locks.
 
 ### Fixed
+
+- **The Edit window fits a narrow window.** (ROLO-0129)
+  Its *Save* button was cut off at the edge. A field's boxes now go one above the other there.
+
+- **Long values no longer push the copy button off the entry page.** (ROLO-0129)
+  A long web address now wraps.
+
+- **Preferences shows each choice in full in a narrow window.** (ROLO-0129)
+  It could cut one short, such as "Auto…" for *Automatic*.
 
 - **An enormous number in the settings file no longer stops Tinbox opening.** (ROLO-0145)
   A value such as `Infinity` in `.rolodex.conf` left the unlock window stuck, and a huge
