@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: ROLO=145 -->
+<!-- ants-roadmap-id-high-water: ROLO=146 -->
 
 # Rolodex Roadmap
 
@@ -1097,19 +1097,22 @@ Wanted work not yet promised to any release.
   Kind: ux.
   Source: user-request-2026-12-22 (second feature survey).
 
-- 📋 [ROLO-0131] **Open an entry's web address in the browser.**
+- ✅ [ROLO-0131] **Open an entry's web address in the browser.**
   KeePassXC and Secrets have it. A button beside url fields, plus a
   shortcut. Only http:// and https:// may open: a vault or an imported
   file can hold any scheme, and handing those to the desktop could start
   another program. Tinbox itself still makes no network request.
+  The button and Ctrl+O. A hidden field never opens. Not tried: opening a
+  real browser from the Windows, macOS and Flatpak builds.
   **Layman:** Click a button beside a web address to open that site.
   Kind: feature.
   Source: user-request-2026-12-22 (second feature survey).
 
-- 📋 [ROLO-0132] **Add shortcuts for copying the username, the 2FA code and the web address, and for editing.**
+- ✅ [ROLO-0132] **Add shortcuts for copying the username, the 2FA code and the web address, and for editing.**
   Today only the password has one (Ctrl+Shift+C). KeePassXC has one for
   each. Add them to ShortcutsDialog. Avoid Ctrl+C, which copies selected
   text.
+  Ctrl+B username, Ctrl+T 2FA code, Ctrl+U web address, Ctrl+E edit.
   **Layman:** Do the common things from the keyboard: copy a username or code, or start editing.
   Kind: ux.
   Source: user-request-2026-12-22 (second feature survey).
@@ -1256,6 +1259,15 @@ Wanted work not yet promised to any release.
   **Layman:** A mistyped, enormous number in the settings file no longer stops Tinbox opening or leaves a copied password on the clipboard.
   Kind: fix.
   Source: review-code-2026-12-23.
+
+- 📋 [ROLO-0146] **Release 2.5.0.**
+  Waiting-on: user (cut the release now?, 2026-12-23). Recommendation:
+  yes, once the full gate is green. It holds ROLO-0127 (lock on sleep and
+  screen lock), 0129 (text size), 0130 (lock and clipboard times), 0131
+  (open web addresses), 0132 (shortcuts) and the ROLO-0145 fix.
+  **Layman:** Put the finished features in the hands of people who download Tinbox.
+  Kind: release.
+  Source: session-2026-12-23.
 
 ## High priority
 
