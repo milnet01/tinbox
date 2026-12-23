@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: ROLO=158 -->
+<!-- ants-roadmap-id-high-water: ROLO=159 -->
 
 # Rolodex Roadmap
 
@@ -1277,6 +1277,8 @@ Wanted work not yet promised to any release.
   checking a backup, and deleting an imported file.
   Now also holds the restore fix (ROLO-0147): every release since 1.4.0
   cannot restore a backup, which makes this release more urgent.
+  It also carries ROLO-0159: no 2.x Linux download starts on Ubuntu
+  24.04.
   **Layman:** Put the finished features in the hands of people who download Tinbox.
   Kind: release.
   Source: session-2026-12-23.
@@ -1357,10 +1359,12 @@ Wanted work not yet promised to any release.
   Source: review-code-2026-12-23.
   Priority: 2 — an update that fails closed can still confuse.
 
-- 📋 [ROLO-0156] **Release workflow findings of the code review.**
+- ✅ [ROLO-0156] **Release workflow findings of the code review.**
   A re-run release can stay a draft, the runner versions float, the signing
   job installs without hashes, and two Windows test scripts can pass when
   they should fail. Settle each against today's files, then fix.
+  All five settled. The build on the named runners is still to be seen on
+  GitHub.
   **Layman:** Make publishing a release more dependable.
   Kind: review-fix.
   Source: review-code-2026-12-23.
@@ -1385,6 +1389,16 @@ Wanted work not yet promised to any release.
   Kind: review-fix.
   Source: review-code-2026-12-23.
   Priority: 4 — each is small.
+
+- ✅ [ROLO-0159] **The Linux download does not start on Ubuntu 24.04.**
+  GitHub's ubuntu-latest moved to 26.04, so every binary from 2.0.0 to
+  2.4.1 needs glibc 2.43. Seen in a 24.04 container. The runner is named
+  now. The fix reaches users only with the next release; a copy that broke
+  through an in-app update cannot update itself and needs a new download.
+  **Layman:** Tinbox opens again on Ubuntu 24.04 and systems of its age.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 1 — the program does not start at all.
 
 ## High priority
 
