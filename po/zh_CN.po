@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:22+0200\n"
+"POT-Creation-Date: 2026-12-23 23:24+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -359,6 +359,10 @@ msgstr "新建保险库"
 #, python-brace-format
 msgid "Could not move the unreadable vault aside: {error}"
 msgstr "无法移走无法读取的保险库：{error}"
+
+#: rolodex.py
+msgid "Pinned"
+msgstr "已置顶"
 
 #: rolodex.py
 msgid "Entry"
@@ -749,6 +753,16 @@ msgstr "没有以 http:// 或 https:// 开头的网址"
 
 #: rolodex.py
 #, python-brace-format
+msgid "Pinned \"{name}\" to the top"
+msgstr "已置顶“{name}”"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Unpinned \"{name}\""
+msgstr "已取消置顶“{name}”"
+
+#: rolodex.py
+#, python-brace-format
 msgid "Added \"{name}\""
 msgstr "已添加“{name}”"
 
@@ -1050,6 +1064,14 @@ msgstr ""
 #: rolodex.py
 msgid "Master password changed"
 msgstr "主密码已更改"
+
+#: rolodex.py
+msgid "Unpin"
+msgstr "取消置顶"
+
+#: rolodex.py
+msgid "Pin to top"
+msgstr "置顶"
 
 #: rolodex.py
 msgid "Duplicate"
@@ -1732,6 +1754,10 @@ msgstr "编辑条目"
 #: rolodex.py
 msgid "Duplicate entry"
 msgstr "创建条目副本"
+
+#: rolodex.py
+msgid "Pin entry to the top, or unpin it"
+msgstr "置顶条目或取消置顶"
 
 #: rolodex.py
 msgid "Clear search"

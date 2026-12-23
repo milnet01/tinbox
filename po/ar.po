@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:22+0200\n"
+"POT-Creation-Date: 2026-12-23 23:24+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -375,6 +375,10 @@ msgstr "بدء خزنة جديدة"
 #, python-brace-format
 msgid "Could not move the unreadable vault aside: {error}"
 msgstr "تعذّر نقل الخزنة غير المقروءة جانبًا: {error}"
+
+#: rolodex.py
+msgid "Pinned"
+msgstr "مثبّت"
 
 #: rolodex.py
 msgid "Entry"
@@ -797,6 +801,16 @@ msgstr "لا يوجد عنوان ويب يبدأ بـ http:// أو https://"
 
 #: rolodex.py
 #, python-brace-format
+msgid "Pinned \"{name}\" to the top"
+msgstr "تم تثبيت «{name}» في الأعلى"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Unpinned \"{name}\""
+msgstr "أُلغي تثبيت «{name}»"
+
+#: rolodex.py
+#, python-brace-format
 msgid "Added \"{name}\""
 msgstr "أُضيف «{name}»"
 
@@ -1150,6 +1164,14 @@ msgstr ""
 #: rolodex.py
 msgid "Master password changed"
 msgstr "تغيّرت كلمة المرور الرئيسية"
+
+#: rolodex.py
+msgid "Unpin"
+msgstr "إلغاء التثبيت"
+
+#: rolodex.py
+msgid "Pin to top"
+msgstr "تثبيت في الأعلى"
 
 #: rolodex.py
 msgid "Duplicate"
@@ -1894,6 +1916,10 @@ msgstr "تحرير المدخل"
 #: rolodex.py
 msgid "Duplicate entry"
 msgstr "تكرار المدخل"
+
+#: rolodex.py
+msgid "Pin entry to the top, or unpin it"
+msgstr "تثبيت المدخل في الأعلى أو إلغاء تثبيته"
 
 #: rolodex.py
 msgid "Clear search"

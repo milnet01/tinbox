@@ -18,7 +18,8 @@ your machine. It runs on Linux, Windows, and macOS.
   AES via Fernet, with the key derived from your password using Argon2id (256 MiB) and a
   random per-vault salt.)*
 - **Organise into categories.** Group entries (Email, Banking, Games…), collapse the sections
-  you're not using, and drag entries from one category to another. Ctrl-click or Shift-click
+  you're not using, and drag entries from one category to another. Pin the ones you use most to
+  the top with a right-click or `Ctrl+P`. Ctrl-click or Shift-click
   several entries to move or delete them together.
 - **Find anything fast.** Search as you type across names, fields, and notes.
 - **Secrets stay hidden.** Passwords and keys are masked behind dots and reveal only when you

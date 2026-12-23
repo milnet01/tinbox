@@ -293,3 +293,15 @@ def test_ROLO0118_migrate_fills_a_malformed_version():
     assert second["fields"] == _password("")
     once = copy.deepcopy(vault)
     assert rolodex.migrate_vault(vault) == once
+
+
+def test_INV14_pinning_is_not_an_edit():
+    vault = {"version": rolodex.VAULT_VERSION, "categories": [], "entries": {}, "trash": {}}
+    eid = rolodex.add_entry(vault, "Mail", [])
+    entry = vault["entries"][eid]
+    entry["modified"] = "2020-01-01T00:00:00+00:00"
+    rolodex.set_pinned(vault, eid, True)
+    assert entry["pinned"] is True
+    rolodex.set_pinned(vault, eid, False)
+    assert entry["pinned"] is False
+    assert entry["modified"] == "2020-01-01T00:00:00+00:00" and entry["history"] == []

@@ -11,6 +11,9 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Added
 
+- **Pin entries to the top.** (ROLO-0014)
+  Right-click an entry, or press `Ctrl+P`, to keep it above every category.
+
 - **Templates for new entries.** (ROLO-0134)
   Pick Login, Payment card, Wi-Fi, Bank account or ID document, and the right boxes are there.
 

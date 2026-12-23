@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:22+0200\n"
+"POT-Creation-Date: 2026-12-23 23:24+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -370,6 +370,10 @@ msgstr "Créer un nouveau coffre"
 #, python-brace-format
 msgid "Could not move the unreadable vault aside: {error}"
 msgstr "Impossible de mettre de côté le coffre illisible : {error}"
+
+#: rolodex.py
+msgid "Pinned"
+msgstr "Épinglée"
 
 #: rolodex.py
 msgid "Entry"
@@ -775,6 +779,16 @@ msgstr "Aucune adresse web commençant par http:// ou https://"
 
 #: rolodex.py
 #, python-brace-format
+msgid "Pinned \"{name}\" to the top"
+msgstr "« {name} » épinglée en haut"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Unpinned \"{name}\""
+msgstr "« {name} » désépinglée"
+
+#: rolodex.py
+#, python-brace-format
 msgid "Added \"{name}\""
 msgstr "« {name} » ajoutée"
 
@@ -1097,6 +1111,14 @@ msgstr ""
 #: rolodex.py
 msgid "Master password changed"
 msgstr "Mot de passe principal modifié"
+
+#: rolodex.py
+msgid "Unpin"
+msgstr "Désépingler"
+
+#: rolodex.py
+msgid "Pin to top"
+msgstr "Épingler en haut"
 
 #: rolodex.py
 msgid "Duplicate"
@@ -1803,6 +1825,10 @@ msgstr "Modifier l’entrée"
 #: rolodex.py
 msgid "Duplicate entry"
 msgstr "Dupliquer l’entrée"
+
+#: rolodex.py
+msgid "Pin entry to the top, or unpin it"
+msgstr "Épingler l’entrée en haut ou la désépingler"
 
 #: rolodex.py
 msgid "Clear search"

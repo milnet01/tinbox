@@ -43,6 +43,10 @@ Retroactive spec for category grouping (`add_category`, `rename_category`, `dele
 ### Sidebar grouping
 
 - **INV-7** With no categories defined, the sidebar is a flat alphabetical list.
+- **INV-16** With no search and no category filter, pinned entries come first, sorted by name and
+  marked with an icon, above every category header. A pinned entry is listed there only, so its
+  category's count leaves it out and collapsing that category does not hide it (ROLO-0014).
+  Test: `test_ROLO0014_a_pinned_entry_goes_above_everything_once`.
 - **INV-8** With categories defined and no active search, the sidebar shows a
   `CategoryHeaderRow` per category in list order, each followed by its entries sorted by name; a
   defined category renders its header even when empty (count 0). An "Uncategorised" group is
@@ -50,7 +54,7 @@ Retroactive spec for category grouping (`add_category`, `rename_category`, `dele
 - **INV-9** Category headers are non-selectable but activatable; activating one toggles collapse
   for that category. Collapsed state is session-only (not persisted to disk).
 - **INV-10** Each header shows the category name, a disclosure arrow reflecting collapsed
-  state, and a count badge of its entries. The name is uppercased for display (`.upper()`), so
+  state, and a count badge of the entries under it. The name is uppercased for display (`.upper()`), so
   the fallback label for `""` renders as `UNCATEGORISED`.
 
 ### Moving entries

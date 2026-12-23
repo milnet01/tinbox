@@ -1959,8 +1959,9 @@ def test_ROLO0133_the_right_click_menu_offers_duplicate(app, tmp_path, monkeypat
     for gesture in list(row.observe_controllers()):
         if isinstance(gesture, Gtk.GestureClick) and gesture.get_button() == 3:
             gesture.emit("pressed", 1, 5.0, 5.0)
-    first = menus[0].get_child().get_first_child()
-    assert first.get_label() == "Duplicate"
+    pin = menus[0].get_child().get_first_child()
+    first = pin.get_next_sibling()
+    assert [pin.get_label(), first.get_label()] == ["Pin to top", "Duplicate"]
     # With no category there is nowhere to move an entry to, so the menu ends there.
     assert (first.get_next_sibling() is None) == (not categories)
     before = len(win.vault["entries"])
@@ -2045,6 +2046,35 @@ def test_ROLO0128_the_button_is_on_each_value_that_can_be_read_off(app, tmp_path
             child = child.get_next_sibling()
     collect(win.detail_box)
     assert tips == [f"Show {label} in large type" for label in ("Username", "TOTP", "2FA code")]
+
+
+# --- Pinned entries (ROLO-0014) ------------------------------------------------------------
+
+
+@pytest.mark.parametrize("categories", [[], ["Games", "Mail"]])
+def test_ROLO0014_a_pinned_entry_goes_above_everything_once(app, tmp_path, monkeypatch, categories):
+    win = _window_with(app, tmp_path, monkeypatch, categories)
+    win.vault["entries"].clear()
+    ids = {name: rolodex.add_entry(win.vault, name, [], category=(categories or [""])[-1])
+           for name in ("Alpha", "Mid", "Zed")}
+    win._refresh_list(select_id=ids["Zed"])
+
+    def names():
+        return [r.label.get_text() for r in win.listbox if isinstance(r, rolodex.EntryRow)]
+    assert names() == ["Alpha", "Mid", "Zed"]
+    win.lookup_action("pin").activate(None)
+    assert names() == ["Zed", "Alpha", "Mid"]
+    assert isinstance(win.listbox.get_row_at_index(0), rolodex.EntryRow), "above every category"
+    assert win._current_entry_id == ids["Zed"]
+    if categories:
+        win._collapsed_categories.add("Mail")
+        win._refresh_list()
+        assert names() == ["Zed"], "a collapsed category does not hide a pinned entry"
+        win._collapsed_categories.clear()
+    saved = rolodex.load_vault_with_key(win.password, win.vault_path)[0]
+    assert saved["entries"][ids["Zed"]]["pinned"] is True
+    win.lookup_action("pin").activate(None)
+    assert names() == ["Alpha", "Mid", "Zed"]
 
 
 # --- Entry templates (ROLO-0134) -----------------------------------------------------------

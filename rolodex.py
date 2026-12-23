@@ -1222,6 +1222,12 @@ def add_entry(vault: dict, name: str, fields: list[dict], notes: str = "", categ
     return entry_id
 
 
+def set_pinned(vault: dict, entry_id: str, pinned: bool) -> None:
+    """Pin an entry to the top of the list, or unpin it (ROLO-0014). Not an edit of the entry,
+    so `modified` stays."""
+    vault["entries"][entry_id]["pinned"] = pinned
+
+
 def duplicate_entry(vault: dict, entry_id: str) -> str:
     """Add a copy of an entry and return its id (ROLO-0133). The copy is a new entry: its own
     stamps, not pinned, and none of the original's earlier versions."""
@@ -3654,7 +3660,7 @@ class UnlockDialog(Gtk.Window):
 
 
 class EntryRow(Gtk.ListBoxRow):
-    def __init__(self, entry_id: str, name: str):
+    def __init__(self, entry_id: str, name: str, pinned: bool = False):
         super().__init__()
         self.entry_id = entry_id
         label = Gtk.Label(label=name, xalign=0, hexpand=True)
@@ -3664,7 +3670,12 @@ class EntryRow(Gtk.ListBoxRow):
         label.set_margin_start(8)
         label.set_margin_end(8)
         self.label = label
-        self.set_child(label)
+        box = Gtk.Box()
+        box.append(label)
+        if pinned:
+            box.append(a11y_label(Gtk.Image(icon_name="bookmark-new-symbolic", margin_end=8,
+                                            tooltip_text=_("Pinned")), _("Pinned")))
+        self.set_child(box)
 
         # Drag source for drag-and-drop between categories
         drag_src = Gtk.DragSource()
@@ -3916,6 +3927,7 @@ class MainWindow(Adw.ApplicationWindow):
             ("open-url", self._open_first_url, ["<Control>o"]),
             ("edit", self._edit_current, ["<Control>e"]),
             ("duplicate", self._duplicate_current, ["<Control>d"]),
+            ("pin", self._pin_current, ["<Control>p"]),
             ("shortcuts", self._show_shortcuts, ["<Control>question"]),
             ("preferences", self._on_preferences, ["<Control>comma"]),
         ]:
@@ -4270,6 +4282,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         rows: dict[str, EntryRow] = {}  # entry id -> its row, for the re-selection below
         total = len(self.vault["entries"])
+        pinned = [e for e in list_entries(self.vault) if e[1]["pinned"]]
 
         if query or cat_filter is not None:
             # Search or a category filter active: flat list, no grouping
@@ -4280,8 +4293,10 @@ class MainWindow(Adw.ApplicationWindow):
                                                total).format(shown=len(entries), n=total))
 
         elif categories:
-            # Grouped view
-            groups = entries_by_category(self.vault)
+            # Grouped view, the pinned entries above every category
+            self._append_entry_rows(pinned, rows)
+            groups = {cat: [e for e in found if not e[1]["pinned"]]
+                      for cat, found in entries_by_category(self.vault).items()}
             # Uncategorised last, and only when it has entries
             sections = [*categories, ""] if groups.get("") else categories
             for cat_name in sections:
@@ -4296,7 +4311,9 @@ class MainWindow(Adw.ApplicationWindow):
 
         else:
             # No categories: flat list (backward-compatible)
-            self._append_entry_rows(list_entries(self.vault), rows)
+            self._append_entry_rows(pinned, rows)
+            self._append_entry_rows(
+                [e for e in list_entries(self.vault) if not e[1]["pinned"]], rows)
             self.count_label.set_text(
                 ngettext("{n} entry", "{n} entries", total).format(n=total))
 
@@ -4317,7 +4334,7 @@ class MainWindow(Adw.ApplicationWindow):
     def _append_entry_rows(self, entries, rows):
         """Append one EntryRow per (id, entry) to the sidebar, recording each in *rows*."""
         for eid, entry in entries:
-            row = EntryRow(eid, entry["name"])
+            row = EntryRow(eid, entry["name"], entry["pinned"])
             self._attach_entry_context_menu(row)
             self.listbox.append(row)
             rows[eid] = row
@@ -5063,6 +5080,18 @@ class MainWindow(Adw.ApplicationWindow):
         if self._shortcut_entry() is not None:
             self._duplicate(self._current_entry_id)
 
+    def _pin_current(self, *_args):
+        if self._shortcut_entry() is not None:
+            self._toggle_pin(self._current_entry_id)
+
+    def _toggle_pin(self, entry_id):
+        entry = self.vault["entries"][entry_id]
+        set_pinned(self.vault, entry_id, not entry["pinned"])
+        self._save()
+        self._refresh_list()
+        text = _('Pinned "{name}" to the top') if entry["pinned"] else _('Unpinned "{name}"')
+        self._toast(text.format(name=entry["name"]))
+
     def _duplicate(self, entry_id):
         new_id = duplicate_entry(self.vault, entry_id)
         self._save()
@@ -5789,7 +5818,8 @@ class MainWindow(Adw.ApplicationWindow):
         popover = self._category_menu(
             entry_row, entry.get("category", ""),
             lambda cat: self._move_entry_to_category(entry_row.entry_id, cat),
-            on_duplicate=lambda: self._duplicate(entry_row.entry_id))
+            actions=[(_("Unpin") if entry["pinned"] else _("Pin to top"), self._toggle_pin),
+                     (_("Duplicate"), self._duplicate)])
         rect = Gdk.Rectangle()
         rect.x = int(x)
         rect.y = int(y)
@@ -5803,24 +5833,26 @@ class MainWindow(Adw.ApplicationWindow):
         entry_row.connect("destroy", lambda _r, p=popover: p.unparent() if p.get_parent() else None)
         popover.popup()
 
-    def _category_menu(self, parent, current_cat, on_pick, on_duplicate=None):
+    def _category_menu(self, parent, current_cat, on_pick, actions=()):
         """A "Move to..." popover on *parent* listing Uncategorised and every category except
         *current_cat* (None lists them all). Picking one closes it and calls on_pick(category).
-        *on_duplicate* adds a Duplicate button on top, which is all a vault with no categories
-        gets."""
+        *actions*, (label, function of the row's entry id) pairs, come first, and are all a vault
+        with no categories gets. With them, *parent* is an EntryRow."""
         popover = Gtk.Popover()
         popover.set_parent(parent)
         popover.connect("closed", lambda p: p.unparent())
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         popover.set_child(vbox)
-        if on_duplicate is not None:
-            def duplicate(_btn):
-                popover.popdown()
-                on_duplicate()
-            dup_btn = Gtk.Button(label=_("Duplicate"))
-            dup_btn.add_css_class("flat")
-            dup_btn.connect("clicked", duplicate)
-            vbox.append(dup_btn)
+
+        def act(_btn, action):
+            popover.popdown()
+            action(parent.entry_id)
+        for label, action in actions:
+            btn = Gtk.Button(label=label)
+            btn.add_css_class("flat")
+            btn.connect("clicked", act, action)
+            vbox.append(btn)
+        if actions:
             if not self.vault["categories"]:
                 return popover
             vbox.append(Gtk.Separator())
@@ -7978,6 +8010,7 @@ class ShortcutsDialog(Adw.Dialog):
         ("<Control>o", _("Open web address")),
         ("<Control>e", _("Edit entry")),
         ("<Control>d", _("Duplicate entry")),
+        ("<Control>p", _("Pin entry to the top, or unpin it")),
         ("<Control>l", _("Lock vault")),
         ("Escape", _("Clear search")),
         ("<Control>a", _("Select every entry in the list")),

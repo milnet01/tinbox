@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:22+0200\n"
+"POT-Creation-Date: 2026-12-23 23:24+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -367,6 +367,10 @@ msgstr "新しい保管庫を始める"
 #, python-brace-format
 msgid "Could not move the unreadable vault aside: {error}"
 msgstr "読み取れない保管庫を退避できませんでした: {error}"
+
+#: rolodex.py
+msgid "Pinned"
+msgstr "ピン留め"
 
 #: rolodex.py
 msgid "Entry"
@@ -763,6 +767,16 @@ msgstr "http:// または https:// で始まるウェブアドレスがありま
 
 #: rolodex.py
 #, python-brace-format
+msgid "Pinned \"{name}\" to the top"
+msgstr "「{name}」を一番上にピン留めしました"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Unpinned \"{name}\""
+msgstr "「{name}」のピン留めを外しました"
+
+#: rolodex.py
+#, python-brace-format
 msgid "Added \"{name}\""
 msgstr "「{name}」を追加しました"
 
@@ -1071,6 +1085,14 @@ msgstr ""
 #: rolodex.py
 msgid "Master password changed"
 msgstr "マスターパスワードを変更しました"
+
+#: rolodex.py
+msgid "Unpin"
+msgstr "ピン留めを外す"
+
+#: rolodex.py
+msgid "Pin to top"
+msgstr "一番上にピン留め"
 
 #: rolodex.py
 msgid "Duplicate"
@@ -1761,6 +1783,10 @@ msgstr "エントリーを編集"
 #: rolodex.py
 msgid "Duplicate entry"
 msgstr "エントリーを複製"
+
+#: rolodex.py
+msgid "Pin entry to the top, or unpin it"
+msgstr "エントリーを一番上にピン留め、または外す"
 
 #: rolodex.py
 msgid "Clear search"

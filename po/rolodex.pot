@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:22+0200\n"
+"POT-Creation-Date: 2026-12-23 23:24+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -358,6 +358,10 @@ msgstr ""
 #: rolodex.py
 #, python-brace-format
 msgid "Could not move the unreadable vault aside: {error}"
+msgstr ""
+
+#: rolodex.py
+msgid "Pinned"
 msgstr ""
 
 #: rolodex.py
@@ -745,6 +749,16 @@ msgstr ""
 
 #: rolodex.py
 #, python-brace-format
+msgid "Pinned \"{name}\" to the top"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Unpinned \"{name}\""
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
 msgid "Added \"{name}\""
 msgstr ""
 
@@ -1044,6 +1058,14 @@ msgstr ""
 
 #: rolodex.py
 msgid "Master password changed"
+msgstr ""
+
+#: rolodex.py
+msgid "Unpin"
+msgstr ""
+
+#: rolodex.py
+msgid "Pin to top"
 msgstr ""
 
 #: rolodex.py
@@ -1734,6 +1756,10 @@ msgstr ""
 
 #: rolodex.py
 msgid "Duplicate entry"
+msgstr ""
+
+#: rolodex.py
+msgid "Pin entry to the top, or unpin it"
 msgstr ""
 
 #: rolodex.py
