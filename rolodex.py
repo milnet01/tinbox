@@ -4187,7 +4187,8 @@ class MainWindow(Adw.ApplicationWindow):
         # clock; a periodic check locks the vault once the idle timeout is exceeded.
         self._last_activity = GLib.get_monotonic_time()
         motion = Gtk.EventControllerMotion()
-        motion.connect("motion", self._bump_activity)
+        self._pointer: tuple[float, float] | None = None
+        motion.connect("motion", self._on_pointer_motion)
         self.add_controller(motion)
         keyctl = Gtk.EventControllerKey()
         # CAPTURE, matching UnlockDialog: in the default BUBBLE phase a key consumed by the
@@ -4858,6 +4859,7 @@ class MainWindow(Adw.ApplicationWindow):
             # Translators: {label} is a field's name, e.g. "Password"; "s" abbreviates "seconds".
             toast(_("Copied {label} — clipboard clears in {seconds}s").format(
                 label=label, seconds=delay))
+            self._cancel_clipboard_timer()  # the same value copied twice arms this twice
             self._clipboard_timer_id = GLib.timeout_add_seconds(
                 delay, self._clear_clipboard_if_unchanged, value
             )
@@ -5238,6 +5240,13 @@ class MainWindow(Adw.ApplicationWindow):
     # ------------------------------------------------------------------
     # Auto-lock (ROLO-0002)
     # ------------------------------------------------------------------
+
+    def _on_pointer_motion(self, _controller, x, y):
+        # GTK can report motion at an unchanged place when the content under a still pointer
+        # is laid out again, as a 2FA countdown is every second. That is not the user.
+        if (x, y) != self._pointer:
+            self._pointer = (x, y)
+            self._bump_activity()
 
     def _bump_activity(self, *_args):
         self._last_activity = GLib.get_monotonic_time()
@@ -6458,7 +6467,8 @@ class AddEditDialog(Adw.Dialog):
         # widget is populated, so it reflects the dialog's initial state.
         self.set_can_close(False)
         self.connect("close-attempt", self._on_close_attempt)
-        self._initial_snapshot = self._snapshot()
+        self.connect("closed", self._wipe)  # a lock closes without asking _close_wiped
+        self._initial_snapshot: tuple | None = self._snapshot()
 
     def _calendar_button(self) -> Gtk.MenuButton:
         """A button whose calendar opens on the date in the box. A button in it, not a click on
@@ -6542,12 +6552,17 @@ class AddEditDialog(Adw.Dialog):
         )
 
     def _close_wiped(self):
-        """Close, clearing the secrets the row buffers still hold (ROLO-0059). Every close
-        routes through here. _on_save has already read every value into its own list before
-        _commit runs, so the wipe cannot reach what is being saved."""
+        """Close, clearing the secrets the dialog still holds (ROLO-0059). _on_save has already
+        read every value into its own list before _commit runs, so the wipe cannot reach what
+        is being saved."""
+        self._wipe()
+        self.force_close()
+
+    def _wipe(self, *_args):
         for row in self._get_field_rows():
             row.value_entry.set_text("")
-        self.force_close()
+        self.notes_view.get_buffer().set_text("")
+        self._initial_snapshot = None
 
     def _confirm(self, heading, body, action_label, appearance, on_confirm):
         """Present a modal Cancel / <action> confirmation over this dialog, invoking
@@ -6568,6 +6583,7 @@ class AddEditDialog(Adw.Dialog):
         row.label_entry.grab_focus()
 
     def _remove_field_row(self, row):
+        row.value_entry.set_text("")
         self.fields_listbox.remove(row)
 
     def _reorder_field(self, dragged_row, target_row):
@@ -7152,6 +7168,8 @@ class ManageCategoriesDialog(Adw.Dialog):
 
         header, clamp = make_dialog_scaffold(
             self, _("Manage Categories"), width=420, height=460, clamp_max=400, margin=12)
+        self._undo_toasts: list[Adw.Toast] = []
+        self.connect("closed", self._on_closed)
         # Its own toast overlay: the main window's sits under this dialog, so an Undo shown there
         # would be hidden until the dialog closed (ROLO-0013).
         toolbar = self.get_child()
@@ -7304,8 +7322,17 @@ class ManageCategoriesDialog(Adw.Dialog):
             main._save()
             self._rebuild_list()
             main._refresh_list()
-        self._last_undo_toast = show_undo_toast(
+        toast = show_undo_toast(
             self._toast_overlay, _('Category "{name}" deleted').format(name=name), undo)
+        # undo() holds the vault, which a lock must not leave reachable (as _drop_undo).
+        self._undo_toasts.append(toast)
+        self._last_undo_toast = toast
+
+    def _on_closed(self, *_args):
+        for toast in self._undo_toasts:
+            toast.dismiss()
+        self._undo_toasts = []
+        self._last_undo_toast = None
 
     def _reorder_category(self, dragged_row, target_row):
         cats = self.main_win.vault["categories"]

@@ -2726,3 +2726,59 @@ def test_ROLO0149_an_update_wipes_a_copied_secret_before_the_restart(app, tmp_pa
     win._clipboard_pending_value = "s3cret"
     win._wipe_secrets_for_update()
     assert wiped == ["s3cret"], "the process exits as soon as this returns"
+
+
+# --- Locking and wiping (ROLO-0152) ---------------------------------------------------------
+
+
+def test_ROLO0152_a_still_pointer_is_not_activity(app, tmp_path, monkeypatch):
+    from gi.repository import Gtk
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    motion = next(c for c in list(win.observe_controllers())
+                  if isinstance(c, Gtk.EventControllerMotion))
+    motion.emit("motion", 5.0, 5.0)
+    win._last_activity = 0
+    motion.emit("motion", 5.0, 5.0)
+    assert win._last_activity == 0
+    motion.emit("motion", 6.0, 5.0)
+    assert win._last_activity > 0
+
+
+def test_ROLO0152_a_value_copied_twice_leaves_one_timer(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    armed, removed = [], []
+    monkeypatch.setattr(rolodex.GLib, "timeout_add_seconds",
+                        lambda *a: armed.append(len(armed) + 1) or armed[-1])
+    monkeypatch.setattr(rolodex.GLib, "source_remove", removed.append)
+    win.clipboard_clear_seconds = 30
+    win._clipboard_timer_id = 0
+    win._clipboard_pending_value = "pw"
+    win._after_copy(True, "pw", "Password")
+    win._after_copy(True, "pw", "Password")
+    assert armed == [1, 2] and removed == [1]
+    win._clipboard_timer_id = 0
+
+
+def test_ROLO0152_a_lock_empties_an_open_editor(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    monkeypatch.setattr(rolodex.UnlockDialog, "present", lambda self: None)
+    win.present()
+    dlg = rolodex.AddEditDialog(win, "Edit", entry={
+        "name": "Bank", "category": "", "notes": "n0te", "expires": "",
+        "fields": [{"label": "Password", "value": "s3cret", "sensitive": True}]}, entry_id="x")
+    dlg.present(win)
+    row = dlg._get_field_rows()[0]
+    win._lock()
+    assert _settle(lambda: row.value_entry.get_text() == "")
+    buf = dlg.notes_view.get_buffer()
+    assert buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False) == ""
+    assert "s3cret" not in repr(dlg._initial_snapshot)
+
+
+def test_ROLO0152_closing_the_category_window_drops_its_undo(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, ["Games"])
+    dlg = rolodex.ManageCategoriesDialog(win)
+    toast = rolodex.show_undo_toast(dlg._toast_overlay, "x", lambda: None)
+    dlg._last_undo_toast = toast
+    dlg.emit("closed")
+    assert dlg._last_undo_toast is None
