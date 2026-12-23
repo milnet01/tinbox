@@ -2782,3 +2782,27 @@ def test_ROLO0152_closing_the_category_window_drops_its_undo(app, tmp_path, monk
     dlg._last_undo_toast = toast
     dlg.emit("closed")
     assert dlg._last_undo_toast is None
+
+
+# --- Data an edit must not lose (ROLO-0153) -------------------------------------------------
+
+
+def _saved_after_opening(entry, categories=()):
+    win = FakeMainWindow({"version": 3, "categories": list(categories), "entries": {"id1": entry}})
+    dlg = rolodex.AddEditDialog(win, "Edit", entry=entry, entry_id="id1")
+    dlg.name_entry.set_text("Renamed")
+    dlg._on_save(None)
+    return win.edited
+
+
+def test_ROLO0153_a_long_value_survives_an_edit():
+    value = "x" * 70000 + "END"
+    saved = _saved_after_opening({"name": "Key", "category": "", "notes": "", "expires": "",
+                                  "fields": [{"label": "Key", "value": value, "sensitive": True}]})
+    assert saved[2][0]["value"] == value
+
+
+def test_ROLO0153_a_category_named_like_the_placeholder_is_kept():
+    saved = _saved_after_opening({"name": "A", "category": "(None)", "notes": "", "expires": "",
+                                  "fields": []}, ["(None)", "Work"])
+    assert saved[4] == "(None)"

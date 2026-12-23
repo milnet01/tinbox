@@ -1481,7 +1481,8 @@ def rename_category(vault: dict, old_name: str, new_name: str) -> None:
         raise ValueError(f"A category named {new_name!r} already exists")
     idx = vault["categories"].index(old_name)
     vault["categories"][idx] = new_name
-    for entry in vault["entries"].values():
+    # The bin too: an entry restored later must find its category under the new name.
+    for entry in [*vault["entries"].values(), *vault.get("trash", {}).values()]:
         if entry.get("category") == old_name:
             entry["category"] = new_name
 
@@ -2195,7 +2196,7 @@ def load_config(path: str | None = None) -> dict:
     try:
         with open(path or CONFIG_FILE, "r") as f:
             data = json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError, OSError, UnicodeDecodeError):
+    except (OSError, ValueError, RecursionError):  # ValueError covers bad JSON and bad UTF-8
         return {}
     return data if isinstance(data, dict) else {}
 
@@ -2243,14 +2244,21 @@ def save_config(data: dict, path: str | None = None) -> bool:
     disk had dropped it.
     """
     try:
+        target = path or CONFIG_FILE
         existing = load_config(path)
+        if not existing and os.path.exists(target):
+            # Hand-edited and unreadable, most likely one typing mistake. Keep it to be mended,
+            # as the lock times and the update opt-in in it are about to be replaced.
+            with open(target, "rb") as f:
+                broken = f.read()
+            if broken.strip() not in (b"", b"{}"):
+                write_private_file(f"{target}.unreadable", broken)
         existing.update(data)
         # Atomic: open(..., "w") truncates first, so a kill or ENOSPC between truncate and flush
         # left a partial file that the next load_config read as {} -- silently resetting the
         # window geometry, BOTH security timeouts, skipped_update_version and the
         # check_for_updates opt-in, so the app quietly stopped checking for the security
         # updates ROLO-0037 exists to deliver.
-        target = path or CONFIG_FILE
         tmp = f"{target}.tmp"
         with open(tmp, "w") as f:
             json.dump(existing, f)
@@ -6038,6 +6046,13 @@ class FieldRow(Gtk.ListBoxRow):
         self.value_entry = keep_digit_order(a11y_label(
             Gtk.Entry(placeholder_text=_("Value"), text=value, hexpand=True), _("Field value")))
         self.value_entry.set_size_request(160, -1)
+        # A Gtk.Entry keeps 65,534 characters at most. The rest must survive an edit of the
+        # entry, so a longer value is shown cut, cannot be typed in, and is saved as it was.
+        self._stored = value
+        self._loaded = self.value_entry.get_text()
+        if self._loaded != value:
+            self.value_entry.set_editable(False)
+            self.value_entry.set_tooltip_text(_("Too long to edit here. It is kept as it is."))
         self._parts.append(self.value_entry)
         self._parts.append(controls)
         box.append(self._parts)
@@ -6156,6 +6171,15 @@ class FieldRow(Gtk.ListBoxRow):
         self._controls.set_spacing(0 if narrow else 6)
         self._parts.set_orientation(
             Gtk.Orientation.VERTICAL if narrow else Gtk.Orientation.HORIZONTAL)
+
+    def value(self) -> str:
+        """The field's value, whole even where the box holds only its start."""
+        text = self.value_entry.get_text()
+        return self._stored if text == self._loaded else text
+
+    def wipe(self) -> None:
+        self._stored = self._loaded = ""
+        self.value_entry.set_text("")
 
     def _update_strength(self, *_args):
         """Rate the value while it is a hidden credential with something in it; hide the meter
@@ -6390,8 +6414,8 @@ class AddEditDialog(Adw.Dialog):
             # Pre-select current category
             if entry and entry.get("category"):
                 try:
-                    sel_idx = cat_items.index(entry["category"])
-                    self.category_row.set_selected(sel_idx)
+                    # Not in cat_items: a category may be named like "(None)", at its start.
+                    self.category_row.set_selected(categories.index(entry["category"]) + 1)
                 except ValueError:
                     self.category_row.set_selected(0)
             else:
@@ -6533,7 +6557,7 @@ class AddEditDialog(Adw.Dialog):
         notes = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False)
         category = self.category_row.get_selected() if self.category_row is not None else -1
         fields = tuple(
-            (r.label_entry.get_text(), r.value_entry.get_text(), r.sens_check.get_active())
+            (r.label_entry.get_text(), r.value(), r.sens_check.get_active())
             for r in self._get_field_rows()
         )
         return (self.name_entry.get_text(), category, notes, fields, self.expiry_entry.get_text())
@@ -6560,7 +6584,7 @@ class AddEditDialog(Adw.Dialog):
 
     def _wipe(self, *_args):
         for row in self._get_field_rows():
-            row.value_entry.set_text("")
+            row.wipe()
         self.notes_view.get_buffer().set_text("")
         self._initial_snapshot = None
 
@@ -6583,7 +6607,7 @@ class AddEditDialog(Adw.Dialog):
         row.label_entry.grab_focus()
 
     def _remove_field_row(self, row):
-        row.value_entry.set_text("")
+        row.wipe()
         self.fields_listbox.remove(row)
 
     def _reorder_field(self, dragged_row, target_row):
@@ -6625,7 +6649,7 @@ class AddEditDialog(Adw.Dialog):
             # meaningful leading or trailing space, with no warning and no way to express one --
             # and _snapshot() compares the unstripped text, so the dirty check and the commit
             # disagreed about what the form held. Only the emptiness test trims.
-            value = row.value_entry.get_text()
+            value = row.value()
             if label or value.strip():
                 fields.append({
                     "label": label or "Unlabeled",

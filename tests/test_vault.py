@@ -775,3 +775,28 @@ def test_ROLO0151_only_a_held_lock_reads_as_another_window(tmp_path, monkeypatch
     with pytest.raises(OSError) as caught:
         lock.acquire()
     assert not isinstance(caught.value, rolodex.VaultBusyError) and not lock.held
+
+
+def test_ROLO0153_a_rename_reaches_the_bin():
+    vault = {"version": 3, "categories": ["Work"], "entries": {}, "trash": {}}
+    eid = rolodex.add_entry(vault, "Job login", [], category="Work")
+    rolodex.trash_entries(vault, [eid])
+    rolodex.rename_category(vault, "Work", "Office")
+    rolodex.restore_from_trash(vault, [eid])
+    assert vault["entries"][eid]["category"] == "Office"
+
+
+def test_ROLO0153_a_mistyped_settings_file_is_kept(tmp_path):
+    conf = tmp_path / "conf"
+    conf.write_text('{"idle_lock_seconds": 60,}')
+    assert rolodex.save_config({"theme": "dark"}, str(conf))
+    assert rolodex.load_config(str(conf)) == {"theme": "dark"}
+    assert (tmp_path / "conf.unreadable").read_text() == '{"idle_lock_seconds": 60,}'
+    assert rolodex.save_config({"theme": "light"}, str(conf))
+    assert (tmp_path / "conf.unreadable").exists()
+
+
+def test_ROLO0153_odd_json_reads_as_no_settings(tmp_path):
+    conf = tmp_path / "conf"
+    conf.write_text('{"a": ' + "9" * 5000 + "}")
+    assert rolodex.load_config(str(conf)) == {}
