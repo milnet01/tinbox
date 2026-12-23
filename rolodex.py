@@ -23,7 +23,7 @@ import threading
 import time
 import urllib.parse
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import IO, TYPE_CHECKING, Any, Callable, ClassVar, Collection, Iterable, Mapping, NamedTuple, NoReturn
 
 if TYPE_CHECKING:  # for annotations only: INV-12 keeps these network modules out at runtime
@@ -611,6 +611,7 @@ def adopt_vault_file(source: str, path: str) -> str | None:
 
 VAULT_VERSION = 3  # the decrypted vault's layout (docs/specs/ROLO-0116-vault-v3-layout.md)
 HISTORY_KEEP = 10  # earlier versions kept per entry (ROLO-0118)
+EXPIRY_WARN_DAYS = 30  # an entry is reported this long before it expires (ROLO-0120)
 
 
 def layout_version(vault: Any) -> int:
@@ -1203,7 +1204,8 @@ def now_iso() -> str:
     return datetime.now().astimezone().isoformat()
 
 
-def add_entry(vault: dict, name: str, fields: list[dict], notes: str = "", category: str = "") -> str:
+def add_entry(vault: dict, name: str, fields: list[dict], notes: str = "", category: str = "",
+              expires: str = "") -> str:
     entry_id = str(uuid.uuid4())
     now = now_iso()
     vault["entries"][entry_id] = {
@@ -1215,11 +1217,39 @@ def add_entry(vault: dict, name: str, fields: list[dict], notes: str = "", categ
         "modified": now,
         "pinned": False,
         "tags": [],
-        "expires": "",
+        "expires": expires,
         "history": [],
         "attachments": [],
     }
     return entry_id
+
+
+def today() -> date:
+    """The date on the user's own clock."""
+    return datetime.now().astimezone().date()
+
+
+def parse_expiry(text: str) -> date | None:
+    """The date *text* states as YYYY-MM-DD, or None."""
+    try:
+        # The length check refuses the other ISO forms fromisoformat reads, such as 20300101.
+        return date.fromisoformat(text) if len(text) == 10 else None
+    except ValueError:
+        return None
+
+
+def entry_expiry(entry: dict) -> date | None:
+    return parse_expiry(entry["expires"])
+
+
+def expiring_entries(vault: dict, on: date,
+                     within_days: int = EXPIRY_WARN_DAYS) -> list[tuple[str, dict]]:
+    """Live entries that expire on or before *on* + *within_days*, past ones included,
+    soonest first (ROLO-0120)."""
+    limit = on + timedelta(days=within_days)
+    dated = [(expiry, eid, entry) for eid, entry in vault["entries"].items()
+             if (expiry := entry_expiry(entry)) is not None and expiry <= limit]
+    return [(eid, entry) for _expiry, eid, entry in sorted(dated, key=lambda d: d[0])]
 
 
 def set_pinned(vault: dict, entry_id: str, pinned: bool) -> None:
@@ -1242,7 +1272,7 @@ def duplicate_entry(vault: dict, entry_id: str) -> str:
 
 def update_entry(vault: dict, entry_id: str, name: str | None = None,
                  fields: list[dict] | None = None, notes: str | None = None,
-                 category: str | None = None) -> None:
+                 category: str | None = None, expires: str | None = None) -> None:
     """Change the given parts of an entry; None leaves a part alone. When the name, fields or
     notes would really change, the values they replace join the entry's history first, which
     keeps the newest HISTORY_KEEP versions (ROLO-0118)."""
@@ -1263,6 +1293,8 @@ def update_entry(vault: dict, entry_id: str, name: str | None = None,
         entry["notes"] = notes
     if category is not None:
         entry["category"] = category
+    if expires is not None:
+        entry["expires"] = expires
     entry["modified"] = now_iso()
 
 
@@ -3154,6 +3186,9 @@ LOCK_SIGNALS = (
 )
 
 
+EXPIRY_TOAST_SECONDS = 15
+
+
 def show_undo_toast(overlay, message: str, on_undo):
     """Show *message* with an Undo button on *overlay*; clicking it calls on_undo(). The
     message is escaped, since Adw.Toast reads its title as markup. Returns the toast."""
@@ -4584,6 +4619,17 @@ class MainWindow(Adw.ApplicationWindow):
             notes_frame.set_child(notes_text)
             vbox.append(notes_frame)
 
+        expiry = entry_expiry(entry)
+        if expiry is not None:
+            now = today()
+            text = (_("Expired on {date}") if expiry < now else _("Expires on {date}")).format(
+                date=expiry.isoformat())
+            expiry_label = Gtk.Label(label=text, xalign=0, wrap=True)
+            if expiry <= now + timedelta(days=EXPIRY_WARN_DAYS):
+                expiry_label.add_css_class("warning")
+                expiry_label.add_css_class("heading")
+            vbox.append(expiry_label)
+
         # Action buttons row
         toggle_text = _("Hide sensitive") if self._revealed else _("Reveal sensitive")
         reveal_btn = Gtk.Button(label=toggle_text, can_shrink=True)
@@ -5118,6 +5164,17 @@ class MainWindow(Adw.ApplicationWindow):
     def _show_shortcuts(self, *_args):
         ShortcutsDialog().present(self)
 
+    def warn_of_expiry(self):
+        """After an unlock, say how many entries have expired or soon will (ROLO-0120)."""
+        n = len(expiring_entries(self.vault, today()))
+        if n:
+            toast = Adw.Toast(
+                title=ngettext("{n} entry has expired or soon will",
+                               "{n} entries have expired or soon will", n).format(n=n),
+                button_label=_("Show"), timeout=EXPIRY_TOAST_SECONDS)
+            toast.connect("button-clicked", self._on_password_health)
+            self._toast_overlay.add_toast(toast)
+
     def _on_password_health(self, *_args):
         PasswordHealthDialog(self).present(self)
 
@@ -5367,8 +5424,8 @@ class MainWindow(Adw.ApplicationWindow):
         dialog = AddEditDialog(self, _("Add Entry"))
         dialog.present(self)
 
-    def _finish_add(self, name, fields, notes, category=""):
-        eid = add_entry(self.vault, name, fields, notes, category=category)
+    def _finish_add(self, name, fields, notes, category="", expires=""):
+        eid = add_entry(self.vault, name, fields, notes, category=category, expires=expires)
         self._save()
         self._refresh_list(select_id=eid)
         self._toast(_('Added "{name}"').format(name=name))
@@ -5382,8 +5439,9 @@ class MainWindow(Adw.ApplicationWindow):
         dialog = AddEditDialog(self, _("Edit Entry"), entry_id=entry_id, entry=entry)
         dialog.present(self)
 
-    def _finish_edit(self, entry_id, name, fields, notes, category=""):
-        update_entry(self.vault, entry_id, name=name, fields=fields, notes=notes, category=category)
+    def _finish_edit(self, entry_id, name, fields, notes, category="", expires=""):
+        update_entry(self.vault, entry_id, name=name, fields=fields, notes=notes,
+                     category=category, expires=expires)
         self._save()
         self._refresh_list(select_id=entry_id)
         self._show_detail(entry_id)
@@ -6220,13 +6278,12 @@ class EntryTemplate(NamedTuple):
 ENTRY_TEMPLATES = (  # the first is the default
     EntryTemplate(_("Login"), (("Username", False), ("Password", True))),
     EntryTemplate(_("Payment card"), (("Cardholder", False), ("Card number", True),
-                                      ("Expiry date", False), ("Security code", True),
-                                      ("PIN", True))),
+                                      ("Security code", True), ("PIN", True))),
     EntryTemplate(_("Wi-Fi"), (("Network name", False), ("Password", True))),
     EntryTemplate(_("Bank account"), (("Account holder", False), ("Account number", False),
                                       ("IBAN", False), ("BIC", False))),
     EntryTemplate(_("ID document"), (("Full name", False), ("Document number", True),
-                                     ("Issue date", False), ("Expiry date", False))),
+                                     ("Issue date", False))),
 )
 
 
@@ -6235,6 +6292,7 @@ class AddEditDialog(Adw.Dialog):
         super().__init__()
         self.main_win = main_win
         self.entry_id = entry_id
+        self._stored_expiry = entry["expires"] if entry else ""
 
         header, clamp = make_dialog_scaffold(
             self, title, width=620, height=560, clamp_max=588, margin=12,
@@ -6320,6 +6378,23 @@ class AddEditDialog(Adw.Dialog):
         add_field_btn.connect("clicked", self._on_add_field)
         vbox.append(add_field_btn)
 
+        # Expiry date (ROLO-0120): typed, or picked from the calendar
+        expiry_group = Adw.PreferencesGroup()
+        self.expiry_entry = Adw.EntryRow(title=_("Expires on (YYYY-MM-DD)"))
+        self.expiry_entry.set_text(entry["expires"] if entry else "")
+        self.expiry_entry.connect("changed", lambda e: e.remove_css_class("error"))
+        calendar = Gtk.Calendar()
+        calendar_btn = a11y_label(
+            Gtk.MenuButton(icon_name="emoji-recent-symbolic", valign=Gtk.Align.CENTER,
+                           tooltip_text=_("Choose a date"), popover=Gtk.Popover(child=calendar)),
+            _("Choose a date"))
+        calendar_btn.add_css_class("flat")
+        calendar.connect("day-selected", lambda c: self.expiry_entry.set_text(
+            c.get_date().format("%Y-%m-%d")))
+        self.expiry_entry.add_suffix(calendar_btn)
+        expiry_group.add(self.expiry_entry)
+        vbox.append(expiry_group)
+
         # Notes
         notes_group = Adw.PreferencesGroup(title=_("Notes"))
         self.notes_view = a11y_label(Gtk.TextView(), _("Notes"))
@@ -6378,7 +6453,7 @@ class AddEditDialog(Adw.Dialog):
             (r.label_entry.get_text(), r.value_entry.get_text(), r.sens_check.get_active())
             for r in self._get_field_rows()
         )
-        return (self.name_entry.get_text(), category, notes, fields)
+        return (self.name_entry.get_text(), category, notes, fields, self.expiry_entry.get_text())
 
     def _is_dirty(self) -> bool:
         return self._snapshot() != self._initial_snapshot
@@ -6447,6 +6522,12 @@ class AddEditDialog(Adw.Dialog):
             self.name_entry.add_css_class("error")
             self.name_entry.grab_focus()
             return
+        expires = self.expiry_entry.get_text().strip()
+        # An unreadable date already in the vault may stay; a new one would never warn.
+        if expires and expires != self._stored_expiry and parse_expiry(expires) is None:
+            self.expiry_entry.add_css_class("error")
+            self.expiry_entry.grab_focus()
+            return
 
         fields = []
         for row in self._get_field_rows():
@@ -6486,17 +6567,17 @@ class AddEditDialog(Adw.Dialog):
                 _("Duplicate name"),
                 _('Another entry is already named "{name}". Save anyway?').format(name=name),
                 _("Save Anyway"), Adw.ResponseAppearance.DEFAULT,
-                lambda: self._commit(name, fields, notes, category),
+                lambda: self._commit(name, fields, notes, category, expires),
             )
             return
 
-        self._commit(name, fields, notes, category)
+        self._commit(name, fields, notes, category, expires)
 
-    def _commit(self, name, fields, notes, category):
+    def _commit(self, name, fields, notes, category, expires):
         if self.entry_id:
-            self.main_win._finish_edit(self.entry_id, name, fields, notes, category)
+            self.main_win._finish_edit(self.entry_id, name, fields, notes, category, expires)
         else:
-            self.main_win._finish_add(name, fields, notes, category)
+            self.main_win._finish_add(name, fields, notes, category, expires)
         self._close_wiped()  # bypass the unsaved-changes guard — this is a deliberate save
 
 
@@ -7916,6 +7997,9 @@ class PasswordHealthDialog(Adw.Dialog):
         reused = [f for f in findings if f["reused"]]
 
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self._append_entry_checks(vbox, {"expiring": [
+            {"entry_name": entry["name"], "detail": entry["expires"]}
+            for _eid, entry in expiring_entries(main_win.vault, today())]})
 
         if not findings:
             summary = _("No passwords stored yet.")
@@ -7966,6 +8050,10 @@ class PasswordHealthDialog(Adw.Dialog):
         what to do, and the entries. A check that found nothing adds nothing."""
         years = STALE_AFTER_DAYS // 365
         sections = (
+            ("expiring", _("Expired or expiring soon"),
+             ngettext("These run out within {n} day, or already have.",
+                      "These run out within {n} days, or already have.",
+                      EXPIRY_WARN_DAYS).format(n=EXPIRY_WARN_DAYS)),
             ("insecure_url", _("Insecure web addresses"),
              _("These start with http://, so what you send them is not encrypted. "
                "Use https:// where the site offers it.")),
@@ -7977,7 +8065,7 @@ class PasswordHealthDialog(Adw.Dialog):
                "the password leaks.")),
         )
         for kind, title, advice in sections:
-            items = checks[kind]
+            items = checks.get(kind)
             if not items:
                 continue
             heading = Gtk.Label(label=title, xalign=0, wrap=True, margin_top=12)
@@ -8257,6 +8345,7 @@ class RolodexApp(Adw.Application):
         win = MainWindow(self, vault, salt, password, vault_path, key, lock, fingerprint,
                          read_version)
         win.present()
+        win.warn_of_expiry()
 
 
 # ROLO-0049: the oldest toolkit this code runs on, each set by an API it calls.

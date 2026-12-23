@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:24+0200\n"
+"POT-Creation-Date: 2026-12-23 23:28+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -595,6 +595,16 @@ msgid "Notes"
 msgstr ""
 
 #: rolodex.py
+#, python-brace-format
+msgid "Expired on {date}"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Expires on {date}"
+msgstr ""
+
+#: rolodex.py
 msgid "Hide sensitive"
 msgstr ""
 
@@ -764,6 +774,17 @@ msgstr ""
 
 #: rolodex.py
 msgid "Could not open the web address"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry has expired or soon will"
+msgid_plural "{n} entries have expired or soon will"
+msgstr[0] ""
+msgstr[1] ""
+
+#: rolodex.py
+msgid "Show"
 msgstr ""
 
 #: rolodex.py
@@ -1253,6 +1274,14 @@ msgid "Add Field"
 msgstr ""
 
 #: rolodex.py
+msgid "Expires on (YYYY-MM-DD)"
+msgstr ""
+
+#: rolodex.py
+msgid "Choose a date"
+msgstr ""
+
+#: rolodex.py
 msgid "Discard changes?"
 msgstr ""
 
@@ -1698,6 +1727,17 @@ msgstr[1] ""
 #: rolodex.py
 msgid "Reused"
 msgstr ""
+
+#: rolodex.py
+msgid "Expired or expiring soon"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "These run out within {n} day, or already have."
+msgid_plural "These run out within {n} days, or already have."
+msgstr[0] ""
+msgstr[1] ""
 
 #: rolodex.py
 msgid "Insecure web addresses"

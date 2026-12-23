@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:24+0200\n"
+"POT-Creation-Date: 2026-12-23 23:28+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -637,6 +637,16 @@ msgid "Notes"
 msgstr "ملاحظات"
 
 #: rolodex.py
+#, python-brace-format
+msgid "Expired on {date}"
+msgstr "انتهت الصلاحية في {date}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Expires on {date}"
+msgstr "تنتهي الصلاحية في {date}"
+
+#: rolodex.py
 msgid "Hide sensitive"
 msgstr "إخفاء الحساس"
 
@@ -817,6 +827,21 @@ msgstr "أُضيف «{name}»"
 #: rolodex.py
 msgid "Could not open the web address"
 msgstr "تعذّر فتح عنوان الويب"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry has expired or soon will"
+msgid_plural "{n} entries have expired or soon will"
+msgstr[0] "انتهت صلاحية {n} مدخل أو ستنتهي قريبًا"
+msgstr[1] "انتهت صلاحية {n} مدخل أو ستنتهي قريبًا"
+msgstr[2] "انتهت صلاحية {n} مدخلين أو ستنتهي قريبًا"
+msgstr[3] "انتهت صلاحية {n} مدخلات أو ستنتهي قريبًا"
+msgstr[4] "انتهت صلاحية {n} مدخلًا أو ستنتهي قريبًا"
+msgstr[5] "انتهت صلاحية {n} مدخل أو ستنتهي قريبًا"
+
+#: rolodex.py
+msgid "Show"
+msgstr "عرض"
 
 #: rolodex.py
 msgid "Delete entry?"
@@ -1358,6 +1383,14 @@ msgid "Add Field"
 msgstr "إضافة حقل"
 
 #: rolodex.py
+msgid "Expires on (YYYY-MM-DD)"
+msgstr "تنتهي الصلاحية في (YYYY-MM-DD)"
+
+#: rolodex.py
+msgid "Choose a date"
+msgstr "اختيار تاريخ"
+
+#: rolodex.py
 msgid "Discard changes?"
 msgstr "أتتجاهل التغييرات؟"
 
@@ -1849,6 +1882,21 @@ msgstr[5] "مكررة: {n}"
 #: rolodex.py
 msgid "Reused"
 msgstr "مكررة"
+
+#: rolodex.py
+msgid "Expired or expiring soon"
+msgstr "منتهية أو توشك على الانتهاء"
+
+#: rolodex.py
+#, python-brace-format
+msgid "These run out within {n} day, or already have."
+msgid_plural "These run out within {n} days, or already have."
+msgstr[0] "تنتهي صلاحيتها خلال {n} يوم، أو انتهت بالفعل."
+msgstr[1] "تنتهي صلاحيتها خلال {n} يوم، أو انتهت بالفعل."
+msgstr[2] "تنتهي صلاحيتها خلال {n} يومين، أو انتهت بالفعل."
+msgstr[3] "تنتهي صلاحيتها خلال {n} أيام، أو انتهت بالفعل."
+msgstr[4] "تنتهي صلاحيتها خلال {n} يومًا، أو انتهت بالفعل."
+msgstr[5] "تنتهي صلاحيتها خلال {n} يوم، أو انتهت بالفعل."
 
 #: rolodex.py
 msgid "Insecure web addresses"

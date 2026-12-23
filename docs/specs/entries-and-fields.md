@@ -154,6 +154,13 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
   `test_ROLO0128_each_character_is_numbered_and_its_kind_is_marked`,
   `test_ROLO0128_a_2fa_code_follows_the_clock_until_the_dialog_closes`,
   `test_ROLO0128_a_lock_closes_it`.
+- **INV-26** The editor takes an expiry date typed as `YYYY-MM-DD` or picked from a calendar, and
+  refuses anything else, except an unreadable date the vault already holds (ROLO-0120). The
+  detail view states the date. From `EXPIRY_WARN_DAYS` before it, the detail view marks it, a
+  message after each unlock counts such entries, and Password Health lists them. Tests:
+  `test_ROLO0120_the_editor_takes_a_real_date_only`,
+  `test_ROLO0120_a_date_is_saved_shown_and_warned_about`,
+  `test_ROLO0120_unlocking_gives_the_warning`.
 
 ## Notes
 

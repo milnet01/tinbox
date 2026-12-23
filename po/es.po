@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:24+0200\n"
+"POT-Creation-Date: 2026-12-23 23:28+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -612,6 +612,16 @@ msgid "Notes"
 msgstr "Notas"
 
 #: rolodex.py
+#, python-brace-format
+msgid "Expired on {date}"
+msgstr "Caducó el {date}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Expires on {date}"
+msgstr "Caduca el {date}"
+
+#: rolodex.py
 msgid "Hide sensitive"
 msgstr "Ocultar datos sensibles"
 
@@ -793,6 +803,17 @@ msgstr "Se añadió \"{name}\""
 #: rolodex.py
 msgid "Could not open the web address"
 msgstr "No se pudo abrir la dirección web"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry has expired or soon will"
+msgid_plural "{n} entries have expired or soon will"
+msgstr[0] "{n} entrada ha caducado o caducará pronto"
+msgstr[1] "{n} entradas han caducado o caducarán pronto"
+
+#: rolodex.py
+msgid "Show"
+msgstr "Mostrar"
 
 #: rolodex.py
 msgid "Delete entry?"
@@ -1301,6 +1322,14 @@ msgid "Add Field"
 msgstr "Añadir campo"
 
 #: rolodex.py
+msgid "Expires on (YYYY-MM-DD)"
+msgstr "Caduca el (AAAA-MM-DD)"
+
+#: rolodex.py
+msgid "Choose a date"
+msgstr "Elegir una fecha"
+
+#: rolodex.py
 msgid "Discard changes?"
 msgstr "¿Descartar los cambios?"
 
@@ -1753,6 +1782,17 @@ msgstr[1] "{n} reutilizadas"
 #: rolodex.py
 msgid "Reused"
 msgstr "Reutilizada"
+
+#: rolodex.py
+msgid "Expired or expiring soon"
+msgstr "Caducadas o a punto de caducar"
+
+#: rolodex.py
+#, python-brace-format
+msgid "These run out within {n} day, or already have."
+msgid_plural "These run out within {n} days, or already have."
+msgstr[0] "Caducan en {n} día o ya han caducado."
+msgstr[1] "Caducan en {n} días o ya han caducado."
 
 #: rolodex.py
 msgid "Insecure web addresses"

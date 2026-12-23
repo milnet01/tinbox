@@ -305,3 +305,14 @@ def test_INV14_pinning_is_not_an_edit():
     rolodex.set_pinned(vault, eid, False)
     assert entry["pinned"] is False
     assert entry["modified"] == "2020-01-01T00:00:00+00:00" and entry["history"] == []
+
+
+def test_INV15_expiry_window():
+    vault = {"version": rolodex.VAULT_VERSION, "categories": [], "entries": {}, "trash": {}}
+    on = rolodex.date(2030, 3, 1)
+    for name, expires in (("day31", "2030-04-01"), ("day30", "2030-03-31"), ("none", ""),
+                          ("past", "2030-02-28"), ("bad", "2026-02-30"), ("text", "soon")):
+        rolodex.add_entry(vault, name, [], expires=expires)
+    assert [e["name"] for _eid, e in rolodex.expiring_entries(vault, on)] == ["past", "day30"]
+    bad = next(e for e in vault["entries"].values() if e["name"] == "bad")
+    assert rolodex.entry_expiry(bad) is None and bad["expires"] == "2026-02-30"

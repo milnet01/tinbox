@@ -57,11 +57,11 @@ class FakeMainWindow:
         self.edited = None
         self.restored = None
 
-    def _finish_add(self, name, fields, notes, category):
-        self.added = (name, fields, notes, category)
+    def _finish_add(self, name, fields, notes, category, expires):
+        self.added = (name, fields, notes, category, expires)
 
-    def _finish_edit(self, entry_id, name, fields, notes, category):
-        self.edited = (entry_id, name, fields, notes, category)
+    def _finish_edit(self, entry_id, name, fields, notes, category, expires):
+        self.edited = (entry_id, name, fields, notes, category, expires)
 
     def _finish_restore(self, vault, salt, password, key):
         self.restored = (vault, salt, password, key)
@@ -215,6 +215,7 @@ def test_ROLO0059_add_edit_dialog_wipes_field_values_when_closed_without_saving(
         "category": "",
         "fields": [{"label": "Password", "value": "s3cr3t-value", "sensitive": True}],
         "notes": "",
+        "expires": "",
     }
     win = FakeMainWindow({"version": 2, "categories": [], "entries": {"id1": entry}})
     dlg = rolodex.AddEditDialog(win, "Edit", entry_id="id1", entry=entry)
@@ -2048,6 +2049,74 @@ def test_ROLO0128_the_button_is_on_each_value_that_can_be_read_off(app, tmp_path
     assert tips == [f"Show {label} in large type" for label in ("Username", "TOTP", "2FA code")]
 
 
+# --- Expiry dates (ROLO-0120) --------------------------------------------------------------
+
+
+def test_ROLO0120_the_editor_takes_a_real_date_only():
+    from gi.repository import Gtk
+    win = FakeMainWindow()
+    dlg = rolodex.AddEditDialog(win, "Add")
+    dlg.name_entry.set_text("Card")
+    for bad in ("2030-02-30", "01/02/2030", "20300101", "soon"):
+        dlg.expiry_entry.set_text(bad)
+        dlg._on_save(None)
+        assert win.added is None and dlg.expiry_entry.has_css_class("error"), bad
+    calendar = next(w for w in _walk(dlg.expiry_entry) if isinstance(w, Gtk.Calendar))
+    calendar.set_properties(year=2030, month=2, day=9)  # GTK counts months from 0
+    calendar.emit("day-selected")
+    assert dlg.expiry_entry.get_text() == "2030-03-09" and dlg._is_dirty()
+    dlg._on_save(None)
+    assert win.added[-1] == "2030-03-09"
+
+
+def test_ROLO0120_an_unreadable_stored_date_does_not_block_an_edit():
+    win = FakeMainWindow()
+    entry = {"name": "Card", "fields": [], "notes": "", "category": "", "expires": "03/27"}
+    dlg = rolodex.AddEditDialog(win, "Edit", "id", entry)
+    dlg._on_save(None)
+    assert win.edited[-1] == "03/27"
+
+
+def test_ROLO0120_a_date_is_saved_shown_and_warned_about(app, tmp_path, monkeypatch):
+    monkeypatch.setattr(rolodex, "today", lambda: rolodex.date(2030, 3, 1))
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    toasts = []
+    monkeypatch.setattr(win._toast_overlay, "add_toast", lambda t: toasts.append(t.get_title()))
+    win.warn_of_expiry()
+    assert toasts == []
+    win._finish_add("Card", [], "", "", "2030-03-09")
+    win._finish_add("Old", [], "", "", "2030-02-28")
+    win._finish_add("Later", [], "", "", "2031-01-01")
+    toasts.clear()
+    win.warn_of_expiry()
+    assert toasts == ["2 entries have expired or soon will"]
+    ids = {e["name"]: eid for eid, e in win.vault["entries"].items()}
+    for name, text, warns in (("Card", "Expires on 2030-03-09", True),
+                              ("Old", "Expired on 2030-02-28", True),
+                              ("Later", "Expires on 2031-01-01", False)):
+        win._show_detail(ids[name])
+        label = next(lb for lb in _labels(win.detail_box) if lb.get_text().startswith("Expire"))
+        assert (label.get_text(), label.has_css_class("warning")) == (text, warns)
+    health = [lb.get_text() for lb in _labels(rolodex.PasswordHealthDialog(win).get_child())]
+    assert "Expired or expiring soon" in health
+    assert health.index("Old") < health.index("Card") and "Later" not in health
+    win._finish_edit(ids["Old"], "Old", [], "", "", "2032-05-05")
+    saved = rolodex.load_vault_with_key(win.password, win.vault_path)[0]["entries"]
+    assert saved[ids["Card"]]["expires"] == "2030-03-09"
+    assert saved[ids["Old"]]["expires"] == "2032-05-05"
+
+
+def test_ROLO0120_unlocking_gives_the_warning(app, tmp_path, monkeypatch):
+    warned = []
+    monkeypatch.setattr(rolodex.MainWindow, "warn_of_expiry", lambda self: warned.append(self))
+    monkeypatch.setattr(rolodex.MainWindow, "present", lambda self: None)
+    path = str(tmp_path / "v.vault")
+    vault, salt = rolodex.create_vault(PW, path)
+    rolodex.migrate_vault(vault)
+    rolodex.RolodexApp.open_main(app, vault, salt, PW, path)
+    assert len(warned) == 1
+
+
 # --- Pinned entries (ROLO-0014) ------------------------------------------------------------
 
 
@@ -2090,8 +2159,7 @@ def test_ROLO0134_a_template_swaps_the_empty_fields_and_keeps_filled_ones():
     assert _fields(dlg) == [("Username", "", False), ("Password", "", True)]
     dlg.template_row.set_selected(1)
     assert _fields(dlg) == [("Cardholder", "", False), ("Card number", "", True),
-                            ("Expiry date", "", False), ("Security code", "", True),
-                            ("PIN", "", True)]
+                            ("Security code", "", True), ("PIN", "", True)]
     assert not dlg._is_dirty(), "a template alone must not ask before closing"
     dlg.template_row.set_selected(0)
     dlg._get_field_rows()[1].value_entry.set_text("pw")
@@ -2108,7 +2176,7 @@ def test_ROLO0134_no_template_stores_a_secret_in_the_open():
 
 
 def test_ROLO0134_editing_an_entry_offers_no_template():
-    entry = {"name": "Mail", "fields": [], "notes": "", "category": ""}
+    entry = {"name": "Mail", "fields": [], "notes": "", "category": "", "expires": ""}
     assert rolodex.AddEditDialog(FakeMainWindow(), "Edit", "id", entry).template_row is None
 
 

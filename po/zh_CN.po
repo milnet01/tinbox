@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 23:24+0200\n"
+"POT-Creation-Date: 2026-12-23 23:28+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -595,6 +595,16 @@ msgid "Notes"
 msgstr "备注"
 
 #: rolodex.py
+#, python-brace-format
+msgid "Expired on {date}"
+msgstr "已于 {date} 到期"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Expires on {date}"
+msgstr "将于 {date} 到期"
+
+#: rolodex.py
 msgid "Hide sensitive"
 msgstr "隐藏敏感内容"
 
@@ -769,6 +779,16 @@ msgstr "已添加“{name}”"
 #: rolodex.py
 msgid "Could not open the web address"
 msgstr "无法打开网址"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} entry has expired or soon will"
+msgid_plural "{n} entries have expired or soon will"
+msgstr[0] "{n} 个条目已到期或即将到期"
+
+#: rolodex.py
+msgid "Show"
+msgstr "显示"
 
 #: rolodex.py
 msgid "Delete entry?"
@@ -1258,6 +1278,14 @@ msgid "Add Field"
 msgstr "添加字段"
 
 #: rolodex.py
+msgid "Expires on (YYYY-MM-DD)"
+msgstr "到期日期 (YYYY-MM-DD)"
+
+#: rolodex.py
+msgid "Choose a date"
+msgstr "选择日期"
+
+#: rolodex.py
 msgid "Discard changes?"
 msgstr "放弃更改？"
 
@@ -1694,6 +1722,16 @@ msgstr[0] "{n} 个重复使用"
 #: rolodex.py
 msgid "Reused"
 msgstr "重复使用"
+
+#: rolodex.py
+msgid "Expired or expiring soon"
+msgstr "已到期或即将到期"
+
+#: rolodex.py
+#, python-brace-format
+msgid "These run out within {n} day, or already have."
+msgid_plural "These run out within {n} days, or already have."
+msgstr[0] "这些条目将在 {n} 天内到期，或已经到期。"
 
 #: rolodex.py
 msgid "Insecure web addresses"
