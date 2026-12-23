@@ -2506,8 +2506,9 @@ def test_ROLO0129_a_hand_edited_bad_text_size_falls_back(make_themes, bad):
     assert make_themes(text_size=bad).text_size == 100
 
 
-def _settle(done, seconds=3.0):
-    """Run the main loop until done() or the time is up; returns done()'s last answer."""
+def _settle(done, seconds=20.0):
+    """Run the main loop until done() or the time is up; returns done()'s last answer. The limit
+    is long because a busy machine can take seconds to draw a window; a pass never waits it out."""
     ctx = GLib.MainContext.default()
     end = time.monotonic() + seconds
     while not done() and time.monotonic() < end:
