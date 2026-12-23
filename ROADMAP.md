@@ -1147,20 +1147,23 @@ Wanted work not yet promised to any release.
   Kind: feature.
   Source: user-request-2026-12-22 (second feature survey).
 
-- 📋 [ROLO-0136] **Check that a backup opens, without restoring it.**
+- ✅ [ROLO-0136] **Check that a backup opens, without restoring it.**
   Our own idea. The only test today is a restore, which replaces the live
   vault. Reuse the restore path's decrypt and migrate steps, on a
   background thread, and report the date and entry count. Never writes.
+  Check a backup... in the menu.
   **Layman:** Test a backup with its password and see how many entries it holds. Your vault is not touched.
   Kind: feature.
   Source: user-request-2026-12-22 (second feature survey).
 
-- 📋 [ROLO-0137] **Offer to delete the unencrypted file after an import.**
+- ✅ [ROLO-0137] **Offer to delete the unencrypted file after an import.**
   Our own idea. A CSV exported from a browser holds every password in
   plain text, and the import says nothing about it. After a successful
   import and save, name the file and offer to delete it, never without
   asking. Say honestly that deleting does not scrub the disk. The two
   plaintext exports deserve the same reminder.
+  Offered after an import that saved. Not tried: deleting from inside a
+  Flatpak, where the file is reached through a portal.
   **Layman:** After importing passwords from another app, Tinbox reminds you to delete the unprotected file they came from.
   Kind: security.
   Source: user-request-2026-12-22 (second feature survey).
@@ -1265,9 +1268,10 @@ Wanted work not yet promised to any release.
 
 - 📋 [ROLO-0146] **Release 2.5.0.**
   Waiting-on: user (cut the release now?, 2026-12-23). Recommendation:
-  yes, once the full gate is green. It holds ROLO-0127 (lock on sleep and
-  screen lock), 0129 (text size), 0130 (lock and clipboard times), 0131
-  (open web addresses), 0132 (shortcuts) and the ROLO-0145 fix.
+  yes, once the full gate is green. It holds everything under Unreleased
+  in CHANGELOG.md: locking on sleep and screen lock, text size, lock and
+  clipboard times, large type, web addresses, shortcuts, duplicating,
+  checking a backup, and deleting an imported file.
   **Layman:** Put the finished features in the hands of people who download Tinbox.
   Kind: release.
   Source: session-2026-12-23.
