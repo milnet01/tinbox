@@ -19,6 +19,7 @@ rolodex-signing.key
 # Local export/import artifacts
 rolodex_export_*.txt
 rolodex_export_*.csv
+tinbox-emergency-sheet.html
 
 # Python
 __pycache__/

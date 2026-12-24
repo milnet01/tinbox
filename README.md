@@ -147,7 +147,7 @@ import back in one go.
 | `contacts.vault` | Your encrypted vault — created on first run. Never shared or committed. |
 | `.rolodex.conf` | Window size plus a few non-secret settings (see below), including the update check. Plain text, no secrets. |
 | `auto-backups/` | The automatic copies of your vault. |
-| `Backups/`, `rolodex_export_*.txt`, `rolodex_export_*.csv` | Backups and exports you create. |
+| `Backups/`, `rolodex_export_*.txt`, `rolodex_export_*.csv`, `tinbox_export_*.vault`, `tinbox-emergency-sheet.html` | Backups, exports and the emergency sheet you create. |
 | `requirements.txt` | The single pip dependency (`cryptography`). |
 | `scripts/` | Tools for the maintainer: release signing, translations, screenshots and update tests. |
 | `rolodex.desktop` | The app-menu launcher (edit its paths — see below). |
