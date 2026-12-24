@@ -1172,3 +1172,12 @@ def test_ROLO0158_updates_use_the_system_proxy(monkeypatch):
 def test_ROLO0158_the_windows_helper_does_not_get_powershell_7s_modules(monkeypatch):
     monkeypatch.setenv("PSModulePath", "x")
     assert "PSModulePath" not in rolodex._windows_helper_env()
+
+
+def test_ROLO0158_the_windows_wipe_waits_between_tries(monkeypatch):
+    waits = []
+    monkeypatch.setattr(rolodex.sys, "platform", "win32")
+    monkeypatch.setattr(rolodex, "read_clipboard", lambda: None)
+    monkeypatch.setattr(rolodex.time, "sleep", waits.append)
+    rolodex.clear_clipboard_if_unchanged("pw")
+    assert waits == [0.5] * 9

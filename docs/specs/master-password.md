@@ -38,7 +38,7 @@ Retroactive spec for creating, unlocking, and changing the master password (`Unl
   can adopt it instead of creating an empty one (ROLO-0078).
 - **INV-7c** Unlocking and creating each take the vault lock of `vault-format-and-crypto.md`
   INV-18 first. When another session holds it, the dialog shows "This vault is already open in
-  another Rolodex window." and does not unlock (ROLO-0044).
+  another Tinbox window." and does not unlock (ROLO-0044).
 - **INV-8** On success the vault is migrated (`migrate_vault`) before use and the main window
   opens.
 

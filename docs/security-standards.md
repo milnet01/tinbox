@@ -81,9 +81,10 @@ subprocesses, or the network and update code:
       dialog, not an unhandled traceback.
 - [ ] Subprocess calls pass their arguments as a list, and `shell=True` is never used. A shell
       handed a command string (`sh -c`, `bash -c`, `powershell -Command`, `cmd /c`) never
-      carries user or secret data. Two exist, and neither interpolates any: the updater's
+      carries user or secret data. Three exist, and none interpolates any: the updater's
       relaunch (`_relaunch_command`: this process's id and the `shlex.quote`d path of the app's
-      own binary) and the WSL clipboard read (`powershell.exe -Command Get-Clipboard`, a
+      own binary), its Windows helper (`_windows_helper_command`: the app's and the
+      update's paths and a digest, quoted for PowerShell) and the WSL clipboard read (`powershell.exe -Command Get-Clipboard`, a
       fixed string). Secret data goes in over stdin, never as an argument, and anything whose
       output is awaited carries a timeout.
 - [ ] No absolute personal paths are introduced (see file-naming standard).

@@ -14,7 +14,7 @@
 #
 # Prereqs (Homebrew):
 #   brew install gtk4 libadwaita pygobject3 py3cairo pyinstaller
-#   "$(brew --prefix)/bin/python3" -m pip install --break-system-packages --upgrade cryptography certifi
+#   "$(brew --prefix)/bin/python3" -m pip install --break-system-packages cryptography certifi
 #
 #   certifi is NOT optional: it is the CA bundle the frozen binary's TLS trust depends on
 #   (ROLO-0037 D7), and CI installs it in every job -- a local build without it produces a

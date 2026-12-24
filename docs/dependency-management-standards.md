@@ -18,7 +18,7 @@ This covers everything Rolodex depends on:
   `.github/workflows/build.yml` and named as prerequisites in `packaging/*-build.sh`, rather
   than coming from `requirements.txt`. `certifi` is security-critical too: it is the CA bundle
   the frozen binaries' TLS trust depends on. A released binary gets a current one by
-  construction, because `build.yml` installs it with `--upgrade`; the check below reads the
+  construction, because `build.yml` installs it fresh in every run; the check below reads the
   LOCAL copy, which is what a local `packaging/*-build.sh` bundles.
 - **GTK 4 / libadwaita** — system-provided; keep current via the distro. The code requires
   GTK 4.12 and libadwaita 1.5 or newer, and `toolkit_too_old()` refuses to start below them

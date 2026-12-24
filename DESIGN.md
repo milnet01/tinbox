@@ -108,7 +108,7 @@ since unlock (ROLO-0043).
 ## Data model
 
 The decrypted vault is one JSON-serialisable dict with keys `version`, `categories` (an ordered
-list), and `entries` (a UUID-keyed map). The literal shape — including the per-field records —
+list), and `entries` and `trash` (UUID-keyed maps). The literal shape — including the per-field records —
 is documented once, canonically, in `CLAUDE.md` (§ Data model); it is not repeated here to
 avoid the two copies drifting apart.
 
@@ -140,7 +140,7 @@ for password-based encryption); everything after is authenticated ciphertext. Se
 
 ## UI design
 
-- **Two-pane layout** (`Gtk.Paned`): a searchable, category-grouped sidebar on the left, a
+- **Two-pane layout** (`Adw.NavigationSplitView`, one pane at a time on a narrow window): a searchable, category-grouped sidebar on the left, a
   detail card on the right, following the libadwaita list/detail idiom.
 - **Progressive disclosure of secrets.** Sensitive fields render as dots until the user hits
   *Reveal*, which is per-entry and resets whenever the selection changes.

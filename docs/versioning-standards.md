@@ -72,8 +72,8 @@ older Rolodex still open a vault this version wrote?" — no ⇒ MAJOR.
 
 ## Where the version lives, and how a release is cut
 
-- **Source of truth:** the topmost dated heading in `CHANGELOG.md` (`## [X.Y.Z] - DATE`). There is
-  no `__version__` string in the single-file app — the tag and the changelog carry the version.
+- **Source of truth:** the topmost dated heading in `CHANGELOG.md` (`## [X.Y.Z] - DATE`). `__version__`
+  in `rolodex.py` carries the same number, for the updater; `.claude/bump.json` rewrites it.
 - **During development:** entries accumulate under `## [Unreleased]`. The category an entry lands
   in (`Added` / `Changed` / `Fixed` / `Security`) is what tells you the release level: any `Added`
   ⇒ at least MINOR; a breaking `Changed`/`Removed` ⇒ MAJOR; only fixes ⇒ PATCH.

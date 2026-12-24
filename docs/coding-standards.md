@@ -34,7 +34,7 @@ stop and move it across the boundary.
 
 ## Data & persistence
 
-- The decrypted vault is a single dict with keys `version`, `categories`, `entries`. Do not
+- The decrypted vault is a single dict with keys `version`, `categories`, `entries`, `trash`. Do not
   invent parallel state that can drift from it.
 - Every mutation goes through the `MainWindow` owner and ends with `self._save()`, plus a
   `self._refresh_list()` (and/or `_show_detail()`) when the visible list or detail changes.

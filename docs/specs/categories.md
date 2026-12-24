@@ -82,4 +82,4 @@ Retroactive spec for category grouping (`add_category`, `rename_category`, `dele
 - Because the Uncategorised group is only rendered when non-empty (INV-8), there is no drag
   target for it while it is empty; the right-click "Move to… → Uncategorised" (INV-12) covers
   that case.
-- A category filter control is roadmap ROLO-0009.
+- The category filter above the list is `search.md` INV-5a.

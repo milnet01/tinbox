@@ -85,7 +85,7 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
   notes (only if present), Reveal/Edit/Delete actions, created/modified timestamps, and, when
   the entry has earlier versions, a button that opens them (INV-21).
 - **INV-16** Copying a field puts its raw value on the clipboard and shows a "Copied <label>"
-  toast; if no clipboard tool is available it shows "Clipboard not available".
+  toast, which also says when the clipboard clears if auto-clear is on; if no clipboard tool is available it shows "Clipboard not available".
 - **INV-17** Delete requires confirmation via an `Adw.AlertDialog`; on confirm the entry moves
   to the recycle bin through `trash_entries` (ROLO-0117), the vault is saved, the detail pane
   cleared, and the list refreshed. Only the Recycle Bin dialog removes an entry for good, through

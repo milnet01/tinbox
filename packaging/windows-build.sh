@@ -14,7 +14,7 @@
 #   pacman -S  mingw-w64-ucrt-x86_64-gtk4 mingw-w64-ucrt-x86_64-libadwaita \
 #              mingw-w64-ucrt-x86_64-python-gobject mingw-w64-ucrt-x86_64-python-cryptography \
 #              mingw-w64-ucrt-x86_64-python-pip
-#   python -m pip install --upgrade pyinstaller
+#   python -m pip install --upgrade pyinstaller certifi
 #
 # Usage (in an MSYS2 UCRT64 shell): bash packaging/windows-build.sh [asset-name]
 set -euo pipefail

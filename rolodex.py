@@ -2226,7 +2226,9 @@ def clear_clipboard_if_unchanged(value: str) -> None:
     if not value:
         return  # nothing secret was copied, and "" would match a clipboard holding an image
     on_windows = sys.platform == "win32"
-    for _attempt in range(10 if on_windows else 1):
+    for attempt in range(10 if on_windows else 1):
+        if attempt:
+            time.sleep(0.5)  # a read that fails at once would use up every try in a moment
         current = read_clipboard()
         if current is None and on_windows:
             continue
@@ -8709,6 +8711,11 @@ def main():
                        if not os.path.exists(os.path.join(bundled, t))]
             if missing:
                 print(f"rolodex selftest: FAIL — not bundled: {', '.join(missing)}")
+                sys.exit(1)
+            try:
+                import certifi  # noqa: F401 - without it _tls_context falls back in silence
+            except ImportError:
+                print("rolodex selftest: FAIL — not bundled: certifi")
                 sys.exit(1)
             # ROLO-0042 INV-2: a frozen build with no PLATFORM_ASSETS row can never be offered
             # an update, so CI fails here rather than shipping one. Nobody had checked what

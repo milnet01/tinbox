@@ -130,7 +130,7 @@ delegates. INV-13 is the one place that distinction changes what a caller must d
   layout then decrypts under the wrong salt or parameters.
 - **INV-21** Every vault magic is `b"VLT"` followed by one ASCII digit. A magic of that shape
   whose digit is above the newest this build writes raises `VaultTooNewError`, a `ValueError`
-  subclass, with the message "This vault was made by a newer version of Rolodex. Update Rolodex
+  subclass, with the message "This vault was made by a newer version of Tinbox. Update Tinbox
   to open it." Any other unrecognised 4 bytes still raise "Not a valid vault file" (INV-2).
   `VaultTooNewError` is not a damaged file, so the unlock screen shows it without the restore
   and start-fresh options it offers for an unreadable vault (`master-password.md` INV-7a

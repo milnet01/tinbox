@@ -40,6 +40,8 @@ staged=$(git diff --cached --name-only --diff-filter=ACM | grep '\.md$' || true)
 [ -n "$staged" ] || exit 0
 
 fails=0
+found=$(mktemp) || { echo "pre-commit: no temporary file; nothing was checked" >&2; exit 1; }
+trap 'rm -f "$found"' EXIT
 
 for f in $staged; do
     [ -f "$f" ] || continue
@@ -57,11 +59,14 @@ for f in $staged; do
             *'<'*|*'>'*|*'{{'*|*'*'*|http*|'#'*) continue ;;
             *-) continue ;;
         esac
-        [ -e "$p" ] || [ -e "$dir/$p" ] && continue
+        # The index, not the folder: a link to a file never added is broken for everyone else.
+        # Two calls: from the top folder, "../x" is outside the repository and fails the call.
+        [ -n "$(git ls-files --cached -- "$p" 2>/dev/null
+                git ls-files --cached -- "$dir/$p" 2>/dev/null)" ] && continue
         # A dated line was true when written and is not a claim about now.
         grep -F -- "$p" "$f" | grep -qE '20[0-9]{2}-[0-9]{2}-[0-9]{2}' && continue
         printf 'BLOCK link %s -> %s\n' "$f" "$p"
-    done > /tmp/.pc-link.$$ 2>/dev/null
+    done > "$found" 2>/dev/null
 
     # --- surviving copies of deleted text --------------------------------
     # 45 characters: shorter fragments match everywhere and say nothing.
@@ -90,13 +95,12 @@ for f in $staged; do
                 grep -qF -- "$gone" && continue
             printf 'BLOCK survivor %s -> %s\n' "$f" "$hit"
         done
-    done >> /tmp/.pc-link.$$ 2>/dev/null
+    done >> "$found" 2>/dev/null
 
-    if [ -s /tmp/.pc-link.$$ ]; then
-        cut -c1-200 /tmp/.pc-link.$$ >&2
-        fails=$((fails + $(wc -l < /tmp/.pc-link.$$)))
+    if [ -s "$found" ]; then
+        cut -c1-200 "$found" >&2
+        fails=$((fails + $(wc -l < "$found")))
     fi
-    rm -f /tmp/.pc-link.$$
 done
 
 if [ "$fails" -gt 0 ]; then

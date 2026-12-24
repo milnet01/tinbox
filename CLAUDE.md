@@ -28,7 +28,7 @@ section). Don't hardcode a machine-specific absolute path into it.
 ## Architecture
 
 The file is organised top-to-bottom as **pure logic → GUI**. The pure layer — everything above
-the `# GTK4 / Adwaita GUI` banner — has no GTK imports and is the safest place to make and
+the `# GTK4 / Adwaita GUI` banner — builds no windows or widgets and is the safest place to make and
 reason about changes. (Grep for the banner rather than trusting a line number.)
 
 **Encryption layer** (`derive_key`, `save_vault`, `load_vault`, `create_vault`, plus their
@@ -152,7 +152,7 @@ when a file they cover is opened.
   they verify the *current* password against the in-memory `self.password`, not by re-decrypting.
 - **Lint scope is `ruff check rolodex.py tests/`, never `ruff check .`** — a bare `.` also
   sweeps `build/`, `dist/`, `out/` and `build_pyi/` and reports findings CI never sees.
-  The rule set is declared in `ruff.toml` (`E4, E7, E9, F`) precisely because `ci.yml`
+  The rule set is declared in `ruff.toml` (its `select` line) precisely because `ci.yml`
   installs ruff unpinned, so ruff's changing defaults would otherwise drift the gate under
   a codebase that hasn't changed. Widening that set is ROLO-0038, not a drive-by.
 - **The pre-push gate needs two `git config` keys per clone, and says nothing if unset.**
@@ -163,7 +163,7 @@ when a file they cover is opened.
   `core.hooksPath` is a third, set to `.githooks` so the delegating hooks run.
   All three are local git config, so they do not survive a fresh clone and an unset gate is
   indistinguishable from a passing one — the hook warns, then pushes anyway. `CI-local.sh`
-  mirrors `ci.yml` step for step (ruff → pytest → Linux build); keep them in lockstep or the
+  runs `ci.yml`'s steps (ruff → mypy → pytest) and then `build.yml`'s Linux build; keep them in lockstep or the
   local run returns green for a pipeline that will fail. A docs-only push runs its `--docs`
   mode, a markdown link check. That holds only while no leg reads a document
   (`~/.claude/standards/local-gate.md` § 6.1).

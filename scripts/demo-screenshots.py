@@ -27,7 +27,7 @@ import tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 import rolodex
-from rolodex import GLib
+from rolodex import Gio, GLib
 
 DEMO_PASSWORD = "correct horse battery staple"
 # A made-up base32 seed. It belongs to no account anywhere.
@@ -156,6 +156,8 @@ def main():
                 GLib.timeout_add(500, lambda: win._on_preferences())
 
     app = DemoApp()
+    # Else a Tinbox already running is raised instead, with the real vault.
+    app.set_flags(Gio.ApplicationFlags.NON_UNIQUE)
     app.vault_path = vault_path
     try:
         sys.exit(app.run([sys.argv[0]]))

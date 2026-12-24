@@ -14,6 +14,8 @@ gate, which is the one change this spec must not invite (spec section 7).
 import base64
 import json
 import os
+import subprocess
+import sys
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -410,11 +412,11 @@ def test_INV12_no_module_scope_network_import():
 
 def test_INV12_importing_rolodex_does_not_load_urllib_request():
     """Assert that name and no wider one: urllib, socket and ssl are ALL present after import,
-    via urllib.parse and via GTK and cryptography."""
-    import sys as _sys
-
-    assert "rolodex" in _sys.modules  # imported at the top of this file
-    assert "urllib.request" not in _sys.modules
+    via urllib.parse and via GTK and cryptography. In a process of its own, since another test
+    may have loaded it here."""
+    code = "import sys, rolodex; sys.exit('urllib.request' in sys.modules)"
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    assert subprocess.run([sys.executable, "-c", code], cwd=root, check=False).returncode == 0
 
 
 # --- INV-13: failures are silent unforced, distinguishable when forced --------------------
