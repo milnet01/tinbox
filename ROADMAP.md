@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: ROLO=161 -->
+<!-- ants-roadmap-id-high-water: ROLO=162 -->
 
 # Rolodex Roadmap
 
@@ -1283,7 +1283,7 @@ Wanted work not yet promised to any release.
   Kind: fix.
   Source: review-code-2026-12-23.
 
-- 📋 [ROLO-0146] **Release 2.5.0.**
+- ✅ [ROLO-0146] **Release 2.5.0.**
   It holds everything under Unreleased in CHANGELOG.md: locking on sleep and screen lock, text size, lock and
   clipboard times, large type, web addresses, shortcuts, duplicating,
   checking a backup, and deleting an imported file.
@@ -1294,6 +1294,8 @@ Wanted work not yet promised to any release.
   User decision 2026-12-24: yes, release once the full gate, GitHub's tests
   and all its builds have passed. Attached files (ROLO-0121) come in the
   next release. Nothing waits on the user any more.
+  Shipped 2026-12-24 as v2.5.0. The Windows update test passed both
+  cycles; all signatures verify; a 2.4.1 copy is offered it.
   **Layman:** Put the finished features in the hands of people who download Tinbox.
   Kind: release.
   Source: session-2026-12-23.
@@ -1446,6 +1448,19 @@ Wanted work not yet promised to any release.
   Kind: review-fix.
   Source: review-code-2026-12-24.
   Priority: 4 — small faults in rare setups.
+
+- 📋 [ROLO-0162] **Check that the mouse works in Tinbox on Windows.**
+  Measured 2026-12-24 on the Windows 10 test PC. A simulated click
+  (SetCursorPos, then mouse_event) reaches Tinbox's window, by
+  WindowFromPoint, but no button reacts, and GetForegroundWindow
+  returns 0 afterwards. The same click works on Firefox. The keyboard
+  works in Tinbox. 2.1.0, 2.3.0, 2.4.1 and the 2.5.0 code all do it.
+  Not known: whether a real mouse does. One real click settles it. If
+  it works, this is the test method and the item closes.
+  **Layman:** On the Windows test PC, simulated mouse clicks do nothing in Tinbox. Check whether a real mouse does the same.
+  Kind: investigate.
+  Source: session-2026-12-24.
+  Priority: 1 — if a real mouse does the same, Tinbox is hard to use on that PC.
 
 ## High priority
 
