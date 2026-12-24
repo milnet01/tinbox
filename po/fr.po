@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:51+0200\n"
+"POT-Creation-Date: 2026-12-24 02:17+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -983,6 +983,10 @@ msgid "It has changed since it was imported."
 msgstr "Il a été modifié depuis son importation."
 
 #: rolodex.py
+msgid "It is no longer there."
+msgstr "Il n’est plus là."
+
+#: rolodex.py
 msgid "The File Was Not Deleted"
 msgstr "Le fichier n’a pas été supprimé"
 
@@ -1100,7 +1104,17 @@ msgstr "Choisissez un autre dossier"
 #: rolodex.py
 msgid ""
 "Tinbox can only use a folder on this computer. Nothing was read or written."
-msgstr "Tinbox ne peut utiliser qu’un dossier de cet ordinateur. Rien n’a été lu ni écrit."
+msgstr ""
+"Tinbox ne peut utiliser qu’un dossier de cet ordinateur. Rien n’a été lu ni "
+"écrit."
+
+#: rolodex.py
+msgid "Choose Another File"
+msgstr "Choisissez un autre fichier"
+
+#: rolodex.py
+msgid "That file is the vault you have open. Nothing was written."
+msgstr "Ce fichier est le coffre actuellement ouvert. Rien n’a été écrit."
 
 #: rolodex.py
 msgid "Export Error"
@@ -1112,6 +1126,10 @@ msgid "Exported {n} entry"
 msgid_plural "Exported {n} entries"
 msgstr[0] "{n} entrée exportée"
 msgstr[1] "{n} entrées exportées"
+
+#: rolodex.py
+msgid "Category"
+msgstr "Catégorie"
 
 #: rolodex.py
 msgid "Password Not Changed"
@@ -1317,10 +1335,6 @@ msgstr "Nom du système ou du service"
 #: rolodex.py
 msgid "Template"
 msgstr "Modèle"
-
-#: rolodex.py
-msgid "Category"
-msgstr "Catégorie"
 
 #: rolodex.py
 msgid "(None)"

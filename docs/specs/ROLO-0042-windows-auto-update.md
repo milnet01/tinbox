@@ -314,7 +314,8 @@ BLOCKED, meaning a precondition failed and nothing was tested.
   `scripts/wintest-helper-probe.sh` leg H4 → `PASS`. *Breaks when:* the hash check moves after
   the swap, or compares against a digest of the file re-read after verification.
 - **INV-8** — The relaunch is `Start-Process -FilePath $exe`, with no `/bin/sh`. The helper
-  environment is `os.environ` plus `PYINSTALLER_RESET_ENVIRONMENT=1`, and nothing else is
+  environment is `os.environ` plus `PYINSTALLER_RESET_ENVIRONMENT=1` and without
+  `PSModulePath`, which from PowerShell 7 can keep `Get-FileHash` from loading; nothing else is
   changed. *Test:* `tests/test_update_windows.py::test_helper_env` → passes;
   `scripts/wintest-update-e2e.sh` cycle 2 → `PASS cycle 2`. *Breaks when:* the reset flag is
   dropped, which makes the relaunched bootloader collide with the old `_MEI` folder.

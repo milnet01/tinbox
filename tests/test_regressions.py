@@ -1158,3 +1158,17 @@ def test_ROLO0158_text_import_drops_the_mark_and_names_every_entry(tmp_path):
 
 def test_ROLO0158_an_imported_category_has_no_outer_spaces():
     assert rolodex._csv_entry("A", [], "", " Work ")["category"] == "Work"
+
+
+def test_ROLO0158_updates_use_the_system_proxy(monkeypatch):
+    import urllib.request
+    monkeypatch.setenv("https_proxy", "http://proxy.example:3128")
+    monkeypatch.setenv("http_proxy", "http://other.example:1")
+    found = [h.proxies for h in rolodex._opener().handlers
+             if isinstance(h, urllib.request.ProxyHandler)]
+    assert found == [{"https": "http://proxy.example:3128"}]
+
+
+def test_ROLO0158_the_windows_helper_does_not_get_powershell_7s_modules(monkeypatch):
+    monkeypatch.setenv("PSModulePath", "x")
+    assert "PSModulePath" not in rolodex._windows_helper_env()

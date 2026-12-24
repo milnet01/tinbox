@@ -21,7 +21,8 @@ Retroactive spec for creating, unlocking, and changing the master password (`Unl
 ## Unlock (existing vault)
 
 - **INV-5** When a vault file exists, `UnlockDialog` is in "unlock" mode requiring only the
-  password. Enter activates the primary action.
+  password. Enter activates the primary action, except on another focused button, which it
+  presses.
 - **INV-6** Decryption runs on a background thread; the button shows `"Unlocking..."` (three
   ASCII dots) and is disabled while it runs, so the KDF never freezes the UI.
 - **INV-7** A wrong password (`InvalidToken`) shows "Wrong password.", re-enables the button,

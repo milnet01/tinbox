@@ -56,6 +56,11 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Fixed
 
+- **Many small faults found by a full review of the code.** (ROLO-0158)
+  Search finds "Straße" when you type "strasse". Notes keep the spaces you type at the start. A backup
+  or export can no longer be written over the vault you have open. Checking for updates works behind
+  a proxy. A long "Move to" menu scrolls.
+
 - **Tinbox says so when it could not save.** (ROLO-0157)
   Several actions said they had worked although the vault had not been written. A backup or export
   to a phone or server that has no folder on this computer now tells you. On Windows, Tinbox

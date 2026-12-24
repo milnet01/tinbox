@@ -676,7 +676,7 @@ def _fill_text_and_fields(record: dict) -> None:
     lack them, which surfaced as a dead Edit button rather than an error (ROLO-0071). Filling
     the gaps once, at load, is what lets every reader stay simple. Text that is present stays; a
     number typed in by hand becomes text and null becomes "", so this stays idempotent."""
-    def make_text(holder, key):
+    def make_text(holder: dict, key: str) -> None:
         value = holder.get(key)
         if not isinstance(value, str):
             holder[key] = "" if value is None else str(value)
@@ -1203,16 +1203,20 @@ def audit_passwords(vault: dict) -> list[dict]:
 STALE_AFTER_DAYS = 3 * 365
 
 
-def _entry_age_days(entry: dict, now: datetime) -> float | None:
-    """Days since *entry* was last modified, or None when its stamp does not parse. A naive
-    stamp (vaults before ROLO-0048) is read as local time."""
+def parse_stamp(stamp: Any) -> datetime | None:
+    """A stored time stamp, or None when it does not parse. A naive one (vaults before
+    ROLO-0048) is read as local time."""
     try:
-        stamp = datetime.fromisoformat(entry.get("modified") or "")
-    except (TypeError, ValueError):
+        parsed = datetime.fromisoformat(stamp)
+        return parsed if parsed.tzinfo is not None else parsed.astimezone()
+    except (TypeError, ValueError, OverflowError, OSError):
         return None
-    if stamp.tzinfo is None:
-        stamp = stamp.astimezone()
-    return (now - stamp).total_seconds() / 86400
+
+
+def _entry_age_days(entry: dict, now: datetime) -> float | None:
+    """Days since *entry* was last modified, or None when its stamp does not parse."""
+    stamp = parse_stamp(entry.get("modified"))
+    return None if stamp is None else (now - stamp).total_seconds() / 86400
 
 
 def audit_entries(vault: dict, now: datetime | None = None) -> dict[str, list[dict]]:
@@ -2843,7 +2847,10 @@ def _opener() -> "urllib.request.OpenerDirector":
             return super().redirect_request(req, fp, code, msg, headers, newurl)
 
     opener = urllib.request.OpenerDirector()
+    proxies = {scheme: proxy for scheme, proxy in urllib.request.getproxies().items()
+               if scheme == "https"}
     for handler in (
+        urllib.request.ProxyHandler(proxies),  # a tunnel: GitHub's certificate is still checked
         urllib.request.HTTPSHandler(context=_tls_context()),
         _HttpsOnlyRedirect(),
         urllib.request.UnknownHandler(),  # any other scheme -> URLError("unknown url type")
@@ -3077,9 +3084,10 @@ def _relaunch_command(binary: str, pid: int) -> list:
 
 def _windows_helper_env() -> dict:
     """The Windows helper's environment, which Start-Process passes on to the relaunched .exe
-    (ROLO-0042 INV-8). Only the bootloader reset flag is added: the LD_* fix-ups in
-    _relaunch_env are POSIX-only."""
-    env = dict(os.environ)
+    (ROLO-0042 INV-8). The bootloader reset flag is added: the LD_* fix-ups in _relaunch_env are
+    POSIX-only. PSModulePath goes: from PowerShell 7 it points Windows PowerShell at modules it
+    cannot load, Get-FileHash's among them."""
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
     env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
     return env
 
@@ -3572,6 +3580,9 @@ class UnlockDialog(Gtk.Window):
             new_btn.connect("clicked", self._on_start_new)
             self.recover_box.append(new_btn)
         self.recover_box.set_visible(is_new)
+        # Off while a password is tried: these replace the vault that is being opened.
+        self.btn.connect("notify::sensitive", lambda btn, _pspec: self.recover_box.set_sensitive(
+            btn.get_sensitive()))
         vbox.append(self.recover_box)
 
         clamp.set_child(vbox)
@@ -3579,7 +3590,8 @@ class UnlockDialog(Gtk.Window):
         self.set_child(outer)
 
     def _on_key_pressed(self, controller, keyval, keycode, state):
-        if keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
+        if (keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter)
+                and not isinstance(self.get_focus(), Gtk.Button)):
             self._on_activate()
             return True
         return False
@@ -4283,7 +4295,7 @@ class MainWindow(Adw.ApplicationWindow):
         # ROLO-0026: reopen on the entry that was open last time. Only its random id is kept in
         # .rolodex.conf -- no name or field -- and an id this vault does not hold is ignored.
         last = conf.get(LAST_ENTRY_KEY)
-        self._refresh_list(select_id=last if last in self.vault["entries"] else None)
+        self._refresh_list(select_id=last if isinstance(last, str) else None)
 
         # Auto-lock on idle (ROLO-0002): any pointer motion or key press resets the activity
         # clock; a periodic check locks the vault once the idle timeout is exceeded.
@@ -4353,6 +4365,9 @@ class MainWindow(Adw.ApplicationWindow):
             except OSError as exc:
                 self._toast(_("Automatic backup failed: {error}").format(error=exc))
             self._last_auto_backup = time.monotonic()
+        # Again: the copies above can take seconds on a synced or network folder.
+        if vault_fingerprint(self.vault_path) != self._disk_fingerprint:
+            raise VaultChangedError(self.vault_path)
         save_vault_with_key(vault, key, salt, self.vault_path)
         self._disk_fingerprint = vault_fingerprint(self.vault_path)
         self._disk_version = VAULT_VERSION
@@ -4383,7 +4398,12 @@ class MainWindow(Adw.ApplicationWindow):
         if self.vault is None:
             return  # locked while the dialog was open
         if response == "overwrite":
-            self._disk_fingerprint = vault_fingerprint(self.vault_path)
+            try:
+                self._disk_fingerprint = vault_fingerprint(self.vault_path)
+            except OSError as exc:
+                self._show_message(_("Could Not Save"), _(
+                    "The vault was not written to disk: {error}").format(error=exc))
+                return
             # The file about to be replaced is someone else's change: always copy it first.
             self._last_auto_backup = None
             if self._save():
@@ -4653,6 +4673,10 @@ class MainWindow(Adw.ApplicationWindow):
             else:
                 self._collapsed_categories.add(cat)
             self._refresh_list()
+            for new_row in self.listbox:  # the rebuild destroyed the row that had the focus
+                if isinstance(new_row, CategoryHeaderRow) and new_row.category_name == cat:
+                    new_row.grab_focus()
+                    break
 
     # ------------------------------------------------------------------
     # Detail pane
@@ -4804,8 +4828,8 @@ class MainWindow(Adw.ApplicationWindow):
 
         # Timestamps
         ts_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_top=16)
-        created = entry.get("created", "")[:19].replace("T", " ")
-        modified = entry.get("modified", "")[:19].replace("T", " ")
+        created = str(entry.get("created") or "")[:19].replace("T", " ")
+        modified = str(entry.get("modified") or "")[:19].replace("T", " ")
         ts_created = Gtk.Label(label=_("Created: {date}").format(date=created), xalign=0)
         ts_created.add_css_class("timestamp")
         ts_modified = Gtk.Label(label=_("Modified: {date}").format(date=modified), xalign=0)
@@ -5335,7 +5359,8 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _on_preferences(self, *_args):
         themes = getattr(self.get_application(), "themes", None)
-        if themes is not None:
+        # Ctrl+comma works behind a dialog too, and a second copy would leave the first one stale.
+        if themes is not None and self.get_visible_dialog() is None:
             PreferencesDialog(themes, self).present(self)
 
     def set_idle_lock_seconds(self, seconds: int) -> bool:
@@ -5740,7 +5765,7 @@ class MainWindow(Adw.ApplicationWindow):
         path, seen = self._import_source
         body = _("“{filename}” is not protected: anyone who can open it can read the passwords in "
                  "it. To check your imported entries first, choose Cancel and delete the file "
-                 "yourself later.").format(filename=os.path.basename(path))
+                 "yourself later.").format(filename=GLib.filename_display_basename(path))
         if left_out:
             body += "\n\n" + ngettext("{n} entry in it was not imported.",
                                       "{n} entries in it were not imported.",
@@ -5761,7 +5786,8 @@ class MainWindow(Adw.ApplicationWindow):
             if vault_fingerprint(path) == seen:
                 os.remove(path)
             else:
-                problem = _("It has changed since it was imported.")
+                problem = (_("It has changed since it was imported.") if os.path.exists(path)
+                           else _("It is no longer there."))
         except OSError as exc:
             problem = exc.strerror or str(exc)
         if problem:
@@ -5790,7 +5816,7 @@ class MainWindow(Adw.ApplicationWindow):
             gfile = chooser.save_finish(result)
         except GLib.Error:
             return
-        filepath = self._local_path(gfile)
+        filepath = self._path_to_write(gfile)
         if not filepath:
             return
         # write_private_file rather than copy2 + chmod: copyfile creates the destination through
@@ -5921,7 +5947,7 @@ class MainWindow(Adw.ApplicationWindow):
             gfile = chooser.save_finish(result)
         except GLib.Error:
             return None
-        return self._local_path(gfile) if self.vault is not None else None
+        return self._path_to_write(gfile) if self.vault is not None else None
 
     def _local_path(self, gfile) -> str | None:
         """The file's path, or None after saying that Tinbox cannot reach it: a phone or a
@@ -5930,6 +5956,16 @@ class MainWindow(Adw.ApplicationWindow):
         if not path:
             self._show_message(_("Choose Another Folder"), _(
                 "Tinbox can only use a folder on this computer. Nothing was read or written."))
+        return path
+
+    def _path_to_write(self, gfile) -> str | None:
+        """_local_path, or None after refusing the vault in use: an export would replace it
+        with plain text."""
+        path = self._local_path(gfile)
+        if path and os.path.realpath(path) == os.path.realpath(self.vault_path):
+            self._show_message(_("Choose Another File"),
+                               _("That file is the vault you have open. Nothing was written."))
+            return None
         return path
 
     def _write_export(self, filepath, content, count):
@@ -5956,13 +5992,13 @@ class MainWindow(Adw.ApplicationWindow):
         for eid, entry in entries:
             lines.append(entry["name"])
             if entry.get("category"):
-                lines.append(f"  Category: {entry['category']}")
+                lines.append(f"  {_('Category')}: {entry['category']}")
             max_label = max((len(f["label"]) for f in entry["fields"]), default=0)
             for field in entry["fields"]:
                 label = field["label"].ljust(max_label)
                 lines.append(f"  {label}  {field['value']}")
             if entry.get("notes"):
-                lines.append(f"  Notes: {entry['notes']}")
+                lines.append(f"  {_('Notes')}: {entry['notes']}")
             lines.append("")
 
         self._write_export(filepath, "\n".join(lines), len(entries))
@@ -6067,7 +6103,7 @@ class MainWindow(Adw.ApplicationWindow):
         if not entry:
             return
         popover = self._category_menu(
-            entry_row, entry.get("category", ""),
+            entry_row, entry_category(self.vault, entry),
             lambda cat: self._move_entry_to_category(entry_row.entry_id, cat),
             actions=[(_("Unpin") if entry["pinned"] else _("Pin to top"), self._toggle_pin),
                      (_("Duplicate"), self._duplicate)])
@@ -6122,12 +6158,15 @@ class MainWindow(Adw.ApplicationWindow):
                 on_pick(cat)
             return handler
 
+        places = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        vbox.append(Gtk.ScrolledWindow(child=places, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                       propagate_natural_height=True, max_content_height=400))
         for cat, label in [("", _("Uncategorised"))] + [(c, c) for c in self.vault["categories"]]:
             if cat != current_cat:
                 btn = Gtk.Button(label=label)
                 btn.add_css_class("flat")
                 btn.connect("clicked", make_handler(cat))
-                vbox.append(btn)
+                places.append(btn)
         return popover
 
     # ------------------------------------------------------------------
@@ -6196,8 +6235,9 @@ class FieldRow(Gtk.ListBoxRow):
         controls.append(self.peek_btn)
 
         # Latches once the user toggles "Hide" by hand, after which the label no longer drives
-        # sensitivity (see on_label_changed).
-        self._sens_user_set = False
+        # sensitivity (see on_label_changed). A stored choice the label does not imply was made
+        # by hand too.
+        self._sens_user_set = sensitive is not None and sensitive != is_sensitive_label(label)
 
         if sensitive is None:
             sensitive = is_sensitive_label(label)
@@ -6792,7 +6832,9 @@ class AddEditDialog(Adw.Dialog):
                 })
 
         buf = self.notes_view.get_buffer()
-        notes = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False).strip()
+        notes = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False)
+        if not notes.strip():
+            notes = ""
 
         # Extract category selection
         category = ""
@@ -7083,6 +7125,8 @@ class ChangePasswordDialog(Adw.Dialog):
             self.status.set_visible(True)
             return
 
+        for row in (self.current_pw, self.new_pw, self.confirm_pw):
+            row.set_text("")
         self.main_win._finish_change_password(new)
         self.close()
 
@@ -7210,9 +7254,11 @@ class CheckBackupDialog(RestorePasswordDialog):
         n = len(vault["entries"])
         text = ngettext("This backup opens. It holds {n} entry.",
                         "This backup opens. It holds {n} entries.", n).format(n=n)
-        newest = max((str(e.get("modified", "")) for e in vault["entries"].values()), default="")
-        if newest:
-            text += "\n" + _("An entry in it was last edited on {date}.").format(date=newest[:10])
+        stamps = [parse_stamp(e.get("modified")) for e in vault["entries"].values()]
+        newest = max((s for s in stamps if s is not None), default=None)
+        if newest is not None:
+            text += "\n" + _("An entry in it was last edited on {date}.").format(
+                date=newest.date().isoformat())
         self._unlock_btn.set_label(self.ACTION)  # the check is done, so this stays insensitive
         self.pw_entry.set_sensitive(False)
         self.status.remove_css_class("error")
@@ -7408,7 +7454,7 @@ class ManageCategoriesDialog(Adw.Dialog):
         dialog.set_default_response("rename")
         dialog.set_close_response("cancel")
 
-        entry = Gtk.Entry(text=row.cat_name)
+        entry = Gtk.Entry(text=row.cat_name, activates_default=True)
         entry.set_margin_start(24)
         entry.set_margin_end(24)
         dialog.set_extra_child(entry)
@@ -7951,8 +7997,12 @@ class RecycleBinDialog(Adw.Dialog):
             return
         listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         listbox.add_css_class("boxed-list")
-        newest_first = sorted(trash.items(), key=lambda kv: str(kv[1].get("deleted") or ""),
-                              reverse=True)
+
+        def when_deleted(item):
+            stamp = parse_stamp(item[1].get("deleted"))
+            return stamp.timestamp() if stamp is not None else 0.0
+
+        newest_first = sorted(trash.items(), key=when_deleted, reverse=True)
         for eid, entry in newest_first:
             # str(): a hand-edited vault can hold anything here, and one bad entry must not stop
             # the bin opening, which would strand every other entry in it.

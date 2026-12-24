@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:51+0200\n"
+"POT-Creation-Date: 2026-12-24 02:17+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -945,6 +945,10 @@ msgid "It has changed since it was imported."
 msgstr "它在导入后已被更改。"
 
 #: rolodex.py
+msgid "It is no longer there."
+msgstr "它已不在原处。"
+
+#: rolodex.py
 msgid "The File Was Not Deleted"
 msgstr "文件未删除"
 
@@ -1059,6 +1063,14 @@ msgid ""
 msgstr "Tinbox 只能使用本计算机上的文件夹。未读取或写入任何内容。"
 
 #: rolodex.py
+msgid "Choose Another File"
+msgstr "请选择其他文件"
+
+#: rolodex.py
+msgid "That file is the vault you have open. Nothing was written."
+msgstr "该文件是您当前打开的保险库。未写入任何内容。"
+
+#: rolodex.py
 msgid "Export Error"
 msgstr "导出错误"
 
@@ -1067,6 +1079,10 @@ msgstr "导出错误"
 msgid "Exported {n} entry"
 msgid_plural "Exported {n} entries"
 msgstr[0] "已导出 {n} 个条目"
+
+#: rolodex.py
+msgid "Category"
+msgstr "分类"
 
 #: rolodex.py
 msgid "Password Not Changed"
@@ -1269,10 +1285,6 @@ msgstr "系统 / 服务名称"
 #: rolodex.py
 msgid "Template"
 msgstr "模板"
-
-#: rolodex.py
-msgid "Category"
-msgstr "分类"
 
 #: rolodex.py
 msgid "(None)"

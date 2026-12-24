@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 00:51+0200\n"
+"POT-Creation-Date: 2026-12-24 02:17+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -946,6 +946,10 @@ msgid "It has changed since it was imported."
 msgstr ""
 
 #: rolodex.py
+msgid "It is no longer there."
+msgstr ""
+
+#: rolodex.py
 msgid "The File Was Not Deleted"
 msgstr ""
 
@@ -1056,6 +1060,14 @@ msgid ""
 msgstr ""
 
 #: rolodex.py
+msgid "Choose Another File"
+msgstr ""
+
+#: rolodex.py
+msgid "That file is the vault you have open. Nothing was written."
+msgstr ""
+
+#: rolodex.py
 msgid "Export Error"
 msgstr ""
 
@@ -1065,6 +1077,10 @@ msgid "Exported {n} entry"
 msgid_plural "Exported {n} entries"
 msgstr[0] ""
 msgstr[1] ""
+
+#: rolodex.py
+msgid "Category"
+msgstr ""
 
 #: rolodex.py
 msgid "Password Not Changed"
@@ -1264,10 +1280,6 @@ msgstr ""
 
 #: rolodex.py
 msgid "Template"
-msgstr ""
-
-#: rolodex.py
-msgid "Category"
 msgstr ""
 
 #: rolodex.py

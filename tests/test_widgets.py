@@ -1121,8 +1121,7 @@ def test_ROLO0025_bulk_move_files_every_selected_entry_and_saves(app, tmp_path, 
     assert {on_disk["entries"][e]["category"] for e in ids} == {"Games"}
     # The menu offers Uncategorised and every category when moving a mixed selection.
     menu = win._category_menu(win.bulk_move_btn, None, lambda _c: None)
-    labels = [b.get_label() for b in menu.get_child() if hasattr(b, "get_label")
-              and isinstance(b, rolodex.Gtk.Button)]
+    labels = [w.get_label() for w in _walk(menu.get_child()) if isinstance(w, rolodex.Gtk.Button)]
     assert labels == ["Uncategorised", "Games"]
     menu.unparent()
 
@@ -2902,3 +2901,112 @@ def test_ROLO0157_a_vault_with_bad_contents_offers_a_way_out(app, tmp_path, vaul
     dlg = rolodex.UnlockDialog(app, path, is_new=False)
     dlg._unlock_ok(vault, b"s" * 16, PW, b"k")
     assert dlg.recover_box.get_visible() is offered
+
+
+# --- Low findings of the code review (ROLO-0158) -------------------------------------------
+
+
+def test_ROLO0158_a_change_during_the_backup_copy_is_not_overwritten(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+
+    def slow_backup(path):
+        with open(path, "ab") as fp:
+            fp.write(b"synced")
+    monkeypatch.setattr(rolodex, "auto_backup", slow_backup)
+    with pytest.raises(rolodex.VaultChangedError):
+        win._write_vault(win.vault, win._key, win.salt, backup_first=True)
+    with open(win.vault_path, "rb") as fp:
+        assert fp.read().endswith(b"synced")
+
+
+def test_ROLO0158_overwrite_on_a_lost_drive_says_so(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    said = []
+    monkeypatch.setattr(win, "_show_message", lambda title, _body: said.append(title))
+
+    def lost(_path):
+        raise OSError("gone")
+    monkeypatch.setattr(rolodex, "vault_fingerprint", lost)
+    win._on_changed_vault_response(None, "overwrite")
+    assert said == ["Could Not Save"]
+
+
+def test_ROLO0158_the_open_vault_is_not_a_place_to_write_to(app, tmp_path, monkeypatch):
+    from gi.repository import Gio
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    said = []
+    monkeypatch.setattr(win, "_show_message", lambda title, _body: said.append(title))
+    assert win._path_to_write(Gio.File.new_for_path(win.vault_path)) is None
+    other = str(tmp_path / "other")
+    assert win._path_to_write(Gio.File.new_for_path(other)) == other
+    assert said == ["Choose Another File"]
+
+
+def test_ROLO0158_the_unlock_screen_waits_for_the_password_check(app, tmp_path):
+    from gi.repository import Gdk, Gtk
+    dlg = rolodex.UnlockDialog(app, str(tmp_path / "v.vault"), is_new=True)
+    dlg.btn.set_sensitive(False)
+    assert not dlg.recover_box.get_sensitive()
+    dlg.btn.set_sensitive(True)
+    assert dlg.recover_box.get_sensitive()
+    dlg.get_focus = lambda: Gtk.Button()
+    assert dlg._on_key_pressed(None, Gdk.KEY_Return, 0, 0) is False
+
+
+def test_ROLO0158_a_password_change_clears_the_boxes(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    changed = []
+    monkeypatch.setattr(win, "_finish_change_password", changed.append)
+    dlg = rolodex.ChangePasswordDialog(win)
+    dlg.current_pw.set_text(PW)
+    dlg.new_pw.set_text("another long one")
+    dlg.confirm_pw.set_text("another long one")
+    dlg._on_save(None)
+    assert changed == ["another long one"]
+    assert [r.get_text() for r in (dlg.current_pw, dlg.new_pw, dlg.confirm_pw)] == ["", "", ""]
+
+
+def test_ROLO0158_notes_are_kept_as_typed(app):
+    win = FakeMainWindow()
+    dlg = rolodex.AddEditDialog(win, "Add Entry")
+    dlg.name_entry.set_text("A")
+    dlg.notes_view.get_buffer().set_text("  indented\n")
+    dlg._on_save(None)
+    assert win.added[2] == "  indented\n"
+
+
+def test_ROLO0158_hide_turned_off_by_hand_stays_off(app):
+    entry = {"name": "A", "category": "", "notes": "", "expires": "", "tags": [],
+             "fields": [{"label": "Password hint", "value": "the dog", "sensitive": False}]}
+    dlg = rolodex.AddEditDialog(FakeMainWindow(), "Edit", entry_id="id1", entry=entry)
+    row = dlg._get_field_rows()[-1]
+    row.label_entry.set_text("Password hint 2")
+    assert not row.sens_check.get_active()
+
+
+def test_ROLO0158_a_folded_category_keeps_the_focus(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, ["Games"])
+    win.present()
+    row = next(r for r in win.listbox if isinstance(r, rolodex.CategoryHeaderRow))
+    win._on_row_activated(win.listbox, row)
+    focus = win.get_focus()
+    assert isinstance(focus, rolodex.CategoryHeaderRow) and focus.category_name == "Games"
+    win.destroy()
+
+
+def test_ROLO0158_the_newest_deletion_is_first_across_time_zones(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    fields = {"fields": [], "notes": "", "category": ""}
+    win.vault["trash"] = {
+        "a": {**fields, "name": "Older", "deleted": "2026-10-25T02:50:00+02:00"},
+        "b": {**fields, "name": "Newer", "deleted": "2026-10-25T02:10:00+01:00"}}
+    rows = list(rolodex.RecycleBinDialog(win).box.get_first_child())
+    assert [r.get_title() for r in rows] == ["Newer", "Older"]
+
+
+def test_ROLO0158_a_stamp_that_is_not_text_does_not_blank_the_entry(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    eid = next(iter(win.vault["entries"]))
+    win.vault["entries"][eid].update(created=None, modified=5)
+    win._show_detail(eid)
+    assert win.detail_stack.get_visible_child_name() == "detail"
