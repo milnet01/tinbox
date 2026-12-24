@@ -130,6 +130,14 @@ ROLO-0115. `auto_backup` copies the vault file; `MainWindow._write_vault` decide
   `test_ROLO0136_a_good_backup_is_reported_and_not_touched`,
   `test_ROLO0136_a_backup_that_cannot_be_restored_fails_the_check`.
 
+## Emergency sheet
+
+- **INV-26** *Emergency sheet* writes an HTML page through `write_private_file` and opens it in the
+  browser to be printed (ROLO-0135). It holds the vault's and the automatic copies' places, the
+  computer's name and how to open the vault: nothing out of the vault, and never the master
+  password. Tests: `test_ROLO0135_the_sheet_says_where_the_vault_is_and_leaves_the_password_blank`,
+  `test_ROLO0135_the_sheet_is_saved_and_opened_and_holds_no_secret`.
+
 ## Plaintext export
 
 - **INV-14** Export requires confirmation because it writes **unencrypted** data, and says

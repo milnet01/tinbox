@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:17+0200\n"
+"POT-Creation-Date: 2026-12-24 02:32+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -141,6 +141,85 @@ msgid "Choose at most one column as the Notes."
 msgstr "「メモ」にできる列は 1 つまでです。"
 
 #: rolodex.py
+msgid "On this computer: start Tinbox and type the master password."
+msgstr "このコンピューターの場合: Tinbox を起動し、マスターパスワードを入力します。"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"On another computer: copy the vault file, or the newest backup, onto it. Get "
+"Tinbox from {address}. When it first starts, choose “{button}” and pick the "
+"copied file."
+msgstr "別のコンピューターの場合: 保管庫ファイルか最新のバックアップをコピーします。{address} から Tinbox を入手します。初回起動時に「{button}」を選び、コピーしたファイルを選択します。"
+
+#: rolodex.py
+msgid "Use an Existing Vault File…"
+msgstr "既存の保管庫ファイルを使う…"
+
+#: rolodex.py
+msgid ""
+"Capital letters, spaces and the keyboard language all count in the master "
+"password."
+msgstr "マスターパスワードでは、大文字と小文字、空白、キーボードの言語がすべて区別されます。"
+
+#: rolodex.py
+msgid "This computer"
+msgstr "このコンピューター"
+
+#: rolodex.py
+msgid "Vault file"
+msgstr "保管庫ファイル"
+
+#: rolodex.py
+msgid "Automatic copies"
+msgstr "自動コピー"
+
+#: rolodex.py
+msgid "Your own backups"
+msgstr "自分で作成したバックアップ"
+
+#: rolodex.py
+msgid "Tinbox Emergency Sheet"
+msgstr "Tinbox 緊急時シート"
+
+#: rolodex.py
+msgid ""
+"Tinbox keeps passwords in one encrypted file, the vault. This page tells "
+"you, or someone you trust, how to open it."
+msgstr "Tinbox は、パスワードを 1 つの暗号化ファイル（保管庫）に保存します。このページでは、あなたや信頼できる人が保管庫を開く方法を説明します。"
+
+#: rolodex.py
+msgid ""
+"With the master password written on it, this page opens everything. Keep it "
+"locked away, not beside the computer."
+msgstr "マスターパスワードを書き込むと、このページですべてを開けるようになります。コンピューターのそばではなく、鍵のかかる場所に保管してください。"
+
+#: rolodex.py
+msgid "Master password"
+msgstr "マスターパスワード"
+
+#: rolodex.py
+msgid "Write it here by hand. Tinbox never prints or saves it."
+msgstr "ここに手書きしてください。Tinbox が印刷したり保存したりすることはありません。"
+
+#: rolodex.py
+msgid "Nobody can recover a forgotten master password."
+msgstr "忘れたマスターパスワードは誰にも復元できません。"
+
+#: rolodex.py
+msgid "Where it is"
+msgstr "保管場所"
+
+#: rolodex.py
+msgid "How to open it"
+msgstr "開く方法"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Made on {date}"
+msgstr "作成日: {date}"
+
+#: rolodex.py
 msgid "Never"
 msgstr "しない"
 
@@ -265,10 +344,6 @@ msgid "Create a master password to encrypt your vault."
 msgstr "保管庫を暗号化するためのマスターパスワードを作成してください。"
 
 #: rolodex.py
-msgid "Master password"
-msgstr "マスターパスワード"
-
-#: rolodex.py
 msgid "Confirm password"
 msgstr "パスワードの確認"
 
@@ -279,10 +354,6 @@ msgstr "保管庫を作成"
 #: rolodex.py
 msgid "Unlock"
 msgstr "ロック解除"
-
-#: rolodex.py
-msgid "Use an Existing Vault File…"
-msgstr "既存の保管庫ファイルを使う…"
 
 #: rolodex.py
 msgid "Restore from Backup…"
@@ -434,6 +505,10 @@ msgstr "バックアップを確認..."
 #: rolodex.py
 msgid "Restore vault from backup..."
 msgstr "バックアップから保管庫を復元..."
+
+#: rolodex.py
+msgid "Emergency sheet..."
+msgstr "緊急時シート..."
 
 #: rolodex.py
 msgid "Export (decrypted plaintext)..."
@@ -1044,6 +1119,22 @@ msgstr "不要になったらファイルを削除してください。"
 #: rolodex.py
 msgid "Export"
 msgstr "エクスポート"
+
+#: rolodex.py
+msgid "Save the emergency sheet, then print it"
+msgstr "緊急時シートを保存してから印刷"
+
+#: rolodex.py
+msgid "The Sheet Was Not Saved"
+msgstr "シートは保存されませんでした"
+
+#: rolodex.py
+msgid "Print the sheet from the browser that opens"
+msgstr "開いたブラウザーからシートを印刷してください"
+
+#: rolodex.py
+msgid "The sheet is saved, but it could not be opened"
+msgstr "シートは保存されましたが、開けませんでした"
 
 #: rolodex.py
 #, python-brace-format

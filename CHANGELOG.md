@@ -11,6 +11,11 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Added
 
+- **An emergency sheet to print.** (ROLO-0135)
+  It says where your vault and its copies are and how to open them, for you or someone you trust.
+  There is a blank line to write your master password on by hand. Tinbox never fills that in.
+  It is in the main menu.
+
 - **Expiry dates, with a warning.** (ROLO-0120)
   Give an entry an expiry date. From 30 days before, a line above your list says so, and
   *Password health* lists what is running out.

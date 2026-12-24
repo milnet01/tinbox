@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:17+0200\n"
+"POT-Creation-Date: 2026-12-24 02:32+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -134,6 +134,85 @@ msgstr "اختر عمودًا واحدًا على الأكثر للفئة."
 #: rolodex.py
 msgid "Choose at most one column as the Notes."
 msgstr "اختر عمودًا واحدًا على الأكثر للملاحظات."
+
+#: rolodex.py
+msgid "On this computer: start Tinbox and type the master password."
+msgstr "على هذا الحاسوب: شغّل Tinbox واكتب كلمة المرور الرئيسية."
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"On another computer: copy the vault file, or the newest backup, onto it. Get "
+"Tinbox from {address}. When it first starts, choose “{button}” and pick the "
+"copied file."
+msgstr "على حاسوب آخر: انسخ إليه ملف الخزنة أو أحدث نسخة احتياطية. نزّل Tinbox من {address}. عند تشغيله لأول مرة، اختر «{button}» ثم حدّد الملف المنسوخ."
+
+#: rolodex.py
+msgid "Use an Existing Vault File…"
+msgstr "استخدام ملف خزنة موجود…"
+
+#: rolodex.py
+msgid ""
+"Capital letters, spaces and the keyboard language all count in the master "
+"password."
+msgstr "الأحرف الكبيرة والمسافات ولغة لوحة المفاتيح كلها مهمة في كلمة المرور الرئيسية."
+
+#: rolodex.py
+msgid "This computer"
+msgstr "هذا الحاسوب"
+
+#: rolodex.py
+msgid "Vault file"
+msgstr "ملف الخزنة"
+
+#: rolodex.py
+msgid "Automatic copies"
+msgstr "النسخ التلقائية"
+
+#: rolodex.py
+msgid "Your own backups"
+msgstr "نسخك الاحتياطية الخاصة"
+
+#: rolodex.py
+msgid "Tinbox Emergency Sheet"
+msgstr "ورقة الطوارئ لـ Tinbox"
+
+#: rolodex.py
+msgid ""
+"Tinbox keeps passwords in one encrypted file, the vault. This page tells "
+"you, or someone you trust, how to open it."
+msgstr "يحفظ Tinbox كلمات المرور في ملف مشفّر واحد هو الخزنة. تشرح هذه الصفحة لك، أو لشخص تثق به، كيفية فتحها."
+
+#: rolodex.py
+msgid ""
+"With the master password written on it, this page opens everything. Keep it "
+"locked away, not beside the computer."
+msgstr "عند كتابة كلمة المرور الرئيسية عليها، تفتح هذه الصفحة كل شيء. احفظها في مكان مقفل، لا بجانب الحاسوب."
+
+#: rolodex.py
+msgid "Master password"
+msgstr "كلمة المرور الرئيسية"
+
+#: rolodex.py
+msgid "Write it here by hand. Tinbox never prints or saves it."
+msgstr "اكتبها هنا بخط اليد. لا يطبعها Tinbox ولا يحفظها أبدًا."
+
+#: rolodex.py
+msgid "Nobody can recover a forgotten master password."
+msgstr "لا يمكن لأحد استعادة كلمة مرور رئيسية منسية."
+
+#: rolodex.py
+msgid "Where it is"
+msgstr "مكانها"
+
+#: rolodex.py
+msgid "How to open it"
+msgstr "كيفية فتحها"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Made on {date}"
+msgstr "أُنشئت في {date}"
 
 #: rolodex.py
 msgid "Never"
@@ -270,10 +349,6 @@ msgid "Create a master password to encrypt your vault."
 msgstr "أنشئ كلمة مرور رئيسية لتشفير خزنتك."
 
 #: rolodex.py
-msgid "Master password"
-msgstr "كلمة المرور الرئيسية"
-
-#: rolodex.py
 msgid "Confirm password"
 msgstr "تأكيد كلمة المرور"
 
@@ -284,10 +359,6 @@ msgstr "إنشاء خزنة"
 #: rolodex.py
 msgid "Unlock"
 msgstr "فتح القفل"
-
-#: rolodex.py
-msgid "Use an Existing Vault File…"
-msgstr "استخدام ملف خزنة موجود…"
 
 #: rolodex.py
 msgid "Restore from Backup…"
@@ -447,6 +518,10 @@ msgstr "فحص نسخة احتياطية..."
 #: rolodex.py
 msgid "Restore vault from backup..."
 msgstr "استعادة الخزنة من نسخة احتياطية..."
+
+#: rolodex.py
+msgid "Emergency sheet..."
+msgstr "ورقة الطوارئ..."
 
 #: rolodex.py
 msgid "Export (decrypted plaintext)..."
@@ -1125,6 +1200,22 @@ msgstr "احذف الملف عندما لا تعود بحاجة إليه."
 #: rolodex.py
 msgid "Export"
 msgstr "تصدير"
+
+#: rolodex.py
+msgid "Save the emergency sheet, then print it"
+msgstr "احفظ ورقة الطوارئ ثم اطبعها"
+
+#: rolodex.py
+msgid "The Sheet Was Not Saved"
+msgstr "لم تُحفظ الورقة"
+
+#: rolodex.py
+msgid "Print the sheet from the browser that opens"
+msgstr "اطبع الورقة من المتصفح الذي سيُفتح"
+
+#: rolodex.py
+msgid "The sheet is saved, but it could not be opened"
+msgstr "حُفظت الورقة، لكن تعذّر فتحها"
 
 #: rolodex.py
 #, python-brace-format

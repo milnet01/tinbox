@@ -7,6 +7,7 @@ import csv
 import gettext
 import hashlib
 import hmac
+import html
 import io
 import json
 import math
@@ -1887,6 +1888,62 @@ def entries_from_mapping(header: list[str], rows: list[list[str]],
     """Rows of an unrecognised file -> parsed entries, by the user's choice per column."""
     targets = ["drop" if t == "skip" else t for t in mapping]
     return [_row_to_entry(targets, header, row) for row in rows]
+
+
+def emergency_sheet(vault_path: str, now: datetime) -> str:
+    """A web page to print, saying where the vault is and how to open it (ROLO-0135). It holds
+    nothing out of the vault, and the master password only as a line to write on by hand."""
+    import platform
+
+    download = f"https://github.com/{GITHUB_OWNER}/{GITHUB_REPO}/releases/latest"
+    steps = [
+        _("On this computer: start Tinbox and type the master password."),
+        _("On another computer: copy the vault file, or the newest backup, onto it. Get Tinbox "
+          "from {address}. When it first starts, choose “{button}” and pick the copied "
+          "file.").format(address=download, button=_("Use an Existing Vault File…")),
+        _("Capital letters, spaces and the keyboard language all count in the master password."),
+    ]
+    places = [(_("This computer"), platform.node()),
+              (_("Vault file"), os.path.abspath(vault_path)),
+              (_("Automatic copies"), _auto_backup_folder(vault_path)),
+              (_("Your own backups"), "")]
+
+    def cell(text: str) -> str:
+        return f'<td dir="ltr">{html.escape(text)}</td>' if text else '<td class="write"></td>'
+
+    # Isolated, or a right-to-left page shows the date back to front.
+    made_on = f"\N{LEFT-TO-RIGHT ISOLATE}{now.date().isoformat()}\N{POP DIRECTIONAL ISOLATE}"
+    title = html.escape(_("Tinbox Emergency Sheet"))
+    language = _translations.info().get("language", "en").replace("_", "-")
+    direction = "rtl" if catalog_is_rtl(_translations) else "ltr"
+    paragraphs = [
+        _("Tinbox keeps passwords in one encrypted file, the vault. This page tells you, or "
+          "someone you trust, how to open it."),
+        _("With the master password written on it, this page opens everything. Keep it locked "
+          "away, not beside the computer."),
+    ]
+    return "\n".join([
+        "<!DOCTYPE html>",
+        f'<html lang="{html.escape(language)}" dir="{direction}"><head><meta charset="utf-8">',
+        f"<title>{title}</title><style>",
+        "body { font: 14pt/1.5 sans-serif; max-width: 42em; margin: 2em auto; padding: 0 1em; }",
+        "table { border-collapse: collapse; width: 100%; }",
+        "th { text-align: start; vertical-align: top; padding: .5em 1em .5em 0; }",
+        "td { padding: .5em 0; overflow-wrap: anywhere; }",
+        ".write { border-bottom: 1px solid; height: 2.5em; }",
+        "</style></head><body>",
+        f"<h1>{title}</h1>",
+        *(f"<p>{html.escape(text)}</p>" for text in paragraphs),
+        f"<h2>{html.escape(_('Master password'))}</h2>",
+        f"<p>{html.escape(_('Write it here by hand. Tinbox never prints or saves it.'))}</p>",
+        '<div class="write"></div>',
+        f"<p>{html.escape(_('Nobody can recover a forgotten master password.'))}</p>",
+        f"<h2>{html.escape(_('Where it is'))}</h2><table>",
+        *(f"<tr><th>{html.escape(label)}</th>{cell(text)}</tr>" for label, text in places),
+        f"</table><h2>{html.escape(_('How to open it'))}</h2><ol>",
+        *(f"<li>{html.escape(text)}</li>" for text in steps),
+        f"</ol><p>{html.escape(_('Made on {date}').format(date=made_on))}</p>",
+        "</body></html>", ""])
 
 
 def export_csv(vault: dict) -> str:
@@ -4041,6 +4098,7 @@ class MainWindow(Adw.ApplicationWindow):
         menu.append(_("Backup vault..."), "win.backup")
         menu.append(_("Check a backup..."), "win.check-backup")
         menu.append(_("Restore vault from backup..."), "win.restore")
+        menu.append(_("Emergency sheet..."), "win.emergency-sheet")
         menu.append(_("Export (decrypted plaintext)..."), "win.export")
         menu.append(_("Export as CSV (decrypted)..."), "win.export-csv")
         menu.append(_("Change master password..."), "win.chpass")
@@ -4066,6 +4124,7 @@ class MainWindow(Adw.ApplicationWindow):
             ("backup", self._on_backup),
             ("check-backup", self._choose_backup),
             ("restore", self._on_restore),
+            ("emergency-sheet", self._on_emergency_sheet),
             ("export", self._on_export),
             ("export-csv", self._on_export_csv),
             ("chpass", self._on_change_password),
@@ -5330,8 +5389,9 @@ class MainWindow(Adw.ApplicationWindow):
         if saved:
             self._toast(_('Added "{name}"').format(name=self.vault["entries"][new_id]["name"]))
 
-    def _open_url(self, url):
-        """Hand *url*, which web_url() has passed, to the desktop's browser (ROLO-0131)."""
+    def _open_url(self, url, failed=_("Could not open the web address")):
+        """Hand *url* to the desktop's browser (ROLO-0131), saying *failed* if that fails. One
+        from an entry must have passed web_url()."""
         context = self.get_display().get_app_launch_context()
         if getattr(sys, "frozen", False):
             for var, value in env_without_bundle(os.environ, BUNDLE_DIR).items():
@@ -5344,7 +5404,7 @@ class MainWindow(Adw.ApplicationWindow):
             try:
                 Gio.AppInfo.launch_default_for_uri_finish(result)
             except GLib.Error:
-                self._toast(_("Could not open the web address"))
+                self._toast(failed)
         Gio.AppInfo.launch_default_for_uri_async(url, context, None, launched)
 
     def _show_shortcuts(self, *_args):
@@ -5918,6 +5978,25 @@ class MainWindow(Adw.ApplicationWindow):
                                   + "\n\n" + _("Delete the file once you no longer need it."),
                                   "export", _("Export"), self._on_export_confirmed,
                                   "txt", self._on_export_file_chosen)
+
+    def _on_emergency_sheet(self, *_args):
+        save_dialog = Gtk.FileDialog(title=_("Save the emergency sheet, then print it"),
+                                     initial_name="tinbox-emergency-sheet.html")
+        save_dialog.save(self, None, self._on_emergency_sheet_file_chosen)
+
+    def _on_emergency_sheet_file_chosen(self, chooser, result):
+        filepath = self._export_path(chooser, result)
+        if not filepath:
+            return
+        page = emergency_sheet(self.vault_path, datetime.now().astimezone())
+        try:
+            write_private_file(filepath, page.encode("utf-8"))
+        except OSError as exc:
+            self._show_message(_("The Sheet Was Not Saved"), str(exc))
+            return
+        self._toast(_("Print the sheet from the browser that opens"))
+        self._open_url(GLib.filename_to_uri(os.path.abspath(filepath)),
+                       _("The sheet is saved, but it could not be opened"))
 
     def _on_export_csv(self, *_args):
         if csv_export_exceeds_import_limits(self.vault):

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:17+0200\n"
+"POT-Creation-Date: 2026-12-24 02:32+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -136,6 +136,85 @@ msgid "Choose at most one column as the Notes."
 msgstr "最多只能选择一列作为备注。"
 
 #: rolodex.py
+msgid "On this computer: start Tinbox and type the master password."
+msgstr "在本计算机上：启动 Tinbox 并输入主密码。"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"On another computer: copy the vault file, or the newest backup, onto it. Get "
+"Tinbox from {address}. When it first starts, choose “{button}” and pick the "
+"copied file."
+msgstr "在另一台计算机上：将保险库文件或最新的备份复制过去。从 {address} 下载 Tinbox。首次启动时，选择“{button}”，然后选取复制的文件。"
+
+#: rolodex.py
+msgid "Use an Existing Vault File…"
+msgstr "使用现有保险库文件…"
+
+#: rolodex.py
+msgid ""
+"Capital letters, spaces and the keyboard language all count in the master "
+"password."
+msgstr "主密码区分大小写、空格和键盘语言。"
+
+#: rolodex.py
+msgid "This computer"
+msgstr "本计算机"
+
+#: rolodex.py
+msgid "Vault file"
+msgstr "保险库文件"
+
+#: rolodex.py
+msgid "Automatic copies"
+msgstr "自动副本"
+
+#: rolodex.py
+msgid "Your own backups"
+msgstr "您自己的备份"
+
+#: rolodex.py
+msgid "Tinbox Emergency Sheet"
+msgstr "Tinbox 应急表"
+
+#: rolodex.py
+msgid ""
+"Tinbox keeps passwords in one encrypted file, the vault. This page tells "
+"you, or someone you trust, how to open it."
+msgstr "Tinbox 将密码保存在一个加密文件（即保险库）中。本页说明您或您信任的人如何打开它。"
+
+#: rolodex.py
+msgid ""
+"With the master password written on it, this page opens everything. Keep it "
+"locked away, not beside the computer."
+msgstr "写上主密码后，凭本页即可打开所有内容。请将其锁好，不要放在计算机旁边。"
+
+#: rolodex.py
+msgid "Master password"
+msgstr "主密码"
+
+#: rolodex.py
+msgid "Write it here by hand. Tinbox never prints or saves it."
+msgstr "请在此处手写。Tinbox 绝不会打印或保存它。"
+
+#: rolodex.py
+msgid "Nobody can recover a forgotten master password."
+msgstr "忘记的主密码任何人都无法恢复。"
+
+#: rolodex.py
+msgid "Where it is"
+msgstr "存放位置"
+
+#: rolodex.py
+msgid "How to open it"
+msgstr "如何打开"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Made on {date}"
+msgstr "制作日期：{date}"
+
+#: rolodex.py
 msgid "Never"
 msgstr "从不"
 
@@ -260,10 +339,6 @@ msgid "Create a master password to encrypt your vault."
 msgstr "创建一个主密码来加密您的保险库。"
 
 #: rolodex.py
-msgid "Master password"
-msgstr "主密码"
-
-#: rolodex.py
 msgid "Confirm password"
 msgstr "确认密码"
 
@@ -274,10 +349,6 @@ msgstr "创建保险库"
 #: rolodex.py
 msgid "Unlock"
 msgstr "解锁"
-
-#: rolodex.py
-msgid "Use an Existing Vault File…"
-msgstr "使用现有保险库文件…"
 
 #: rolodex.py
 msgid "Restore from Backup…"
@@ -426,6 +497,10 @@ msgstr "检查备份..."
 #: rolodex.py
 msgid "Restore vault from backup..."
 msgstr "从备份恢复保险库..."
+
+#: rolodex.py
+msgid "Emergency sheet..."
+msgstr "应急表..."
 
 #: rolodex.py
 msgid "Export (decrypted plaintext)..."
@@ -1025,6 +1100,22 @@ msgstr "不再需要该文件时，请将其删除。"
 #: rolodex.py
 msgid "Export"
 msgstr "导出"
+
+#: rolodex.py
+msgid "Save the emergency sheet, then print it"
+msgstr "保存应急表，然后打印"
+
+#: rolodex.py
+msgid "The Sheet Was Not Saved"
+msgstr "应急表未保存"
+
+#: rolodex.py
+msgid "Print the sheet from the browser that opens"
+msgstr "请从打开的浏览器中打印应急表"
+
+#: rolodex.py
+msgid "The sheet is saved, but it could not be opened"
+msgstr "应急表已保存，但无法打开"
 
 #: rolodex.py
 #, python-brace-format

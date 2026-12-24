@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:17+0200\n"
+"POT-Creation-Date: 2026-12-24 02:32+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -137,6 +137,85 @@ msgid "Choose at most one column as the Notes."
 msgstr "יש לבחור לכל היותר עמודה אחת בתור ההערות."
 
 #: rolodex.py
+msgid "On this computer: start Tinbox and type the master password."
+msgstr "במחשב הזה: יש להפעיל את Tinbox ולהקליד את הסיסמה הראשית."
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"On another computer: copy the vault file, or the newest backup, onto it. Get "
+"Tinbox from {address}. When it first starts, choose “{button}” and pick the "
+"copied file."
+msgstr "במחשב אחר: יש להעתיק אליו את קובץ הכספת או את הגיבוי החדש ביותר. יש להוריד את Tinbox מ־{address}. בהפעלה הראשונה יש לבחור „{button}” ואז את הקובץ שהועתק."
+
+#: rolodex.py
+msgid "Use an Existing Vault File…"
+msgstr "שימוש בקובץ כספת קיים…"
+
+#: rolodex.py
+msgid ""
+"Capital letters, spaces and the keyboard language all count in the master "
+"password."
+msgstr "אותיות גדולות, רווחים ושפת המקלדת משנים בסיסמה הראשית."
+
+#: rolodex.py
+msgid "This computer"
+msgstr "המחשב הזה"
+
+#: rolodex.py
+msgid "Vault file"
+msgstr "קובץ הכספת"
+
+#: rolodex.py
+msgid "Automatic copies"
+msgstr "עותקים אוטומטיים"
+
+#: rolodex.py
+msgid "Your own backups"
+msgstr "הגיבויים שלך"
+
+#: rolodex.py
+msgid "Tinbox Emergency Sheet"
+msgstr "דף חירום של Tinbox"
+
+#: rolodex.py
+msgid ""
+"Tinbox keeps passwords in one encrypted file, the vault. This page tells "
+"you, or someone you trust, how to open it."
+msgstr "‏Tinbox שומר סיסמאות בקובץ מוצפן אחד, הכספת. הדף הזה מסביר לך, או לאדם שסומכים עליו, איך לפתוח אותה."
+
+#: rolodex.py
+msgid ""
+"With the master password written on it, this page opens everything. Keep it "
+"locked away, not beside the computer."
+msgstr "כשהסיסמה הראשית כתובה עליו, הדף הזה פותח הכול. יש לשמור אותו במקום נעול, לא ליד המחשב."
+
+#: rolodex.py
+msgid "Master password"
+msgstr "סיסמה ראשית"
+
+#: rolodex.py
+msgid "Write it here by hand. Tinbox never prints or saves it."
+msgstr "יש לכתוב אותה כאן ביד. Tinbox לעולם לא מדפיס או שומר אותה."
+
+#: rolodex.py
+msgid "Nobody can recover a forgotten master password."
+msgstr "איש אינו יכול לשחזר סיסמה ראשית שנשכחה."
+
+#: rolodex.py
+msgid "Where it is"
+msgstr "איפה היא נמצאת"
+
+#: rolodex.py
+msgid "How to open it"
+msgstr "איך פותחים אותה"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Made on {date}"
+msgstr "נוצר בתאריך {date}"
+
+#: rolodex.py
 msgid "Never"
 msgstr "אף פעם"
 
@@ -263,10 +342,6 @@ msgid "Create a master password to encrypt your vault."
 msgstr "יש ליצור סיסמה ראשית כדי להצפין את הכספת."
 
 #: rolodex.py
-msgid "Master password"
-msgstr "סיסמה ראשית"
-
-#: rolodex.py
 msgid "Confirm password"
 msgstr "אישור סיסמה"
 
@@ -277,10 +352,6 @@ msgstr "יצירת כספת"
 #: rolodex.py
 msgid "Unlock"
 msgstr "שחרור נעילה"
-
-#: rolodex.py
-msgid "Use an Existing Vault File…"
-msgstr "שימוש בקובץ כספת קיים…"
 
 #: rolodex.py
 msgid "Restore from Backup…"
@@ -432,6 +503,10 @@ msgstr "בדיקת גיבוי..."
 #: rolodex.py
 msgid "Restore vault from backup..."
 msgstr "שחזור הכספת מגיבוי..."
+
+#: rolodex.py
+msgid "Emergency sheet..."
+msgstr "דף חירום..."
 
 #: rolodex.py
 msgid "Export (decrypted plaintext)..."
@@ -1051,6 +1126,22 @@ msgstr "יש למחוק את הקובץ כשאין בו עוד צורך."
 #: rolodex.py
 msgid "Export"
 msgstr "ייצוא"
+
+#: rolodex.py
+msgid "Save the emergency sheet, then print it"
+msgstr "שמירת דף החירום ואז הדפסה"
+
+#: rolodex.py
+msgid "The Sheet Was Not Saved"
+msgstr "הדף לא נשמר"
+
+#: rolodex.py
+msgid "Print the sheet from the browser that opens"
+msgstr "יש להדפיס את הדף מהדפדפן שנפתח"
+
+#: rolodex.py
+msgid "The sheet is saved, but it could not be opened"
+msgstr "הדף נשמר, אך לא היה אפשר לפתוח אותו"
 
 #: rolodex.py
 #, python-brace-format

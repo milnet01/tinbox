@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:17+0200\n"
+"POT-Creation-Date: 2026-12-24 02:35+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -132,6 +132,85 @@ msgstr ""
 
 #: rolodex.py
 msgid "Choose at most one column as the Notes."
+msgstr ""
+
+#: rolodex.py
+msgid "On this computer: start Tinbox and type the master password."
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"On another computer: copy the vault file, or the newest backup, onto it. Get "
+"Tinbox from {address}. When it first starts, choose “{button}” and pick the "
+"copied file."
+msgstr ""
+
+#: rolodex.py
+msgid "Use an Existing Vault File…"
+msgstr ""
+
+#: rolodex.py
+msgid ""
+"Capital letters, spaces and the keyboard language all count in the master "
+"password."
+msgstr ""
+
+#: rolodex.py
+msgid "This computer"
+msgstr ""
+
+#: rolodex.py
+msgid "Vault file"
+msgstr ""
+
+#: rolodex.py
+msgid "Automatic copies"
+msgstr ""
+
+#: rolodex.py
+msgid "Your own backups"
+msgstr ""
+
+#: rolodex.py
+msgid "Tinbox Emergency Sheet"
+msgstr ""
+
+#: rolodex.py
+msgid ""
+"Tinbox keeps passwords in one encrypted file, the vault. This page tells "
+"you, or someone you trust, how to open it."
+msgstr ""
+
+#: rolodex.py
+msgid ""
+"With the master password written on it, this page opens everything. Keep it "
+"locked away, not beside the computer."
+msgstr ""
+
+#: rolodex.py
+msgid "Master password"
+msgstr ""
+
+#: rolodex.py
+msgid "Write it here by hand. Tinbox never prints or saves it."
+msgstr ""
+
+#: rolodex.py
+msgid "Nobody can recover a forgotten master password."
+msgstr ""
+
+#: rolodex.py
+msgid "Where it is"
+msgstr ""
+
+#: rolodex.py
+msgid "How to open it"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Made on {date}"
 msgstr ""
 
 #: rolodex.py
@@ -261,10 +340,6 @@ msgid "Create a master password to encrypt your vault."
 msgstr ""
 
 #: rolodex.py
-msgid "Master password"
-msgstr ""
-
-#: rolodex.py
 msgid "Confirm password"
 msgstr ""
 
@@ -274,10 +349,6 @@ msgstr ""
 
 #: rolodex.py
 msgid "Unlock"
-msgstr ""
-
-#: rolodex.py
-msgid "Use an Existing Vault File…"
 msgstr ""
 
 #: rolodex.py
@@ -426,6 +497,10 @@ msgstr ""
 
 #: rolodex.py
 msgid "Restore vault from backup..."
+msgstr ""
+
+#: rolodex.py
+msgid "Emergency sheet..."
 msgstr ""
 
 #: rolodex.py
@@ -1026,6 +1101,22 @@ msgstr ""
 
 #: rolodex.py
 msgid "Export"
+msgstr ""
+
+#: rolodex.py
+msgid "Save the emergency sheet, then print it"
+msgstr ""
+
+#: rolodex.py
+msgid "The Sheet Was Not Saved"
+msgstr ""
+
+#: rolodex.py
+msgid "Print the sheet from the browser that opens"
+msgstr ""
+
+#: rolodex.py
+msgid "The sheet is saved, but it could not be opened"
 msgstr ""
 
 #: rolodex.py

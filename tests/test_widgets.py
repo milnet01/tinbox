@@ -3010,3 +3010,23 @@ def test_ROLO0158_a_stamp_that_is_not_text_does_not_blank_the_entry(app, tmp_pat
     win.vault["entries"][eid].update(created=None, modified=5)
     win._show_detail(eid)
     assert win.detail_stack.get_visible_child_name() == "detail"
+
+
+def test_ROLO0135_the_sheet_is_saved_and_opened_and_holds_no_secret(app, tmp_path, monkeypatch):
+    from gi.repository import Gio
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    rolodex.add_entry(win.vault, "Secret bank", [
+        {"label": "Password", "value": "hunter-two", "sensitive": True}])
+    opened = []
+    monkeypatch.setattr(win, "_open_url", lambda url, _failed: opened.append(url))
+    target = tmp_path / "my sheet.html"
+
+    class Chooser:
+        def save_finish(self, _result):
+            return Gio.File.new_for_path(str(target))
+    win._on_emergency_sheet_file_chosen(Chooser(), None)
+    page = target.read_text(encoding="utf-8")
+    assert win.vault_path in page
+    assert not any(secret in page for secret in (PW, "Secret bank", "hunter-two", "Steam"))
+    assert opened == [target.as_uri()]
+    assert win.lookup_action("emergency-sheet") is not None

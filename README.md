@@ -108,6 +108,7 @@ characters). This one password protects everything.
 > it's the only key to your data. If you lose it, the data is gone for good. Make a backup you
 > can restore from (menu → *Backup vault…*) and keep your master password somewhere safe.
 > *Check a backup…* tells you whether a backup opens, without changing your vault.
+> *Emergency sheet…* makes a page to print, with a line to write the master password on by hand.
 
 ## Importing a list
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:17+0200\n"
+"POT-Creation-Date: 2026-12-24 02:32+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -140,6 +140,85 @@ msgid "Choose at most one column as the Notes."
 msgstr "Choisissez au plus une colonne comme Notes."
 
 #: rolodex.py
+msgid "On this computer: start Tinbox and type the master password."
+msgstr "Sur cet ordinateur : lancez Tinbox et saisissez le mot de passe principal."
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"On another computer: copy the vault file, or the newest backup, onto it. Get "
+"Tinbox from {address}. When it first starts, choose “{button}” and pick the "
+"copied file."
+msgstr "Sur un autre ordinateur : copiez-y le fichier du coffre ou la sauvegarde la plus récente. Téléchargez Tinbox depuis {address}. Au premier lancement, choisissez « {button} » puis le fichier copié."
+
+#: rolodex.py
+msgid "Use an Existing Vault File…"
+msgstr "Utiliser un fichier de coffre existant…"
+
+#: rolodex.py
+msgid ""
+"Capital letters, spaces and the keyboard language all count in the master "
+"password."
+msgstr "Les majuscules, les espaces et la langue du clavier comptent dans le mot de passe principal."
+
+#: rolodex.py
+msgid "This computer"
+msgstr "Cet ordinateur"
+
+#: rolodex.py
+msgid "Vault file"
+msgstr "Fichier du coffre"
+
+#: rolodex.py
+msgid "Automatic copies"
+msgstr "Copies automatiques"
+
+#: rolodex.py
+msgid "Your own backups"
+msgstr "Vos propres sauvegardes"
+
+#: rolodex.py
+msgid "Tinbox Emergency Sheet"
+msgstr "Fiche de secours Tinbox"
+
+#: rolodex.py
+msgid ""
+"Tinbox keeps passwords in one encrypted file, the vault. This page tells "
+"you, or someone you trust, how to open it."
+msgstr "Tinbox conserve les mots de passe dans un seul fichier chiffré, le coffre. Cette page vous explique, à vous ou à une personne de confiance, comment l’ouvrir."
+
+#: rolodex.py
+msgid ""
+"With the master password written on it, this page opens everything. Keep it "
+"locked away, not beside the computer."
+msgstr "Avec le mot de passe principal écrit dessus, cette page ouvre tout. Gardez-la sous clé, pas à côté de l’ordinateur."
+
+#: rolodex.py
+msgid "Master password"
+msgstr "Mot de passe principal"
+
+#: rolodex.py
+msgid "Write it here by hand. Tinbox never prints or saves it."
+msgstr "Écrivez-le ici à la main. Tinbox ne l’imprime ni ne l’enregistre jamais."
+
+#: rolodex.py
+msgid "Nobody can recover a forgotten master password."
+msgstr "Personne ne peut récupérer un mot de passe principal oublié."
+
+#: rolodex.py
+msgid "Where it is"
+msgstr "Où il se trouve"
+
+#: rolodex.py
+msgid "How to open it"
+msgstr "Comment l’ouvrir"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Made on {date}"
+msgstr "Créée le {date}"
+
+#: rolodex.py
 msgid "Never"
 msgstr "Jamais"
 
@@ -266,10 +345,6 @@ msgid "Create a master password to encrypt your vault."
 msgstr "Créez un mot de passe principal pour chiffrer votre coffre."
 
 #: rolodex.py
-msgid "Master password"
-msgstr "Mot de passe principal"
-
-#: rolodex.py
 msgid "Confirm password"
 msgstr "Confirmer le mot de passe"
 
@@ -280,10 +355,6 @@ msgstr "Créer le coffre"
 #: rolodex.py
 msgid "Unlock"
 msgstr "Déverrouiller"
-
-#: rolodex.py
-msgid "Use an Existing Vault File…"
-msgstr "Utiliser un fichier de coffre existant…"
 
 #: rolodex.py
 msgid "Restore from Backup…"
@@ -438,6 +509,10 @@ msgstr "Vérifier une sauvegarde..."
 #: rolodex.py
 msgid "Restore vault from backup..."
 msgstr "Restaurer le coffre depuis une sauvegarde…"
+
+#: rolodex.py
+msgid "Emergency sheet..."
+msgstr "Fiche de secours..."
 
 #: rolodex.py
 msgid "Export (decrypted plaintext)..."
@@ -1068,6 +1143,22 @@ msgstr "Supprimez le fichier dès que vous n’en avez plus besoin."
 #: rolodex.py
 msgid "Export"
 msgstr "Exporter"
+
+#: rolodex.py
+msgid "Save the emergency sheet, then print it"
+msgstr "Enregistrez la fiche de secours, puis imprimez-la"
+
+#: rolodex.py
+msgid "The Sheet Was Not Saved"
+msgstr "La fiche n’a pas été enregistrée"
+
+#: rolodex.py
+msgid "Print the sheet from the browser that opens"
+msgstr "Imprimez la fiche depuis le navigateur qui s’ouvre"
+
+#: rolodex.py
+msgid "The sheet is saved, but it could not be opened"
+msgstr "La fiche est enregistrée, mais n’a pas pu être ouverte"
 
 #: rolodex.py
 #, python-brace-format

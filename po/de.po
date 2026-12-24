@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:17+0200\n"
+"POT-Creation-Date: 2026-12-24 02:32+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -141,6 +141,85 @@ msgid "Choose at most one column as the Notes."
 msgstr "Wählen Sie höchstens eine Spalte als Notizen."
 
 #: rolodex.py
+msgid "On this computer: start Tinbox and type the master password."
+msgstr "Auf diesem Computer: Starten Sie Tinbox und geben Sie das Master-Passwort ein."
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"On another computer: copy the vault file, or the newest backup, onto it. Get "
+"Tinbox from {address}. When it first starts, choose “{button}” and pick the "
+"copied file."
+msgstr "Auf einem anderen Computer: Kopieren Sie die Tresordatei oder die neueste Sicherung dorthin. Laden Sie Tinbox von {address} herunter. Wählen Sie beim ersten Start „{button}“ und dann die kopierte Datei."
+
+#: rolodex.py
+msgid "Use an Existing Vault File…"
+msgstr "Vorhandene Tresordatei verwenden …"
+
+#: rolodex.py
+msgid ""
+"Capital letters, spaces and the keyboard language all count in the master "
+"password."
+msgstr "Beim Master-Passwort zählen Großbuchstaben, Leerzeichen und die Tastatursprache."
+
+#: rolodex.py
+msgid "This computer"
+msgstr "Dieser Computer"
+
+#: rolodex.py
+msgid "Vault file"
+msgstr "Tresordatei"
+
+#: rolodex.py
+msgid "Automatic copies"
+msgstr "Automatische Kopien"
+
+#: rolodex.py
+msgid "Your own backups"
+msgstr "Ihre eigenen Sicherungen"
+
+#: rolodex.py
+msgid "Tinbox Emergency Sheet"
+msgstr "Tinbox-Notfallblatt"
+
+#: rolodex.py
+msgid ""
+"Tinbox keeps passwords in one encrypted file, the vault. This page tells "
+"you, or someone you trust, how to open it."
+msgstr "Tinbox bewahrt Passwörter in einer einzigen verschlüsselten Datei auf, dem Tresor. Diese Seite erklärt Ihnen oder einer Person Ihres Vertrauens, wie er geöffnet wird."
+
+#: rolodex.py
+msgid ""
+"With the master password written on it, this page opens everything. Keep it "
+"locked away, not beside the computer."
+msgstr "Mit dem darauf notierten Master-Passwort öffnet diese Seite alles. Bewahren Sie sie unter Verschluss auf, nicht neben dem Computer."
+
+#: rolodex.py
+msgid "Master password"
+msgstr "Master-Passwort"
+
+#: rolodex.py
+msgid "Write it here by hand. Tinbox never prints or saves it."
+msgstr "Schreiben Sie es von Hand hierher. Tinbox druckt oder speichert es nie."
+
+#: rolodex.py
+msgid "Nobody can recover a forgotten master password."
+msgstr "Niemand kann ein vergessenes Master-Passwort wiederherstellen."
+
+#: rolodex.py
+msgid "Where it is"
+msgstr "Wo er ist"
+
+#: rolodex.py
+msgid "How to open it"
+msgstr "So wird er geöffnet"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Made on {date}"
+msgstr "Erstellt am {date}"
+
+#: rolodex.py
 msgid "Never"
 msgstr "Nie"
 
@@ -268,10 +347,6 @@ msgid "Create a master password to encrypt your vault."
 msgstr "Legen Sie ein Master-Passwort fest, um Ihren Tresor zu verschlüsseln."
 
 #: rolodex.py
-msgid "Master password"
-msgstr "Master-Passwort"
-
-#: rolodex.py
 msgid "Confirm password"
 msgstr "Passwort bestätigen"
 
@@ -282,10 +357,6 @@ msgstr "Tresor erstellen"
 #: rolodex.py
 msgid "Unlock"
 msgstr "Entsperren"
-
-#: rolodex.py
-msgid "Use an Existing Vault File…"
-msgstr "Vorhandene Tresordatei verwenden …"
 
 #: rolodex.py
 msgid "Restore from Backup…"
@@ -440,6 +511,10 @@ msgstr "Sicherung prüfen..."
 #: rolodex.py
 msgid "Restore vault from backup..."
 msgstr "Tresor aus Sicherung wiederherstellen ..."
+
+#: rolodex.py
+msgid "Emergency sheet..."
+msgstr "Notfallblatt …"
 
 #: rolodex.py
 msgid "Export (decrypted plaintext)..."
@@ -1073,6 +1148,22 @@ msgid "Export"
 msgstr "Exportieren"
 
 #: rolodex.py
+msgid "Save the emergency sheet, then print it"
+msgstr "Notfallblatt speichern und dann drucken"
+
+#: rolodex.py
+msgid "The Sheet Was Not Saved"
+msgstr "Das Blatt wurde nicht gespeichert"
+
+#: rolodex.py
+msgid "Print the sheet from the browser that opens"
+msgstr "Drucken Sie das Blatt im Browser, der sich öffnet"
+
+#: rolodex.py
+msgid "The sheet is saved, but it could not be opened"
+msgstr "Das Blatt ist gespeichert, konnte aber nicht geöffnet werden"
+
+#: rolodex.py
 #, python-brace-format
 msgid ""
 "This will export all entries to an unencrypted CSV file. Anyone who can read "
@@ -1117,7 +1208,8 @@ msgstr "Andere Datei wählen"
 
 #: rolodex.py
 msgid "That file is the vault you have open. Nothing was written."
-msgstr "Diese Datei ist der gerade geöffnete Tresor. Es wurde nichts geschrieben."
+msgstr ""
+"Diese Datei ist der gerade geöffnete Tresor. Es wurde nichts geschrieben."
 
 #: rolodex.py
 msgid "Export Error"

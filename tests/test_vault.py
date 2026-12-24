@@ -834,3 +834,17 @@ def test_ROLO0154_health_rates_no_seed_or_key():
         {"label": "API key", "value": "abc", "sensitive": True},
         {"label": "Password", "value": "abc", "sensitive": True}])
     assert [f["label"] for f in rolodex.audit_passwords(vault)] == ["Password"]
+
+
+# --- The emergency sheet (ROLO-0135) --------------------------------------------------------
+
+
+def test_ROLO0135_the_sheet_says_where_the_vault_is_and_leaves_the_password_blank(tmp_path):
+    from datetime import datetime, timezone
+    path = str(tmp_path / "a & <b>" / "v.vault")
+    page = rolodex.emergency_sheet(path, datetime(2026, 12, 24, tzinfo=timezone.utc))
+    assert "a &amp; &lt;b&gt;" in page and "<b>" not in page
+    assert rolodex.AUTO_BACKUP_DIR in page
+    assert "github.com/milnet01/tinbox/releases/latest" in page
+    assert "2026-12-24" in page
+    assert page.count('class="write"></') == 2  # the password and the user's own backups
