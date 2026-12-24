@@ -1256,11 +1256,14 @@ Wanted work not yet promised to any release.
   Kind: security.
   Source: session-2026-12-22 (found while building ROLO-0126).
 
-- 📋 [ROLO-0144] **Lock on sleep and on screen lock on Windows and macOS too.**
+- ✅ [ROLO-0144] **Lock on sleep and on screen lock on Windows and macOS too.**
   ROLO-0127 did Linux only. Find out what each system offers a Python
   GTK app: a Windows session or power notification through ctypes, and
   what macOS allows without a new dependency. Check first whether the
   idle clock already counts sleep there.
+  Built 2026-12-24 by asking the system every three seconds, no new dependency.
+  Untried: a real sleep or locked screen on Windows, and everything on a Mac
+  (the build's self-test makes both calls there).
   **Layman:** On Windows and Macs, closing the lid or locking the screen would lock Tinbox straight away, as on Linux.
   Kind: security.
   Source: in-session-2026-12-23 (ROLO-0127).
