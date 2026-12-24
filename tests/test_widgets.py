@@ -2541,6 +2541,7 @@ def test_ROLO0129_every_dialog_fits_a_narrow_window(app, tmp_path, monkeypatch, 
         "import": lambda: rolodex.ImportPreviewDialog(win, [dict(entry)], "/x/a.csv"),
         "csv": lambda: rolodex.CsvMappingDialog(win, ["Service", "user", "password"], [row], "a"),
         "password": lambda: rolodex.ChangePasswordDialog(win),
+        "export password": lambda: rolodex.ExportPasswordDialog(win),
         "ask again": lambda: rolodex.AskAgainDialog(win, lambda: None),
         "restore": lambda: rolodex.RestorePasswordDialog(win),
         "check backup": lambda: rolodex.CheckBackupDialog(win),
@@ -3117,3 +3118,57 @@ def test_ROLO0123_the_editor_opens_once_the_password_is_typed(app, tmp_path, mon
     assert _settle(lambda: isinstance(win.get_visible_dialog(), rolodex.AddEditDialog))
     assert asking.pw_entry.get_text() == ""
     win.destroy()
+
+
+# --- Exporting to a file with its own password (ROLO-0122) ----------------------------------
+
+
+def test_ROLO0122_the_export_opens_with_its_own_password_only(app, tmp_path, monkeypatch):
+    from cryptography.fernet import InvalidToken
+    from gi.repository import Gio
+    win = _window_with(app, tmp_path, monkeypatch, ["Games"])
+    eid = next(iter(win.vault["entries"]))
+    rolodex.update_entry(win.vault, eid, notes="now")
+    gone = rolodex.add_entry(win.vault, "Deleted one", [])
+    rolodex.trash_entries(win.vault, [gone])
+    assert win.vault["entries"][eid]["history"] and win.vault["trash"]
+    before = dict(win.vault["entries"])
+    said = []
+    monkeypatch.setattr(win, "_toast", said.append)
+    target = tmp_path / "out.vault"
+
+    class Chooser:
+        def save_finish(self, _result):
+            return Gio.File.new_for_path(str(target))
+    win._on_export_vault_file_chosen(Chooser(), None, "a password for it")
+    assert _settle(lambda: said)
+    out, _salt = rolodex.load_vault("a password for it", str(target))
+    rolodex.migrate_vault(out)
+    assert out["entries"][eid]["notes"] == "now" and out["entries"][eid]["history"] == []
+    assert out["entries"].keys() == before.keys() and out["trash"] == {}
+    assert win.vault["entries"][eid]["history"], "the open vault keeps its own"
+    with pytest.raises(InvalidToken):
+        rolodex.load_vault(PW, str(target))
+
+
+def test_ROLO0122_the_password_is_checked_before_a_file_is_chosen(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    chosen = []
+    monkeypatch.setattr(win, "_choose_export_vault_file", chosen.append)
+    dlg = rolodex.ExportPasswordDialog(win)
+    for first, second in (("short", "short"), ("long enough password", "another one")):
+        dlg.pw_entry.set_text(first)
+        dlg.confirm_entry.set_text(second)
+        dlg._on_continue()
+        assert dlg.status.get_visible() and not chosen
+    dlg.confirm_entry.set_text("long enough password")
+    dlg._on_continue()
+    dlg._on_continue()
+    assert chosen == ["long enough password"] and dlg.pw_entry.get_text() == ""
+    # Asked for the master password first, where that is wanted.
+    asked = []
+    monkeypatch.setattr(rolodex.AskAgainDialog, "present", lambda self, _win: asked.append(self))
+    win.ask_again = True
+    win._password_typed_at -= 1000
+    win._on_export_vault()
+    assert len(asked) == 1

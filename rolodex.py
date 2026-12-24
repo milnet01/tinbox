@@ -1948,6 +1948,17 @@ def emergency_sheet(vault_path: str, now: datetime) -> str:
         "</body></html>", ""])
 
 
+def export_vault(vault: dict) -> dict:
+    """What an export with its own password holds (ROLO-0122): every entry as it is now, without
+    earlier versions or the bin, since the file may be meant for someone else. A copy, so a
+    thread can write it while the vault is edited."""
+    entries = copy.deepcopy(vault["entries"])
+    for entry in entries.values():
+        entry["history"] = []
+    return {"version": VAULT_VERSION, "categories": list(vault["categories"]),
+            "entries": entries, "trash": {}}
+
+
 def export_csv(vault: dict) -> str:
     """The whole vault as Rolodex's own CSV layout: one row per entry, each field a
     label / value / hidden group. Read back by csv_rows_to_entries("rolodex", ...) into the
@@ -4103,6 +4114,7 @@ class MainWindow(Adw.ApplicationWindow):
         menu.append(_("Check a backup..."), "win.check-backup")
         menu.append(_("Restore vault from backup..."), "win.restore")
         menu.append(_("Emergency sheet..."), "win.emergency-sheet")
+        menu.append(_("Export with its own password..."), "win.export-vault")
         menu.append(_("Export (decrypted plaintext)..."), "win.export")
         menu.append(_("Export as CSV (decrypted)..."), "win.export-csv")
         menu.append(_("Change master password..."), "win.chpass")
@@ -4129,6 +4141,7 @@ class MainWindow(Adw.ApplicationWindow):
             ("check-backup", self._choose_backup),
             ("restore", self._on_restore),
             ("emergency-sheet", self._on_emergency_sheet),
+            ("export-vault", self._on_export_vault),
             ("export", self._on_export),
             ("export-csv", self._on_export_csv),
             ("chpass", self._on_change_password),
@@ -6006,6 +6019,30 @@ class MainWindow(Adw.ApplicationWindow):
             + "\n\n" + _("Delete the file once you no longer need it."),
             "export", _("Export"), self._on_export_confirmed, "txt", self._on_export_file_chosen))
 
+    def _on_export_vault(self, *_args):
+        self._with_password(lambda: ExportPasswordDialog(self).present(self))
+
+    def _choose_export_vault_file(self, password):
+        stamp = datetime.now().astimezone().strftime('%Y%m%d_%H%M%S')
+        save_dialog = Gtk.FileDialog(title=_("Export to file"),
+                                     initial_name=f"tinbox_export_{stamp}.vault")
+        save_dialog.save(self, None, self._on_export_vault_file_chosen, password)
+
+    def _on_export_vault_file_chosen(self, chooser, result, password):
+        filepath = self._export_path(chooser, result)
+        if filepath:
+            # Off the main thread: deriving the key takes about a second.
+            threading.Thread(target=self._write_export_vault, daemon=True,
+                             args=(export_vault(self.vault), password, filepath)).start()
+
+    def _write_export_vault(self, content, password, filepath):
+        try:
+            save_vault(content, password, os.urandom(16), filepath)
+        except Exception as exc:  # noqa: BLE001 - a thread's escape would leave no word at all
+            GLib.idle_add(self._show_message, _("Export Error"), str(exc))
+            return
+        GLib.idle_add(self._toast, _("Exported. Open the file with “Restore vault from backup”."))
+
     def _on_emergency_sheet(self, *_args):
         save_dialog = Gtk.FileDialog(title=_("Save the emergency sheet, then print it"),
                                      initial_name="tinbox-emergency-sheet.html")
@@ -7164,6 +7201,63 @@ class CsvMappingDialog(Adw.Dialog):
 # --------------------------------------------------------------------------
 # Change password dialog
 # --------------------------------------------------------------------------
+
+
+class ExportPasswordDialog(Adw.Dialog):
+    """Choose the password of an exported file (ROLO-0122)."""
+
+    def __init__(self, main_win):
+        super().__init__()
+        self.main_win = main_win
+        header, clamp = make_dialog_scaffold(
+            self, _("Export With Its Own Password"), width=460, height=-1, clamp_max=340,
+            margin=24, cancel=True)
+        ok_btn = Gtk.Button(label=_("Continue"), can_shrink=True)
+        ok_btn.add_css_class("suggested-action")
+        ok_btn.connect("clicked", self._on_continue)
+        header.pack_end(ok_btn)
+
+        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        info = Gtk.Label(wrap=True, xalign=0, label=_(
+            "The file can be opened only with the password you choose here. It holds every entry, "
+            "but not their earlier versions or the recycle bin."))
+        info.add_css_class("dim-label")
+        vbox.append(info)
+        pw_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        pw_list.add_css_class("boxed-list")
+        self.pw_entry = Adw.PasswordEntryRow(title=_("Password for the file"))
+        self.confirm_entry = Adw.PasswordEntryRow(title=_("Confirm password"))
+        for row in (self.pw_entry, self.confirm_entry):
+            row.connect("entry-activated", self._on_continue)
+            pw_list.append(row)
+        vbox.append(pw_list)
+        self.status = Gtk.Label(wrap=True, visible=False)
+        self.status.add_css_class("error")
+        vbox.append(self.status)
+        clamp.set_child(vbox)
+        self.connect("closed", self._wipe)
+
+    def _wipe(self, *_args):
+        for row in (self.pw_entry, self.confirm_entry):
+            row.set_text("")
+
+    def _on_continue(self, *_args):
+        password = self.pw_entry.get_text()
+        problem = None
+        if len(password) < MIN_PASSWORD_LENGTH:
+            problem = ngettext("Password must be at least {n} character.",
+                               "Password must be at least {n} characters.",
+                               MIN_PASSWORD_LENGTH).format(n=MIN_PASSWORD_LENGTH)
+        elif password != self.confirm_entry.get_text():
+            problem = _("Passwords do not match.")
+        if problem:
+            self.status.set_text(problem)
+            self.status.set_visible(True)
+            return
+        self._wipe()  # a second Enter now stops at the length check
+        self.close()
+        if self.main_win.vault is not None:
+            self.main_win._choose_export_vault_file(password)
 
 
 class AskAgainDialog(Adw.Dialog):
