@@ -24,7 +24,7 @@ Retroactive spec for sidebar search (`search_entries`, `MainWindow._on_search_ch
   there are no categories, and falls back to "All categories" if the chosen one is deleted.
 - **INV-6** The count label reads "`N` of `M` entries" while a search or a filter is active
   (matches out of total); with no active query it reads "`M` entries". The noun is singularised — "entry" for
-  exactly one, else "entries" (via `entries_noun`), agreeing with `M`.
+  exactly one, else "entries" (via `ngettext`), agreeing with `M`.
 - **INV-7** Clearing the search restores the normal view (grouped if categories exist, else
   flat) and re-selects the current entry if it is still visible. The query is stripped first, so
   a whitespace-only query counts as no active search (normal view).

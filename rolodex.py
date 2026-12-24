@@ -517,6 +517,8 @@ def _read_vault(password: str, path: str) -> tuple[dict, bytes, bytes, bool]:
     with open(path, "rb") as fp:
         params, salt = read_vault_header(fp)
         ciphertext = fp.read()
+    if not ciphertext:
+        raise ValueError(_CORRUPT)
     if params is None:
         file_key = derive_key_pbkdf2(password, salt)
     else:
@@ -584,6 +586,8 @@ def create_vault_with_key(password: str, path: str) -> tuple[dict, bytes, bytes]
     salt = os.urandom(16)
     key = derive_key(password, salt)
     vault_data = {"version": VAULT_VERSION, "categories": [], "entries": {}, "trash": {}}
+    if os.path.exists(path):  # again: deriving the key takes long enough for one to arrive
+        raise FileExistsError(_("A vault already exists here. Restart Tinbox to unlock it."))
     save_vault_with_key(vault_data, key, salt, path)
     return vault_data, salt, key
 
@@ -670,18 +674,23 @@ def _fill_text_and_fields(record: dict) -> None:
     """Give an entry, or an earlier version of one, the name, notes and well-formed fields that
     the editor, search and the password audit index directly. A legacy or hand-edited vault can
     lack them, which surfaced as a dead Edit button rather than an error (ROLO-0071). Filling
-    the gaps once, at load, is what lets every reader stay simple. Nothing present is
-    overwritten, so this stays idempotent."""
-    record.setdefault("name", "")
-    record.setdefault("notes", "")
+    the gaps once, at load, is what lets every reader stay simple. Text that is present stays; a
+    number typed in by hand becomes text and null becomes "", so this stays idempotent."""
+    def make_text(holder, key):
+        value = holder.get(key)
+        if not isinstance(value, str):
+            holder[key] = "" if value is None else str(value)
+
+    make_text(record, "name")
+    make_text(record, "notes")
     fields = record.get("fields")
     if not isinstance(fields, list):
         fields = []
     record["fields"] = [f for f in fields if isinstance(f, dict)]
     for f in record["fields"]:
-        f.setdefault("label", "")
-        f.setdefault("value", "")
-        f.setdefault("sensitive", is_sensitive_label(str(f["label"])))
+        make_text(f, "label")
+        make_text(f, "value")
+        f.setdefault("sensitive", is_sensitive_label(f["label"]))
 
 
 def migrate_vault(vault: dict) -> dict:
@@ -911,7 +920,8 @@ def clock_synchronized() -> bool | None:
         return None
     try:
         proc = subprocess.run(["timedatectl", "show", "-p", "NTPSynchronized", "--value"],
-                              capture_output=True, text=True, timeout=5, check=False)
+                              capture_output=True, text=True, timeout=5, check=False,
+                              env=_child_env())
     except (subprocess.TimeoutExpired, OSError):
         return None
     answer = proc.stdout.strip()
@@ -1093,14 +1103,16 @@ russia connie wolfgang testtest mature bass catch22 juice michael1 nigger 159753
 trooper hawkeye head freaky dodgers pakistan machine pyramid vegeta katana moose tinker coyote
 infinity inside pepsi letmein1 bang control
 """.split())
-_TRAILING_DIGITS_AND_SYMBOLS = re.compile(r"[^a-z]+$")
 
 
 def is_common_password(secret: str) -> bool:
     """Whether *secret* is a common password, or one with digits or symbols tacked on the end."""
-    lowered = secret.lower()
-    base = _TRAILING_DIGITS_AND_SYMBOLS.sub("", lowered)
-    return lowered in COMMON_PASSWORDS or (bool(base) and base in COMMON_PASSWORDS)
+    base = secret.lower()
+    while base not in COMMON_PASSWORDS:  # one at a time: "trustno1!!" is listed with its digit
+        if not base or "a" <= base[-1] <= "z":
+            return False
+        base = base[:-1]
+    return True
 
 
 STRENGTH_LABELS = {0: _("Empty"), 1: _("Weak"), 2: _("Fair"), 3: _("Good"), 4: _("Strong")}
@@ -1229,7 +1241,7 @@ def audit_entries(vault: dict, now: datetime | None = None) -> dict[str, list[di
         for address, f in addresses:
             if address.lower().startswith("http://"):
                 # A hidden field is named, never shown: its value may carry a token.
-                shown = f.get("label", "") if f.get("sensitive") else address
+                shown = f.get("label", "") if field_is_sensitive(f) else address
                 found["insecure_url"].append({**who, "detail": shown})
         if has_password:
             age = _entry_age_days(entry, now)
@@ -1399,15 +1411,21 @@ def purge_trash(vault: dict, entry_ids: list[str] | None = None) -> int:
     return sum(vault["trash"].pop(eid, None) is not None for eid in ids)
 
 
+def _fold(text: str) -> str:
+    """*text* for a comparison that ignores case in every language: "Straße" matches "STRASSE",
+    and the Turkish "İ" matches "i"."""
+    return text.casefold().replace("\N{COMBINING DOT ABOVE}", "")
+
+
 def _entry_search_texts(entry: dict) -> list[str]:
-    """Every searchable string of an entry, lower-cased: name, category, each field's label
+    """Every searchable string of an entry, folded: name, category, each field's label
     and value (sensitive ones included, search.md INV-3), and notes."""
     texts = [entry["name"], entry.get("category", "")]
     for field in entry["fields"]:
         texts.append(field.get("label", ""))
         texts.append(field.get("value", ""))
     texts.append(entry.get("notes", ""))
-    return [t.lower() for t in texts if t]
+    return [_fold(t) for t in texts if t]
 
 
 def entry_category(vault: dict, entry: dict) -> str:
@@ -1427,7 +1445,7 @@ def search_entries(vault: dict, query: str,
     search did. *category* narrows the result to one category ("" = uncategorised); None
     applies no category filter.
     """
-    words = query.lower().split()
+    words = _fold(query).split()
     results = []
     for eid, entry in vault["entries"].items():
         if category is not None and entry_category(vault, entry) != category:
@@ -1480,11 +1498,6 @@ def move_item(items: list, item: Any, target: Any) -> list:
     new_idx = items.index(target) + (1 if old_idx < target_idx else 0)
     items.insert(new_idx, item)
     return items
-
-
-def entries_noun(n: int) -> str:
-    """'entry' for exactly one, else 'entries' — for count labels."""
-    return "entry" if n == 1 else "entries"
 
 
 # ---------------------------------------------------------------------------
@@ -1560,7 +1573,7 @@ def parse_text_file(filepath: str) -> list[dict]:
     # The whole file is read and re.split in memory, so a mis-picked multi-gigabyte file was an
     # out-of-memory kill rather than a message (ROLO-0050). Checked on the size the open file
     # reports, and enforced again on the read, so a file growing mid-read cannot slip past.
-    with open(filepath, "r", encoding="utf-8") as fp:
+    with open(filepath, "r", encoding="utf-8-sig") as fp:  # -sig: drops a byte-order mark
         if os.fstat(fp.fileno()).st_size > MAX_IMPORT_BYTES:
             raise ValueError(_IMPORT_TOO_LARGE)
         content = fp.read(MAX_IMPORT_BYTES + 1)
@@ -1576,7 +1589,7 @@ def parse_text_file(filepath: str) -> list[dict]:
         if not block.strip():
             continue
         lines = block.strip().split("\n")
-        name = lines[0].rstrip(":").strip()
+        name = lines[0].rstrip(":").strip() or "Untitled"
         fields = []
         notes_lines = []
         for line in lines[1:]:
@@ -1770,7 +1783,7 @@ def _csv_entry(name: str, fields: list[dict], notes: str, category: str) -> dict
     if not name.strip():
         url = next((f["value"] for f in fields if f["label"].casefold() == "url"), "")
         name = url if url.strip() else "Untitled"
-    return {"name": name, "fields": fields, "notes": notes, "category": category}
+    return {"name": name, "fields": fields, "notes": notes, "category": category.strip()}
 
 
 def _rolodex_row_to_entry(row: list[str]) -> dict:
@@ -2100,6 +2113,12 @@ def _clipboard_env(tool: str) -> dict[str, str] | None:
     build's own libraries are kept from every tool, as _open_url keeps them from the browser."""
     if tool in ("pbcopy", "pbpaste"):
         return {**os.environ, "LC_ALL": "en_US.UTF-8"}
+    return _child_env()
+
+
+def _child_env() -> dict[str, str] | None:
+    """The environment for a program of the system: None, the same as ours, except in a packaged
+    build, whose own libraries it must not load."""
     if not getattr(sys, "frozen", False):
         return None
     env = dict(os.environ)

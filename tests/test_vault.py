@@ -90,10 +90,6 @@ def test_save_vault_write_error_surfaces_original_not_ebadf(tmp_path, monkeypatc
         rolodex.save_vault({"version": 2, "categories": [], "entries": {}}, PW, os.urandom(16), path)
 
 
-def test_entries_noun_singular_plural():
-    assert rolodex.entries_noun(0) == "entries"
-    assert rolodex.entries_noun(1) == "entry"
-    assert rolodex.entries_noun(2) == "entries"
 
 
 # --- Password generator (ROLO-0004) -------------------------------------------------------

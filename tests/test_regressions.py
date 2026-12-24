@@ -1096,3 +1096,65 @@ def test_ROLO0157_a_packaged_build_keeps_its_libraries_from_clipboard_tools(monk
     monkeypatch.delenv("LD_LIBRARY_PATH_ORIG", raising=False)
     env = rolodex._clipboard_env("wl-copy")
     assert env is not None and "LD_LIBRARY_PATH" not in env
+
+
+# --- Low findings of the code review (ROLO-0158) -------------------------------------------
+
+
+def test_ROLO0158_a_vault_that_arrives_while_one_is_made_is_kept(tmp_path, monkeypatch):
+    path = tmp_path / "v.vault"
+    real = rolodex.derive_key
+
+    def slow(*args):
+        path.write_bytes(b"synced")
+        return real(*args)
+    monkeypatch.setattr(rolodex, "derive_key", slow)
+    with pytest.raises(FileExistsError):
+        rolodex.create_vault_with_key("pw", str(path))
+    assert path.read_bytes() == b"synced"
+
+
+def test_ROLO0158_a_vault_cut_after_its_header_is_reported_as_damaged(tmp_path):
+    path = tmp_path / "v.vault"
+    rolodex.create_vault_with_key("pw", str(path))
+    path.write_bytes(path.read_bytes()[:32])
+    with pytest.raises(ValueError, match="truncated"):
+        rolodex.load_vault_with_key("pw", str(path))
+
+
+def test_ROLO0158_hand_typed_values_become_text():
+    vault = {"version": 3, "categories": [], "trash": {}, "entries": {"a": {
+        "name": 7, "notes": None, "category": "",
+        "fields": [{"label": "PIN", "value": 1234}, {"label": None, "value": None}]}}}
+    rolodex.migrate_vault(vault)
+    entry = vault["entries"]["a"]
+    assert (entry["name"], entry["notes"]) == ("7", "")
+    assert [(f["label"], f["value"]) for f in entry["fields"]] == [("PIN", "1234"), ("", "")]
+
+
+@pytest.mark.parametrize("secret", ["123456789!", "trustno1!!!!", "password2024!"])
+def test_ROLO0158_a_common_password_with_an_ending_is_common(secret):
+    assert rolodex.is_common_password(secret)
+
+
+def test_ROLO0158_health_does_not_print_a_hidden_address():
+    address = "http://x.example/?token=abc"
+    vault = {"categories": [], "entries": {"a": {"name": "A", "modified": "", "fields": [
+        {"label": "Seed backup", "value": address, "sensitive": False}]}}}
+    assert address not in repr(rolodex.audit_entries(vault))
+
+
+@pytest.mark.parametrize("name, query", [("Straße", "STRASSE"), ("İstanbul", "istanbul")])
+def test_ROLO0158_search_ignores_case_in_every_language(name, query):
+    vault = {"categories": [], "entries": {"a": {"name": name, "fields": [], "notes": ""}}}
+    assert rolodex.search_entries(vault, query)
+
+
+def test_ROLO0158_text_import_drops_the_mark_and_names_every_entry(tmp_path):
+    path = tmp_path / "x.txt"
+    path.write_bytes(b"\xef\xbb\xbfMail\nUser: a\n\n::\nUser: b\n")
+    assert [e["name"] for e in rolodex.parse_text_file(str(path))] == ["Mail", "Untitled"]
+
+
+def test_ROLO0158_an_imported_category_has_no_outer_spaces():
+    assert rolodex._csv_entry("A", [], "", " Work ")["category"] == "Work"
