@@ -5982,6 +5982,13 @@ class MainWindow(Adw.ApplicationWindow):
         # force_close skips an editor's unsaved-changes prompt, which is right for a lock.
         while (dialog := self.get_visible_dialog()) is not None:
             dialog.force_close()
+            if self.get_visible_dialog() is dialog:
+                break
+        # libadwaita 1.5 ignores force_close on a dialog it has not drawn yet (one just opened, or
+        # in a hidden window), so asking again here would never end. Run its own wipe instead.
+        stuck = list(self.get_dialogs())
+        for dialog in stuck:
+            dialog.emit("closed")
         # Drop the rendered entry as well: detail_box holds the last-viewed values as label text
         # and one copy closure per field, so clearing self.vault alone leaves them reachable.
         save_config({LAST_ENTRY_KEY: self._current_entry_id})  # ROLO-0026
@@ -6001,7 +6008,11 @@ class MainWindow(Adw.ApplicationWindow):
         if self._vault_lock is not None:
             self._vault_lock.release()  # before the unlock screen can try to take it again
         app, path = self.app_ref, self.vault_path
-        self.close()
+        if stuck:  # close() would only ask the dialog again
+            self._on_close_request()
+            self.destroy()
+        else:
+            self.close()
         UnlockDialog(app, path, is_new=False).present()
 
     def _on_toggle_reveal(self, btn, entry_id):

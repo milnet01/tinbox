@@ -3449,3 +3449,23 @@ def test_ROLO0138_no_qr_code_for_a_live_code_or_a_text_too_long(app):
     cfg = rolodex.parse_totp_field("TOTP", "JBSWY3DPEHPK3PXP")
     assert not rolodex.LargeTypeDialog("2FA code", totp_cfg=cfg).qr_button.get_visible()
     assert not rolodex.LargeTypeDialog("x", "x", None, ("é" * 334, "")).qr_button.get_visible()
+
+
+def test_ROLO0159_a_dialog_that_will_not_close_does_not_stop_the_lock(app, tmp_path, monkeypatch):
+    """libadwaita 1.5 ignores force_close on a dialog it has not drawn yet."""
+    monkeypatch.setattr(rolodex.UnlockDialog, "present", lambda self: None)
+    win, steam = _edited_window(app, tmp_path, monkeypatch)
+    win.present()
+    dlg = rolodex.HistoryDialog(win, steam)
+    dlg.present(win)
+    dlg.reveal_btn.emit("clicked")
+    asked = []
+
+    def ignored():
+        asked.append(1)
+        assert len(asked) < 5, "the lock never ends"
+    monkeypatch.setattr(dlg, "force_close", ignored)
+    win._lock()
+    assert win.vault is None and win._key is None
+    assert _texts(dlg.box) == [] and dlg._secrets == []
+    assert win not in rolodex.Gtk.Window.list_toplevels()

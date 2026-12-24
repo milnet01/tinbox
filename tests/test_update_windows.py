@@ -13,6 +13,8 @@ import hashlib
 import json
 import os
 import re
+import sys
+import types
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -94,6 +96,7 @@ def test_selftest_fails_without_asset(frozen_windows, tmp_path, monkeypatch):
     monkeypatch.setattr(rolodex.sys, "argv", ["rolodex", "--selftest"])
     for call in ("slept_seconds", "screen_is_locked"):  # real Windows calls
         monkeypatch.setattr(rolodex, call, lambda: None)
+    monkeypatch.setitem(sys.modules, "certifi", types.ModuleType("certifi"))
     assert _selftest_exit() == 0
 
     monkeypatch.setattr("platform.machine", lambda: "ARM64")
