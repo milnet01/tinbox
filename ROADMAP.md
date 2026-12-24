@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: ROLO=160 -->
+<!-- ants-roadmap-id-high-water: ROLO=161 -->
 
 # Rolodex Roadmap
 
@@ -1429,6 +1429,20 @@ Wanted work not yet promised to any release.
   Kind: security.
   Source: review-2026-12-24.
   Priority: 2 — secrets on screen, for people already using Tinbox in another language.
+
+- 📋 [ROLO-0161] **Small faults the review of 2026-12-24 left open.**
+  - On Wayland with xclip but no wl-clipboard, the timed wipe also clears a
+    picture copied after the password (clipboard-auto-clear.md INV-9).
+  - Large type has no length limit for a long otpauth address
+    (entries-and-fields.md INV-25); show only its QR code.
+  - An export with its own password that fails after Tinbox was closed is
+    never reported.
+  - In the Flatpak, Preferences implies a lock on screen lock, which it has
+    not (auto-lock.md INV-18).
+  **Layman:** Four small rough edges in unusual setups, found by a review.
+  Kind: review-fix.
+  Source: review-code-2026-12-24.
+  Priority: 4 — small faults in rare setups.
 
 ## High priority
 
