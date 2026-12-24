@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:32+0200\n"
+"POT-Creation-Date: 2026-12-24 02:38+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -142,7 +142,8 @@ msgstr "「メモ」にできる列は 1 つまでです。"
 
 #: rolodex.py
 msgid "On this computer: start Tinbox and type the master password."
-msgstr "このコンピューターの場合: Tinbox を起動し、マスターパスワードを入力します。"
+msgstr ""
+"このコンピューターの場合: Tinbox を起動し、マスターパスワードを入力します。"
 
 #: rolodex.py
 #, python-brace-format
@@ -150,7 +151,10 @@ msgid ""
 "On another computer: copy the vault file, or the newest backup, onto it. Get "
 "Tinbox from {address}. When it first starts, choose “{button}” and pick the "
 "copied file."
-msgstr "別のコンピューターの場合: 保管庫ファイルか最新のバックアップをコピーします。{address} から Tinbox を入手します。初回起動時に「{button}」を選び、コピーしたファイルを選択します。"
+msgstr ""
+"別のコンピューターの場合: 保管庫ファイルか最新のバックアップをコピーします。"
+"{address} から Tinbox を入手します。初回起動時に「{button}」を選び、コピーし"
+"たファイルを選択します。"
 
 #: rolodex.py
 msgid "Use an Existing Vault File…"
@@ -160,7 +164,9 @@ msgstr "既存の保管庫ファイルを使う…"
 msgid ""
 "Capital letters, spaces and the keyboard language all count in the master "
 "password."
-msgstr "マスターパスワードでは、大文字と小文字、空白、キーボードの言語がすべて区別されます。"
+msgstr ""
+"マスターパスワードでは、大文字と小文字、空白、キーボードの言語がすべて区別さ"
+"れます。"
 
 #: rolodex.py
 msgid "This computer"
@@ -186,13 +192,17 @@ msgstr "Tinbox 緊急時シート"
 msgid ""
 "Tinbox keeps passwords in one encrypted file, the vault. This page tells "
 "you, or someone you trust, how to open it."
-msgstr "Tinbox は、パスワードを 1 つの暗号化ファイル（保管庫）に保存します。このページでは、あなたや信頼できる人が保管庫を開く方法を説明します。"
+msgstr ""
+"Tinbox は、パスワードを 1 つの暗号化ファイル（保管庫）に保存します。このペー"
+"ジでは、あなたや信頼できる人が保管庫を開く方法を説明します。"
 
 #: rolodex.py
 msgid ""
 "With the master password written on it, this page opens everything. Keep it "
 "locked away, not beside the computer."
-msgstr "マスターパスワードを書き込むと、このページですべてを開けるようになります。コンピューターのそばではなく、鍵のかかる場所に保管してください。"
+msgstr ""
+"マスターパスワードを書き込むと、このページですべてを開けるようになります。コ"
+"ンピューターのそばではなく、鍵のかかる場所に保管してください。"
 
 #: rolodex.py
 msgid "Master password"
@@ -200,7 +210,8 @@ msgstr "マスターパスワード"
 
 #: rolodex.py
 msgid "Write it here by hand. Tinbox never prints or saves it."
-msgstr "ここに手書きしてください。Tinbox が印刷したり保存したりすることはありません。"
+msgstr ""
+"ここに手書きしてください。Tinbox が印刷したり保存したりすることはありません。"
 
 #: rolodex.py
 msgid "Nobody can recover a forgotten master password."
@@ -1537,6 +1548,10 @@ msgid "Column {number}"
 msgstr "列 {number}"
 
 #: rolodex.py
+msgid "Enter Your Master Password"
+msgstr "マスターパスワードを入力"
+
+#: rolodex.py
 msgid "Change Master Password"
 msgstr "マスターパスワードの変更"
 
@@ -2034,6 +2049,16 @@ msgid ""
 "Locking or closing Tinbox also clears anything copied with a copy button"
 msgstr ""
 "Tinbox をロックまたは閉じたときも、コピーボタンでコピーした内容は消去されます"
+
+#: rolodex.py
+msgid "Ask for the master password again"
+msgstr "マスターパスワードを再度要求する"
+
+#: rolodex.py
+msgid ""
+"Before showing, copying, editing or exporting what is hidden. Once typed, it "
+"counts for two minutes."
+msgstr "非表示の内容を表示、コピー、編集、エクスポートする前に確認します。一度入力すると 2 分間有効です。"
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox locks."

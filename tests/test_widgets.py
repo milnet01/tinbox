@@ -2541,6 +2541,7 @@ def test_ROLO0129_every_dialog_fits_a_narrow_window(app, tmp_path, monkeypatch, 
         "import": lambda: rolodex.ImportPreviewDialog(win, [dict(entry)], "/x/a.csv"),
         "csv": lambda: rolodex.CsvMappingDialog(win, ["Service", "user", "password"], [row], "a"),
         "password": lambda: rolodex.ChangePasswordDialog(win),
+        "ask again": lambda: rolodex.AskAgainDialog(win, lambda: None),
         "restore": lambda: rolodex.RestorePasswordDialog(win),
         "check backup": lambda: rolodex.CheckBackupDialog(win),
         "categories": lambda: rolodex.ManageCategoriesDialog(win),
@@ -3100,3 +3101,19 @@ def test_ROLO0123_turning_it_off_asks_and_it_is_remembered(app, tmp_path, monkey
     assert rolodex.load_config()[rolodex.ASK_AGAIN_KEY] is False
     dlg.ask_row.set_active(True)
     assert win.ask_again and rolodex.load_config()[rolodex.ASK_AGAIN_KEY] is True
+
+
+def test_ROLO0123_the_editor_opens_once_the_password_is_typed(app, tmp_path, monkeypatch):
+    # On a real window: the editor is presented while the password dialog is closing.
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    win.ask_again = True
+    win._password_typed_at -= 1000
+    win.present()
+    win._on_edit(None, next(iter(win.vault["entries"])))
+    asking = win.get_visible_dialog()
+    assert isinstance(asking, rolodex.AskAgainDialog)
+    asking.pw_entry.set_text(PW)
+    asking.pw_entry.emit("entry-activated")
+    assert _settle(lambda: isinstance(win.get_visible_dialog(), rolodex.AddEditDialog))
+    assert asking.pw_entry.get_text() == ""
+    win.destroy()

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:32+0200\n"
+"POT-Creation-Date: 2026-12-24 02:38+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -141,7 +141,8 @@ msgstr "Choisissez au plus une colonne comme Notes."
 
 #: rolodex.py
 msgid "On this computer: start Tinbox and type the master password."
-msgstr "Sur cet ordinateur : lancez Tinbox et saisissez le mot de passe principal."
+msgstr ""
+"Sur cet ordinateur : lancez Tinbox et saisissez le mot de passe principal."
 
 #: rolodex.py
 #, python-brace-format
@@ -149,7 +150,10 @@ msgid ""
 "On another computer: copy the vault file, or the newest backup, onto it. Get "
 "Tinbox from {address}. When it first starts, choose “{button}” and pick the "
 "copied file."
-msgstr "Sur un autre ordinateur : copiez-y le fichier du coffre ou la sauvegarde la plus récente. Téléchargez Tinbox depuis {address}. Au premier lancement, choisissez « {button} » puis le fichier copié."
+msgstr ""
+"Sur un autre ordinateur : copiez-y le fichier du coffre ou la sauvegarde la "
+"plus récente. Téléchargez Tinbox depuis {address}. Au premier lancement, "
+"choisissez « {button} » puis le fichier copié."
 
 #: rolodex.py
 msgid "Use an Existing Vault File…"
@@ -159,7 +163,9 @@ msgstr "Utiliser un fichier de coffre existant…"
 msgid ""
 "Capital letters, spaces and the keyboard language all count in the master "
 "password."
-msgstr "Les majuscules, les espaces et la langue du clavier comptent dans le mot de passe principal."
+msgstr ""
+"Les majuscules, les espaces et la langue du clavier comptent dans le mot de "
+"passe principal."
 
 #: rolodex.py
 msgid "This computer"
@@ -185,13 +191,18 @@ msgstr "Fiche de secours Tinbox"
 msgid ""
 "Tinbox keeps passwords in one encrypted file, the vault. This page tells "
 "you, or someone you trust, how to open it."
-msgstr "Tinbox conserve les mots de passe dans un seul fichier chiffré, le coffre. Cette page vous explique, à vous ou à une personne de confiance, comment l’ouvrir."
+msgstr ""
+"Tinbox conserve les mots de passe dans un seul fichier chiffré, le coffre. "
+"Cette page vous explique, à vous ou à une personne de confiance, comment "
+"l’ouvrir."
 
 #: rolodex.py
 msgid ""
 "With the master password written on it, this page opens everything. Keep it "
 "locked away, not beside the computer."
-msgstr "Avec le mot de passe principal écrit dessus, cette page ouvre tout. Gardez-la sous clé, pas à côté de l’ordinateur."
+msgstr ""
+"Avec le mot de passe principal écrit dessus, cette page ouvre tout. Gardez-"
+"la sous clé, pas à côté de l’ordinateur."
 
 #: rolodex.py
 msgid "Master password"
@@ -199,7 +210,8 @@ msgstr "Mot de passe principal"
 
 #: rolodex.py
 msgid "Write it here by hand. Tinbox never prints or saves it."
-msgstr "Écrivez-le ici à la main. Tinbox ne l’imprime ni ne l’enregistre jamais."
+msgstr ""
+"Écrivez-le ici à la main. Tinbox ne l’imprime ni ne l’enregistre jamais."
 
 #: rolodex.py
 msgid "Nobody can recover a forgotten master password."
@@ -1566,6 +1578,10 @@ msgid "Column {number}"
 msgstr "Colonne {number}"
 
 #: rolodex.py
+msgid "Enter Your Master Password"
+msgstr "Saisissez votre mot de passe principal"
+
+#: rolodex.py
 msgid "Change Master Password"
 msgstr "Changer le mot de passe principal"
 
@@ -2079,6 +2095,16 @@ msgid ""
 msgstr ""
 "Verrouiller ou fermer Tinbox efface aussi ce qui a été copié avec un bouton "
 "de copie"
+
+#: rolodex.py
+msgid "Ask for the master password again"
+msgstr "Redemander le mot de passe principal"
+
+#: rolodex.py
+msgid ""
+"Before showing, copying, editing or exporting what is hidden. Once typed, it "
+"counts for two minutes."
+msgstr "Avant d’afficher, de copier, de modifier ou d’exporter ce qui est masqué. Une fois saisi, il reste valable deux minutes."
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox locks."

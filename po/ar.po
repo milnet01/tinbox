@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:32+0200\n"
+"POT-Creation-Date: 2026-12-24 02:38+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -145,7 +145,9 @@ msgid ""
 "On another computer: copy the vault file, or the newest backup, onto it. Get "
 "Tinbox from {address}. When it first starts, choose “{button}” and pick the "
 "copied file."
-msgstr "على حاسوب آخر: انسخ إليه ملف الخزنة أو أحدث نسخة احتياطية. نزّل Tinbox من {address}. عند تشغيله لأول مرة، اختر «{button}» ثم حدّد الملف المنسوخ."
+msgstr ""
+"على حاسوب آخر: انسخ إليه ملف الخزنة أو أحدث نسخة احتياطية. نزّل Tinbox من "
+"{address}. عند تشغيله لأول مرة، اختر «{button}» ثم حدّد الملف المنسوخ."
 
 #: rolodex.py
 msgid "Use an Existing Vault File…"
@@ -155,7 +157,9 @@ msgstr "استخدام ملف خزنة موجود…"
 msgid ""
 "Capital letters, spaces and the keyboard language all count in the master "
 "password."
-msgstr "الأحرف الكبيرة والمسافات ولغة لوحة المفاتيح كلها مهمة في كلمة المرور الرئيسية."
+msgstr ""
+"الأحرف الكبيرة والمسافات ولغة لوحة المفاتيح كلها مهمة في كلمة المرور "
+"الرئيسية."
 
 #: rolodex.py
 msgid "This computer"
@@ -181,13 +185,17 @@ msgstr "ورقة الطوارئ لـ Tinbox"
 msgid ""
 "Tinbox keeps passwords in one encrypted file, the vault. This page tells "
 "you, or someone you trust, how to open it."
-msgstr "يحفظ Tinbox كلمات المرور في ملف مشفّر واحد هو الخزنة. تشرح هذه الصفحة لك، أو لشخص تثق به، كيفية فتحها."
+msgstr ""
+"يحفظ Tinbox كلمات المرور في ملف مشفّر واحد هو الخزنة. تشرح هذه الصفحة لك، أو "
+"لشخص تثق به، كيفية فتحها."
 
 #: rolodex.py
 msgid ""
 "With the master password written on it, this page opens everything. Keep it "
 "locked away, not beside the computer."
-msgstr "عند كتابة كلمة المرور الرئيسية عليها، تفتح هذه الصفحة كل شيء. احفظها في مكان مقفل، لا بجانب الحاسوب."
+msgstr ""
+"عند كتابة كلمة المرور الرئيسية عليها، تفتح هذه الصفحة كل شيء. احفظها في مكان "
+"مقفل، لا بجانب الحاسوب."
 
 #: rolodex.py
 msgid "Master password"
@@ -1631,6 +1639,10 @@ msgid "Column {number}"
 msgstr "العمود {number}"
 
 #: rolodex.py
+msgid "Enter Your Master Password"
+msgstr "أدخل كلمة المرور الرئيسية"
+
+#: rolodex.py
 msgid "Change Master Password"
 msgstr "تغيير كلمة المرور الرئيسية"
 
@@ -2173,6 +2185,16 @@ msgstr "مسح الحافظة بعد"
 msgid ""
 "Locking or closing Tinbox also clears anything copied with a copy button"
 msgstr "قفل Tinbox أو إغلاقه يمسح أيضًا ما نُسخ بزر النسخ"
+
+#: rolodex.py
+msgid "Ask for the master password again"
+msgstr "طلب كلمة المرور الرئيسية مجددًا"
+
+#: rolodex.py
+msgid ""
+"Before showing, copying, editing or exporting what is hidden. Once typed, it "
+"counts for two minutes."
+msgstr "قبل إظهار ما هو مخفي أو نسخه أو تعديله أو تصديره. بعد كتابتها تبقى سارية لمدة دقيقتين."
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox locks."

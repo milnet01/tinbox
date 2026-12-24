@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:32+0200\n"
+"POT-Creation-Date: 2026-12-24 02:38+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -145,7 +145,9 @@ msgid ""
 "On another computer: copy the vault file, or the newest backup, onto it. Get "
 "Tinbox from {address}. When it first starts, choose “{button}” and pick the "
 "copied file."
-msgstr "在另一台计算机上：将保险库文件或最新的备份复制过去。从 {address} 下载 Tinbox。首次启动时，选择“{button}”，然后选取复制的文件。"
+msgstr ""
+"在另一台计算机上：将保险库文件或最新的备份复制过去。从 {address} 下载 "
+"Tinbox。首次启动时，选择“{button}”，然后选取复制的文件。"
 
 #: rolodex.py
 msgid "Use an Existing Vault File…"
@@ -181,7 +183,9 @@ msgstr "Tinbox 应急表"
 msgid ""
 "Tinbox keeps passwords in one encrypted file, the vault. This page tells "
 "you, or someone you trust, how to open it."
-msgstr "Tinbox 将密码保存在一个加密文件（即保险库）中。本页说明您或您信任的人如何打开它。"
+msgstr ""
+"Tinbox 将密码保存在一个加密文件（即保险库）中。本页说明您或您信任的人如何打开"
+"它。"
 
 #: rolodex.py
 msgid ""
@@ -1510,6 +1514,10 @@ msgid "Column {number}"
 msgstr "第 {number} 列"
 
 #: rolodex.py
+msgid "Enter Your Master Password"
+msgstr "输入您的主密码"
+
+#: rolodex.py
 msgid "Change Master Password"
 msgstr "更改主密码"
 
@@ -1998,6 +2006,16 @@ msgstr "清除剪贴板时间"
 msgid ""
 "Locking or closing Tinbox also clears anything copied with a copy button"
 msgstr "锁定或关闭 Tinbox 也会清除用复制按钮复制的内容"
+
+#: rolodex.py
+msgid "Ask for the master password again"
+msgstr "再次询问主密码"
+
+#: rolodex.py
+msgid ""
+"Before showing, copying, editing or exporting what is hidden. Once typed, it "
+"counts for two minutes."
+msgstr "在显示、复制、编辑或导出隐藏内容之前询问。输入一次后，两分钟内有效。"
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox locks."

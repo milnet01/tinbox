@@ -55,6 +55,17 @@ Retroactive spec for creating, unlocking, and changing the master password (`Unl
   and shows "Password Not Changed". The old salt/password no longer decrypt `contacts.vault`,
   but any backup made *before* the change still opens with the old password.
 
+## Asking again
+
+- **INV-12** With `ask_password_again` true in `.rolodex.conf` (off by default; *Preferences*
+  sets it), the master password is asked for before a hidden value is revealed, copied or
+  enlarged, and before an entry is edited, its earlier versions opened, or anything exported
+  (ROLO-0123). One typed within `ASK_AGAIN_AFTER_SECONDS`, at unlock or there, still counts.
+  Turning the setting off asks too. The current 2FA code is not hidden, so it is not covered.
+  Every such route goes through `MainWindow._with_password`. Tests:
+  `test_ROLO0123_every_way_to_a_hidden_value_asks_first`,
+  `test_ROLO0123_turning_it_off_asks_and_it_is_remembered`.
+
 ## Notes
 
 - Because the current-password check is against the in-memory value, changing the password is

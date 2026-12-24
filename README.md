@@ -161,7 +161,8 @@ import back in one go.
   written to disk.
 - *Preferences* (`Ctrl+,`) sets two safety timers: how long before Tinbox auto-locks (5 minutes
   unless you change it; *Never* also stops it locking on sleep or screen lock) and how soon a
-  copied password is wiped from the clipboard (20 seconds unless you change it). They are stored
+  copied password is wiped from the clipboard (20 seconds unless you change it). It can also ask
+  for your master password again before it shows, copies or exports a secret. The timers are stored
   in `.rolodex.conf` (plain text, no secrets) as `idle_lock_seconds` and
   `clipboard_clear_seconds`, where you can set any other number of seconds. The theme, accent
   and text size are stored there too (`theme`, `accent`, `text_size`).

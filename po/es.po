@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:32+0200\n"
+"POT-Creation-Date: 2026-12-24 02:38+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -148,7 +148,10 @@ msgid ""
 "On another computer: copy the vault file, or the newest backup, onto it. Get "
 "Tinbox from {address}. When it first starts, choose “{button}” and pick the "
 "copied file."
-msgstr "En otro equipo: copie en él el archivo de la bóveda o la copia de seguridad más reciente. Descargue Tinbox de {address}. Al iniciarlo por primera vez, elija «{button}» y seleccione el archivo copiado."
+msgstr ""
+"En otro equipo: copie en él el archivo de la bóveda o la copia de seguridad "
+"más reciente. Descargue Tinbox de {address}. Al iniciarlo por primera vez, "
+"elija «{button}» y seleccione el archivo copiado."
 
 #: rolodex.py
 msgid "Use an Existing Vault File…"
@@ -158,7 +161,9 @@ msgstr "Usar un archivo de bóveda existente…"
 msgid ""
 "Capital letters, spaces and the keyboard language all count in the master "
 "password."
-msgstr "En la contraseña maestra cuentan las mayúsculas, los espacios y el idioma del teclado."
+msgstr ""
+"En la contraseña maestra cuentan las mayúsculas, los espacios y el idioma "
+"del teclado."
 
 #: rolodex.py
 msgid "This computer"
@@ -184,13 +189,17 @@ msgstr "Hoja de emergencia de Tinbox"
 msgid ""
 "Tinbox keeps passwords in one encrypted file, the vault. This page tells "
 "you, or someone you trust, how to open it."
-msgstr "Tinbox guarda las contraseñas en un único archivo cifrado, la bóveda. Esta página le explica a usted, o a alguien de su confianza, cómo abrirla."
+msgstr ""
+"Tinbox guarda las contraseñas en un único archivo cifrado, la bóveda. Esta "
+"página le explica a usted, o a alguien de su confianza, cómo abrirla."
 
 #: rolodex.py
 msgid ""
 "With the master password written on it, this page opens everything. Keep it "
 "locked away, not beside the computer."
-msgstr "Con la contraseña maestra escrita en ella, esta página lo abre todo. Guárdela bajo llave, no junto al equipo."
+msgstr ""
+"Con la contraseña maestra escrita en ella, esta página lo abre todo. "
+"Guárdela bajo llave, no junto al equipo."
 
 #: rolodex.py
 msgid "Master password"
@@ -1561,6 +1570,10 @@ msgid "Column {number}"
 msgstr "Columna {number}"
 
 #: rolodex.py
+msgid "Enter Your Master Password"
+msgstr "Escriba su contraseña maestra"
+
+#: rolodex.py
 msgid "Change Master Password"
 msgstr "Cambiar la contraseña maestra"
 
@@ -2070,6 +2083,16 @@ msgid ""
 msgstr ""
 "Al bloquear o cerrar Tinbox también se borra lo copiado con un botón de "
 "copiar"
+
+#: rolodex.py
+msgid "Ask for the master password again"
+msgstr "Volver a pedir la contraseña maestra"
+
+#: rolodex.py
+msgid ""
+"Before showing, copying, editing or exporting what is hidden. Once typed, it "
+"counts for two minutes."
+msgstr "Antes de mostrar, copiar, editar o exportar lo que está oculto. Una vez escrita, vale durante dos minutos."
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox locks."

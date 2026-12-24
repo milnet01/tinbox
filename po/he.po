@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:32+0200\n"
+"POT-Creation-Date: 2026-12-24 02:38+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -146,7 +146,10 @@ msgid ""
 "On another computer: copy the vault file, or the newest backup, onto it. Get "
 "Tinbox from {address}. When it first starts, choose “{button}” and pick the "
 "copied file."
-msgstr "במחשב אחר: יש להעתיק אליו את קובץ הכספת או את הגיבוי החדש ביותר. יש להוריד את Tinbox מ־{address}. בהפעלה הראשונה יש לבחור „{button}” ואז את הקובץ שהועתק."
+msgstr ""
+"במחשב אחר: יש להעתיק אליו את קובץ הכספת או את הגיבוי החדש ביותר. יש להוריד "
+"את Tinbox מ־{address}. בהפעלה הראשונה יש לבחור „{button}” ואז את הקובץ "
+"שהועתק."
 
 #: rolodex.py
 msgid "Use an Existing Vault File…"
@@ -182,13 +185,17 @@ msgstr "דף חירום של Tinbox"
 msgid ""
 "Tinbox keeps passwords in one encrypted file, the vault. This page tells "
 "you, or someone you trust, how to open it."
-msgstr "‏Tinbox שומר סיסמאות בקובץ מוצפן אחד, הכספת. הדף הזה מסביר לך, או לאדם שסומכים עליו, איך לפתוח אותה."
+msgstr ""
+"‏Tinbox שומר סיסמאות בקובץ מוצפן אחד, הכספת. הדף הזה מסביר לך, או לאדם "
+"שסומכים עליו, איך לפתוח אותה."
 
 #: rolodex.py
 msgid ""
 "With the master password written on it, this page opens everything. Keep it "
 "locked away, not beside the computer."
-msgstr "כשהסיסמה הראשית כתובה עליו, הדף הזה פותח הכול. יש לשמור אותו במקום נעול, לא ליד המחשב."
+msgstr ""
+"כשהסיסמה הראשית כתובה עליו, הדף הזה פותח הכול. יש לשמור אותו במקום נעול, לא "
+"ליד המחשב."
 
 #: rolodex.py
 msgid "Master password"
@@ -1540,6 +1547,10 @@ msgid "Column {number}"
 msgstr "עמודה {number}"
 
 #: rolodex.py
+msgid "Enter Your Master Password"
+msgstr "יש להזין את הסיסמה הראשית"
+
+#: rolodex.py
 msgid "Change Master Password"
 msgstr "שינוי הסיסמה הראשית"
 
@@ -2040,6 +2051,16 @@ msgstr "ניקוי לוח הגזירים לאחר"
 msgid ""
 "Locking or closing Tinbox also clears anything copied with a copy button"
 msgstr "גם נעילה או סגירה של Tinbox מוחקת את מה שהועתק באמצעות לחצן העתקה"
+
+#: rolodex.py
+msgid "Ask for the master password again"
+msgstr "לבקש שוב את הסיסמה הראשית"
+
+#: rolodex.py
+msgid ""
+"Before showing, copying, editing or exporting what is hidden. Once typed, it "
+"counts for two minutes."
+msgstr "לפני הצגה, העתקה, עריכה או ייצוא של מה שמוסתר. לאחר ההקלדה היא תקפה לשתי דקות."
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox locks."

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:35+0200\n"
+"POT-Creation-Date: 2026-12-24 02:38+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1509,6 +1509,10 @@ msgid "Column {number}"
 msgstr ""
 
 #: rolodex.py
+msgid "Enter Your Master Password"
+msgstr ""
+
+#: rolodex.py
 msgid "Change Master Password"
 msgstr ""
 
@@ -2002,6 +2006,16 @@ msgstr ""
 #: rolodex.py
 msgid ""
 "Locking or closing Tinbox also clears anything copied with a copy button"
+msgstr ""
+
+#: rolodex.py
+msgid "Ask for the master password again"
+msgstr ""
+
+#: rolodex.py
+msgid ""
+"Before showing, copying, editing or exporting what is hidden. Once typed, it "
+"counts for two minutes."
 msgstr ""
 
 #: rolodex.py

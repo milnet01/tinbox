@@ -11,6 +11,11 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Added
 
+- **Tinbox can ask for the master password again before it shows a secret.** (ROLO-0123)
+  Turn it on in Preferences. It covers showing, copying, editing and exporting what is hidden, so
+  someone at your unlocked computer cannot read your passwords. Once typed, it counts for two
+  minutes.
+
 - **An emergency sheet to print.** (ROLO-0135)
   It says where your vault and its copies are and how to open them, for you or someone you trust.
   There is a blank line to write your master password on by hand. Tinbox never fills that in.
