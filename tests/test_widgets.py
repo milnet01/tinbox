@@ -14,6 +14,7 @@ import os
 import shutil
 import subprocess
 import time
+import types
 
 import pytest
 from cryptography.fernet import Fernet
@@ -3268,3 +3269,31 @@ def test_ROLO0158_closing_the_category_dialog_dismisses_its_undo(app, tmp_path, 
     dlg._last_undo_toast.connect("dismissed", dismissed.append)
     dlg.emit("closed")
     assert dismissed and dlg._undo_toasts == []
+
+
+def test_ROLO0149_an_update_waits_for_a_file_window_and_an_export(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    installed, shown = [], []
+    monkeypatch.setattr(rolodex, "apply_update", lambda *a, **k: installed.append(a))
+    staged = types.SimpleNamespace(path=str(tmp_path / "staged"))
+    win._pick_file(lambda _parent, _cancel, done, *data: shown.append((done, data)),
+                   lambda *args: shown.append(args), "extra")
+    win._install_update(staged)
+    assert installed == []
+    done, data = shown.pop()
+    done("chooser", "result", *data)
+    assert shown == [("chooser", "result", "extra")]
+    rolodex.GLib.source_remove(win._staged_update_id)
+    win._install_update(staged)
+    assert len(installed) == 1
+
+
+def test_ROLO0155_closing_deletes_an_update_that_waits(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    path = tmp_path / "staged"
+    path.write_bytes(b"x")
+    win._file_work = 1
+    win._install_update(types.SimpleNamespace(path=str(path)))
+    assert path.exists()
+    win._cancel_pending_update()
+    assert not path.exists()

@@ -1158,7 +1158,7 @@ def test_ROLO0158_text_import_drops_the_mark_and_names_every_entry(tmp_path):
 
 
 def test_ROLO0158_an_imported_category_has_no_outer_spaces():
-    assert rolodex._csv_entry("A", [], "", " Work ")["category"] == "Work"
+    assert rolodex._row_to_entry(["name", "category"], ["a", "b"], ["A", " Work "])["category"] == "Work"
 
 
 def test_ROLO0158_updates_use_the_system_proxy(monkeypatch):
@@ -1203,3 +1203,64 @@ def test_ROLO0158_the_two_minutes_go_on_while_the_computer_sleeps(monkeypatch):
     monkeypatch.setattr(rolodex.time, "clock_gettime",
                         lambda clock: 7.0 if clock == time.CLOCK_BOOTTIME else 0.0)
     assert rolodex.seconds_with_sleep() == 7.0
+
+
+@pytest.mark.parametrize("label", [
+    "Kennwort", "Clave", "Contrasena", "Clé", "密碼", "口令", "密钥", "暗証番号", "パスコード",
+    "סיסמת כניסה", "קוד סודי", "كلمة مرور", "الرقم السري", "رمز المرور", "CVV", "CVC",
+    "2FA backup codes", "Recovery codes", "Contrasen\N{COMBINING TILDE}a"])
+def test_ROLO0154_more_words_for_a_password_are_hidden(label):
+    assert rolodex.is_sensitive_label(label)
+
+
+@pytest.mark.parametrize("label", ["MFA", "两步验证", "二段階認証"])
+def test_ROLO0154_more_words_for_a_2fa_seed_are_known(label):
+    assert rolodex.field_is_sensitive({"label": label, "value": "JBSWY3DPEHPK3PXP"})
+
+
+def test_ROLO0154_a_text_import_puts_no_secret_in_the_notes(tmp_path):
+    path = tmp_path / "in.txt"
+    path.write_text("Shop\n密码：hunter2\nPassword:hunter3\notpauth://totp/x?secret=JBSWY3DPEHPK3PXP\n"
+                    "Reset key at http://example.com\nOpen 9:30\nUser: sam\n", encoding="utf-8")
+    (entry,) = rolodex.parse_text_file(str(path))
+    assert [(f["label"], f["sensitive"]) for f in entry["fields"]] == [
+        ("密码", True), ("Password", True), ("TOTP", True), ("User", False)]
+    assert entry["notes"] == "Reset key at http://example.com\nOpen 9:30"
+
+
+def test_ROLO0158_the_csv_sample_hides_an_otpauth_address():
+    assert rolodex._csv_field("Link", "otpauth-migration://offline?data=x")["sensitive"]
+
+
+def test_ROLO0158_a_number_as_a_category_becomes_text():
+    vault = {"version": 3, "categories": [], "entries": {"a": {"name": "x", "category": 5}}}
+    rolodex.migrate_vault(vault)
+    assert vault["entries"]["a"]["category"] == "5"
+    assert rolodex.search_entries(vault, "5")
+
+
+def test_ROLO0158_a_long_secret_is_not_a_common_password():
+    for strong in ("2000-58-19-73", "1234 мой длинный пароль"):
+        assert not rolodex.is_common_password(strong), strong
+    for weak in ("trustno1!!!!", "123456789!", "Qwerty123!", "1234", "letmein" + "9" * 50):
+        assert rolodex.is_common_password(weak), weak
+
+
+def test_ROLO0158_a_huge_secret_is_checked_at_once():
+    start = time.monotonic()
+    assert not rolodex.is_common_password("7" * 400_000)
+    assert time.monotonic() - start < 2
+
+
+def test_ROLO0158_a_reused_key_is_reported():
+    vault = {"entries": {}}
+    rolodex.migrate_vault(vault)
+    for name in ("Home", "Office"):
+        rolodex.add_entry(vault, name, [{"label": "Wi-Fi key", "value": "x9!kQ2vv7", "sensitive": True}], "")
+    rolodex.add_entry(vault, "API", [{"label": "API key", "value": "abc", "sensitive": True}], "")
+    assert [f["entry_name"] for f in rolodex.audit_passwords(vault)] == ["Home", "Office"]
+
+
+def test_ROLO0158_a_category_with_spaces_round_trips():
+    entry = rolodex._csv_entry("x", [], "", " Work ")
+    assert entry["category"] == " Work "

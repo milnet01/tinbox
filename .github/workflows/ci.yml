@@ -24,7 +24,7 @@ concurrency:
 jobs:
   lint-and-test:
     name: Lint (ruff) + test (pytest)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # as build.yml: the GTK the Linux release ships (ROLO-0159)
     # Runs take about 40s. Ten minutes leaves room for a slow apt mirror and stops a hung
     # GTK test, which would otherwise hold the runner for GitHub's six-hour default.
     timeout-minutes: 10

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:45+0200\n"
+"POT-Creation-Date: 2026-12-24 03:22+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -405,6 +405,11 @@ msgstr "选择 Tinbox 保险库或备份"
 #: rolodex.py
 msgid "Tinbox vaults"
 msgstr "Tinbox 保险库"
+
+#: rolodex.py
+msgid ""
+"Tinbox can only use a folder on this computer. Nothing was read or written."
+msgstr "Tinbox 只能使用本计算机上的文件夹。未读取或写入任何内容。"
 
 #: rolodex.py
 msgid "Vault file installed. Enter its master password to unlock it."
@@ -1157,17 +1162,16 @@ msgstr ""
 "是否继续？"
 
 #: rolodex.py
+msgid "Pins, tags, expiry dates and earlier versions are not in the file."
+msgstr "置顶、标签、到期日期和早期版本不在该文件中。"
+
+#: rolodex.py
 msgid "Export as CSV"
 msgstr "导出为 CSV"
 
 #: rolodex.py
 msgid "Choose Another Folder"
 msgstr "请选择其他文件夹"
-
-#: rolodex.py
-msgid ""
-"Tinbox can only use a folder on this computer. Nothing was read or written."
-msgstr "Tinbox 只能使用本计算机上的文件夹。未读取或写入任何内容。"
 
 #: rolodex.py
 msgid "Choose Another File"
@@ -1529,7 +1533,9 @@ msgstr "使用单独的密码导出"
 msgid ""
 "The file can be opened only with the password you choose here. It holds "
 "every entry, but not their earlier versions or the recycle bin."
-msgstr "只有使用您在此处选择的密码才能打开该文件。其中包含所有条目，但不包含它们的早期版本和回收站。"
+msgstr ""
+"只有使用您在此处选择的密码才能打开该文件。其中包含所有条目，但不包含它们的早"
+"期版本和回收站。"
 
 #: rolodex.py
 msgid "Password for the file"

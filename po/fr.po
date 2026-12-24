@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:45+0200\n"
+"POT-Creation-Date: 2026-12-24 03:22+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -420,6 +420,13 @@ msgstr "Choisir un coffre ou une sauvegarde Tinbox"
 #: rolodex.py
 msgid "Tinbox vaults"
 msgstr "Coffres Tinbox"
+
+#: rolodex.py
+msgid ""
+"Tinbox can only use a folder on this computer. Nothing was read or written."
+msgstr ""
+"Tinbox ne peut utiliser qu’un dossier de cet ordinateur. Rien n’a été lu ni "
+"écrit."
 
 #: rolodex.py
 msgid "Vault file installed. Enter its master password to unlock it."
@@ -1170,7 +1177,9 @@ msgstr "Erreur d’exportation"
 
 #: rolodex.py
 msgid "Exported. Open the file with “Restore vault from backup”."
-msgstr "Exporté. Ouvrez le fichier avec « Restaurer le coffre depuis une sauvegarde »."
+msgstr ""
+"Exporté. Ouvrez le fichier avec « Restaurer le coffre depuis une "
+"sauvegarde »."
 
 #: rolodex.py
 msgid "Save the emergency sheet, then print it"
@@ -1209,19 +1218,16 @@ msgstr ""
 "Quiconque peut lire le fichier peut lire tous les mots de passe. Continuer ?"
 
 #: rolodex.py
+msgid "Pins, tags, expiry dates and earlier versions are not in the file."
+msgstr "Les épingles, les étiquettes, les dates d’expiration et les versions précédentes ne sont pas dans le fichier."
+
+#: rolodex.py
 msgid "Export as CSV"
 msgstr "Exporter en CSV"
 
 #: rolodex.py
 msgid "Choose Another Folder"
 msgstr "Choisissez un autre dossier"
-
-#: rolodex.py
-msgid ""
-"Tinbox can only use a folder on this computer. Nothing was read or written."
-msgstr ""
-"Tinbox ne peut utiliser qu’un dossier de cet ordinateur. Rien n’a été lu ni "
-"écrit."
 
 #: rolodex.py
 msgid "Choose Another File"
@@ -1593,7 +1599,10 @@ msgstr "Exporter avec son propre mot de passe"
 msgid ""
 "The file can be opened only with the password you choose here. It holds "
 "every entry, but not their earlier versions or the recycle bin."
-msgstr "Le fichier ne peut être ouvert qu’avec le mot de passe choisi ici. Il contient toutes les entrées, mais ni leurs versions précédentes ni la corbeille."
+msgstr ""
+"Le fichier ne peut être ouvert qu’avec le mot de passe choisi ici. Il "
+"contient toutes les entrées, mais ni leurs versions précédentes ni la "
+"corbeille."
 
 #: rolodex.py
 msgid "Password for the file"

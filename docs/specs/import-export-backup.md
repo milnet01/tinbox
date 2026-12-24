@@ -12,10 +12,13 @@ Retroactive spec for the data-movement features (`parse_text_file`, `import_entr
 - **INV-1** The importer splits the file into blocks separated by blank lines. Each block is
   one entry: the first line is the `name`, with `rstrip(":")` then `strip()` applied — so all
   trailing colons are removed, but a colon followed by whitespace (e.g. `"Name: "`) is not.
-- **INV-2** Within a block, a line matching the regex `^([^:]+?):\s+(.+)$` becomes a field
+- **INV-2** Within a block, a line matching the regex `^([^:：]+?)(?::\s+|：\s*)(.+)$` becomes a field
   `{label, value, sensitive}`. Consequences: the label may **not** contain a colon (the first
   colon splits label from value), and there must be at least one whitespace character (space or
-  tab) after the colon. The captured value is then `strip()`ped, so a colon followed by only
+  tab) after the colon, except after the full-width `：` of Chinese and Japanese. Two more lines
+  become fields, so that no secret lands in the notes in the clear: `label:value` without the space
+  when the label is a sensitive one and the value does not start with `//`, and a bare otpauth
+  address, labelled "TOTP". Test: `test_ROLO0154_a_text_import_puts_no_secret_in_the_notes`. The captured value is then `strip()`ped, so a colon followed by only
   whitespace yields an empty value. `sensitive` is auto-detected from the label via the same
   `SENSITIVE_KEYWORDS` rule used elsewhere.
 - **INV-3** Non-matching non-empty lines in a block are collected into the entry's `notes`

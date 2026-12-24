@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:45+0200\n"
+"POT-Creation-Date: 2026-12-24 03:22+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -412,6 +412,11 @@ msgstr "בחירת כספת או גיבוי של Tinbox"
 #: rolodex.py
 msgid "Tinbox vaults"
 msgstr "כספות Tinbox"
+
+#: rolodex.py
+msgid ""
+"Tinbox can only use a folder on this computer. Nothing was read or written."
+msgstr "‏Tinbox יכול להשתמש רק בתיקייה במחשב הזה. דבר לא נקרא ולא נכתב."
 
 #: rolodex.py
 msgid "Vault file installed. Enter its master password to unlock it."
@@ -1186,17 +1191,16 @@ msgstr ""
 "יוכל לקרוא כל סיסמה. להמשיך?"
 
 #: rolodex.py
+msgid "Pins, tags, expiry dates and earlier versions are not in the file."
+msgstr "הצמדות, תגיות, תאריכי תפוגה וגרסאות קודמות אינם בקובץ."
+
+#: rolodex.py
 msgid "Export as CSV"
 msgstr "ייצוא כ־CSV"
 
 #: rolodex.py
 msgid "Choose Another Folder"
 msgstr "בחרו תיקייה אחרת"
-
-#: rolodex.py
-msgid ""
-"Tinbox can only use a folder on this computer. Nothing was read or written."
-msgstr "‏Tinbox יכול להשתמש רק בתיקייה במחשב הזה. דבר לא נקרא ולא נכתב."
 
 #: rolodex.py
 msgid "Choose Another File"
@@ -1562,7 +1566,9 @@ msgstr "ייצוא עם סיסמה משלו"
 msgid ""
 "The file can be opened only with the password you choose here. It holds "
 "every entry, but not their earlier versions or the recycle bin."
-msgstr "אפשר לפתוח את הקובץ רק בסיסמה שנבחרת כאן. הוא מכיל את כל הרשומות, אך לא את הגרסאות הקודמות שלהן ולא את סל המחזור."
+msgstr ""
+"אפשר לפתוח את הקובץ רק בסיסמה שנבחרת כאן. הוא מכיל את כל הרשומות, אך לא את "
+"הגרסאות הקודמות שלהן ולא את סל המחזור."
 
 #: rolodex.py
 msgid "Password for the file"

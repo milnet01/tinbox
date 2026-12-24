@@ -20,7 +20,8 @@ code derived from it, and the live "Code" row in the detail pane. Pure layer:
   qualifies **under any label**. The scheme must be `otpauth` and the host must be `totp`;
   counter-based HOTP is out of scope and returns `None`.
 - **INV-3** Any other value qualifies **only if** the label contains one of
-  `TOTP_LABEL_KEYWORDS` — `authenticator`, `2fa`, `totp`, `otp`, `one-time`, `one time` —
+  `TOTP_LABEL_KEYWORDS` — `authenticator`, `2fa`, `mfa`, `totp`, `otp`, `one-time`, `one time`,
+  and "two-step verification" in Chinese and Japanese —
   matched case-insensitively as a substring. Without a keyword a bare base32 value is left
   alone, so a random base32-looking password does not sprout a fake code.
 - **INV-4** A bare seed must decode to **at least 10 bytes (80 bits)**. This is a heuristic

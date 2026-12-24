@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:45+0200\n"
+"POT-Creation-Date: 2026-12-24 03:22+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -417,6 +417,13 @@ msgstr "Tinbox の保管庫またはバックアップを選択"
 #: rolodex.py
 msgid "Tinbox vaults"
 msgstr "Tinbox 保管庫"
+
+#: rolodex.py
+msgid ""
+"Tinbox can only use a folder on this computer. Nothing was read or written."
+msgstr ""
+"Tinbox が使えるのは、このコンピューター上のフォルダーだけです。何も読み書きし"
+"ていません。"
 
 #: rolodex.py
 msgid "Vault file installed. Enter its master password to unlock it."
@@ -1145,7 +1152,8 @@ msgstr "エクスポートエラー"
 
 #: rolodex.py
 msgid "Exported. Open the file with “Restore vault from backup”."
-msgstr "エクスポートしました。ファイルは「バックアップから保管庫を復元」で開けます。"
+msgstr ""
+"エクスポートしました。ファイルは「バックアップから保管庫を復元」で開けます。"
 
 #: rolodex.py
 msgid "Save the emergency sheet, then print it"
@@ -1184,19 +1192,16 @@ msgstr ""
 "ファイルを読める人は、すべてのパスワードを読むことができます。続行しますか？"
 
 #: rolodex.py
+msgid "Pins, tags, expiry dates and earlier versions are not in the file."
+msgstr "ピン留め、タグ、有効期限、以前のバージョンはファイルに含まれません。"
+
+#: rolodex.py
 msgid "Export as CSV"
 msgstr "CSV としてエクスポート"
 
 #: rolodex.py
 msgid "Choose Another Folder"
 msgstr "別のフォルダーを選んでください"
-
-#: rolodex.py
-msgid ""
-"Tinbox can only use a folder on this computer. Nothing was read or written."
-msgstr ""
-"Tinbox が使えるのは、このコンピューター上のフォルダーだけです。何も読み書きし"
-"ていません。"
 
 #: rolodex.py
 msgid "Choose Another File"
@@ -1563,7 +1568,9 @@ msgstr "専用パスワードを付けてエクスポート"
 msgid ""
 "The file can be opened only with the password you choose here. It holds "
 "every entry, but not their earlier versions or the recycle bin."
-msgstr "このファイルは、ここで決めたパスワードでのみ開けます。すべてのエントリーが含まれますが、以前のバージョンとごみ箱の中身は含まれません。"
+msgstr ""
+"このファイルは、ここで決めたパスワードでのみ開けます。すべてのエントリーが含"
+"まれますが、以前のバージョンとごみ箱の中身は含まれません。"
 
 #: rolodex.py
 msgid "Password for the file"

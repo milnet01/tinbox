@@ -18,7 +18,7 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 - **Tinbox can ask for the master password again before it shows a secret.** (ROLO-0123)
   Turn it on in Preferences. It covers showing, copying, editing and exporting what is hidden, so
   someone at your unlocked computer cannot read your passwords. Once typed, it counts for two
-  minutes.
+  minutes. While it is on, search does not look inside hidden values.
 
 - **An emergency sheet to print.** (ROLO-0135)
   It says where your vault and its copies are and how to open them, for you or someone you trust.
@@ -101,7 +101,7 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
   A missing quotation mark could make Tinbox skip the rest of the file without saying so.
 
 - **An update no longer throws away what you are typing.** (ROLO-0149)
-  It waits until you have closed the window you are editing in. It also wipes a copied password
+  It waits until you have closed the window you are editing in, or saved a file. It also wipes a copied password
   from the clipboard before restarting.
 
 - **`Ctrl+Shift+C` no longer copies the password of an entry you cannot see.** (ROLO-0148)
@@ -134,8 +134,9 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
   Each time the list was redrawn, its old rows were kept until Tinbox closed.
 
 - **Passwords and 2FA secrets that were shown are now hidden.** (ROLO-0154)
-  Fields named *password* in Spanish, Chinese, Japanese, Hebrew or Arabic, and 2FA addresses
-  Tinbox cannot make a code from, were visible. A 2FA secret ending in `=` now gives its code.
+  Fields named *password* in Spanish, Chinese, Japanese, Hebrew or Arabic, *Kennwort*, *CVV* or
+  *recovery code*, and 2FA addresses Tinbox cannot make a code from, were visible. A text import no
+  longer puts a password in the notes when no space follows the colon. A 2FA secret ending in `=` now gives its code.
 
 - **Locking clears more.** (ROLO-0152)
   A mouse pointer resting on the window no longer counts as activity, copying the same password

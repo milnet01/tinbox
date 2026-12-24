@@ -47,7 +47,8 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
 ### Sensitive masking
 
 - **INV-9** A label is auto-classified sensitive when it contains any `SENSITIVE_KEYWORDS`
-  token (password, pass, secret, key, token, pin, authenticator, seed, mnemonic, and the
+  token (password, pass, secret, key, token, pin, authenticator, seed, mnemonic, cvv, cvc, backup
+  code, recovery code, and the
   `PASSWORD_WORDS` of the shipped languages, ROLO-0154), case-insensitive. `seed` and `mnemonic` (ROLO-0097) cover a wallet's recovery phrase, which
   no TOTP parse recognises; an unrelated label containing either is masked, the safe error. In the
   editor, editing a label to contain a keyword auto-checks "Hide" — one-way: removing the keyword

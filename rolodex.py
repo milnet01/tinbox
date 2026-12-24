@@ -22,6 +22,7 @@ import sys
 import tempfile
 import threading
 import time
+import unicodedata
 import urllib.parse
 import uuid
 from datetime import date, datetime, timedelta, timezone
@@ -162,9 +163,13 @@ ARGON2_MAX_ITERATIONS = 64
 ARGON2_MAX_LANES = 64
 # "Password" in the shipped languages whose word holds no English keyword (ROLO-0154). Labels are
 # stored as typed or imported, so these are matched whatever language Tinbox runs in.
-PASSWORD_WORDS = {"contraseña", "密码", "パスワード", "סיסמה", "סיסמא", "كلمة المرور", "كلمة السر"}
+PASSWORD_WORDS = {
+    "kennwort", "contraseña", "contrasena", "clave", "clé", "密码", "密碼", "口令", "密钥", "密鑰",
+    "パスワード", "パスコード", "暗証番号", "סיסמה", "סיסמא", "סיסמת", "קוד סודי",
+    "كلمة المرور", "كلمة مرور", "كلمة السر", "رمز المرور", "الرقم السري",
+}
 SENSITIVE_KEYWORDS = {"password", "pass", "secret", "key", "token", "pin", "authenticator", "seed",
-                      "mnemonic"} | PASSWORD_WORDS
+                      "mnemonic", "cvv", "cvc", "backup code", "recovery code"} | PASSWORD_WORDS
 MIN_PASSWORD_LENGTH = 12
 MASK = "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
 
@@ -726,8 +731,8 @@ def migrate_vault(vault: dict) -> dict:
     for entry in [*vault["entries"].values(), *trash.values()]:
         if not isinstance(entry, dict):
             raise ValueError(_("Vault contents are not a valid vault"))
-        if "category" not in entry:
-            entry["category"] = ""
+        if not isinstance(entry.get("category"), str):
+            entry["category"] = str(entry.get("category") or "")
         _fill_text_and_fields(entry)
         # v3 (ROLO-0116 § 4.3): every entry, live or binned, carries the five new keys, so
         # readers index them directly. A wrong-typed value reads as the empty one.
@@ -753,8 +758,14 @@ def migrate_vault(vault: dict) -> dict:
 # ---------------------------------------------------------------------------
 
 
+def _label_text(label: str) -> str:
+    """*label* ready to look for a keyword in. An accent can be stored as a character of its own
+    (macOS does), which would hide "contraseña" from the search."""
+    return unicodedata.normalize("NFC", label).lower()
+
+
 def is_sensitive_label(label: str) -> bool:
-    label_lower = label.lower()
+    label_lower = _label_text(label)
     return any(kw in label_lower for kw in SENSITIVE_KEYWORDS)
 
 
@@ -770,7 +781,7 @@ FIELD_CATEGORIES = [
 
 def field_category(label: str) -> str:
     """Classify a field label into a category for its colour bar and type icon."""
-    label_lower = label.lower()
+    label_lower = _label_text(label)
     for category, keywords in FIELD_CATEGORIES:
         if any(kw in label_lower for kw in keywords):
             return category
@@ -850,7 +861,8 @@ FIELD_CATEGORY_CUES = {
 # TOTP / 2FA codes (ROLO-0006) — pure RFC 6238, no new dependency (stdlib hmac/hashlib).
 # A bare base32 seed only becomes a live code when its label hints 2FA; an otpauth:// URI
 # always qualifies. This keeps a random base32-looking password from sprouting a fake code.
-TOTP_LABEL_KEYWORDS = {"authenticator", "2fa", "totp", "otp", "one-time", "one time"}
+TOTP_LABEL_KEYWORDS = {"authenticator", "2fa", "mfa", "totp", "otp", "one-time", "one time",
+                       "两步验证", "兩步驗證", "二段階認証"}
 _TOTP_HASHES = {"sha1": hashlib.sha1, "sha256": hashlib.sha256, "sha512": hashlib.sha512}
 
 
@@ -978,7 +990,7 @@ def parse_totp_field(label: str, value: str) -> dict | None:
     value = value.strip()
     if value.lower().startswith("otpauth://"):
         return _parse_otpauth_uri(value)
-    if not any(kw in label.lower() for kw in TOTP_LABEL_KEYWORDS):
+    if not any(kw in _label_text(label) for kw in TOTP_LABEL_KEYWORDS):
         return None
     secret = _decode_base32(value)
     # Require ≥80 bits. NOT an RFC floor -- RFC 4226 §4 R6 requires at least 128 bits and
@@ -1109,14 +1121,20 @@ infinity inside pepsi letmein1 bang control
 """.split())
 
 
+_LONGEST_COMMON = max(map(len, COMMON_PASSWORDS))
+
+
 def is_common_password(secret: str) -> bool:
     """Whether *secret* is a common password, or one with digits or symbols tacked on the end."""
-    base = secret.lower()
-    while base not in COMMON_PASSWORDS:  # one at a time: "trustno1!!" is listed with its digit
-        if not base or "a" <= base[-1] <= "z":
-            return False
-        base = base[:-1]
-    return True
+    text = secret.lower()
+    end = len(text)  # where the digits and symbols at the end begin
+    while end and not text[end - 1].isalpha():
+        end -= 1
+    for cut in range(max(end, 1), min(len(text), _LONGEST_COMMON) + 1):
+        # A listed number with more than its own length added is a long number, not a common one.
+        if text[:cut] in COMMON_PASSWORDS and (end or len(text) <= 2 * cut):
+            return True
+    return False
 
 
 STRENGTH_LABELS = {0: _("Empty"), 1: _("Weak"), 2: _("Fair"), 3: _("Good"), 4: _("Strong")}
@@ -1157,12 +1175,14 @@ def password_strength(secret: str) -> int:
 
 # Labels, as name_key() gives them, of numbers a bank or an office issues. They are short by
 # nature and the user cannot choose a stronger one, so they get no strength rating.
-ISSUED_NUMBER_LABELS = {"pin", "security code", "cvv", "cvc", "card number", "document number"}
+ISSUED_NUMBER_LABELS = {"pin", "security code", "cvv", "cvc", "card number", "document number",
+                        "backup code", "backup codes", "recovery code", "recovery codes"}
 
 
 def audit_passwords(vault: dict) -> list[dict]:
     """Analyse every non-empty sensitive field across the vault, worst first, leaving out what
-    was issued rather than chosen: ISSUED_NUMBER_LABELS, keys and 2FA seeds.
+    was issued rather than chosen: ISSUED_NUMBER_LABELS, 2FA seeds, and keys unless reused (a
+    "Wi-Fi key" is chosen, and one secret for two accounts is a risk whoever made it).
 
     Returns one finding per field: {entry_id, entry_name, label, strength, strength_label,
     reused, reuse_count}. `reuse_count` is the number of distinct ENTRIES sharing this value and
@@ -1184,7 +1204,8 @@ def audit_passwords(vault: dict) -> list[dict]:
             value = f.get("value", "")
             if (not f.get("sensitive") or not value
                     or name_key(f.get("label", "")) in ISSUED_NUMBER_LABELS
-                    or field_category(f.get("label", "")) == "key"
+                    or (field_category(f.get("label", "")) == "key"
+                        and len(entry_ids[value]) < 2)
                     or parse_totp_field(f.get("label", ""), value) is not None):
                 continue
             score = password_strength(value)
@@ -1587,6 +1608,20 @@ def entries_by_category(vault: dict) -> dict[str, list[tuple[str, dict]]]:
 # ---------------------------------------------------------------------------
 
 
+def _text_field(line: str) -> tuple[str, str]:
+    """The (label, value) in a line of a text import; ("", "") when it is a note. Notes are shown
+    to anyone looking on, so a secret must not end up there for want of a space."""
+    line = line.strip()
+    if line.lower().startswith(("otpauth://", "otpauth-migration://")):
+        return "TOTP", line
+    match = re.match(r"^([^:：]+?)(?::\s+|：\s*)(.+)$", line)
+    if not match:
+        match = re.match(r"^([^:：]+?):(?!//)(.+)$", line)
+        if match and not is_sensitive_label(match.group(1)):
+            match = None
+    return (match.group(1).strip(), match.group(2).strip()) if match else ("", "")
+
+
 def parse_text_file(filepath: str) -> list[dict]:
     # The whole file is read and re.split in memory, so a mis-picked multi-gigabyte file was an
     # out-of-memory kill rather than a message (ROLO-0050). Checked on the size the open file
@@ -1611,14 +1646,13 @@ def parse_text_file(filepath: str) -> list[dict]:
         fields = []
         notes_lines = []
         for line in lines[1:]:
-            match = re.match(r"^([^:]+?):\s+(.+)$", line)
-            if match:
-                label = match.group(1).strip()
-                value = match.group(2).strip()
+            label, value = _text_field(line)
+            if label:
                 fields.append({
                     "label": label,
                     "value": value,
-                    "sensitive": is_sensitive_label(label) or parse_totp_field(label, value) is not None,
+                    "sensitive": is_sensitive_label(label) or field_is_sensitive(
+                        {"label": label, "value": value}),
                 })
             elif line.strip():
                 notes_lines.append(line.strip())
@@ -1791,7 +1825,7 @@ def _csv_field(label: str, value: str) -> dict:
     """A parsed field, sensitive by parse_text_file's rule -- or always, for a TOTP field, so
     a malformed seed is never shown in clear (spec INV-6)."""
     sensitive = (label.strip().casefold() == "totp" or is_sensitive_label(label)
-                 or parse_totp_field(label, value) is not None)
+                 or field_is_sensitive({"label": label, "value": value}))
     return {"label": label, "value": value, "sensitive": sensitive}
 
 
@@ -1801,7 +1835,7 @@ def _csv_entry(name: str, fields: list[dict], notes: str, category: str) -> dict
     if not name.strip():
         url = next((f["value"] for f in fields if f["label"].casefold() == "url"), "")
         name = url if url.strip() else "Untitled"
-    return {"name": name, "fields": fields, "notes": notes, "category": category.strip()}
+    return {"name": name, "fields": fields, "notes": notes, "category": category}
 
 
 def _rolodex_row_to_entry(row: list[str]) -> dict:
@@ -1860,7 +1894,7 @@ def _row_to_entry(targets: list[str], header: list[str], row: list[str]) -> dict
             label = target[len("field:"):] if target.startswith("field:") else column
             fields.append(_csv_field(label, cell))
     notes = "\n".join(filter(None, [notes, *extra_notes]))
-    return _csv_entry(name, fields, notes, category or collections)
+    return _csv_entry(name, fields, notes, (category or collections).strip())
 
 
 def csv_rows_to_entries(fmt: str, header: list[str], rows: list[list[str]]) -> list[dict]:
@@ -4368,6 +4402,9 @@ class MainWindow(Adw.ApplicationWindow):
         # that closed inside the three seconds.
         self._update_cancelled = False
         self._silent_check_id = 0
+        self._staged_update = None  # a checked download that waits for an open dialog
+        self._staged_update_id = 0
+        self._file_work = 0  # open file windows and running exports, which an update waits for
         # ROLO-0051: one update flow at a time -- a check, its offer dialog, and any download
         # it leads to. Repeated menu clicks used to start N checks and N offers, and two
         # accepted offers raced two downloads onto the same os.replace.
@@ -5160,6 +5197,9 @@ class MainWindow(Adw.ApplicationWindow):
         if self._silent_check_id:
             GLib.source_remove(self._silent_check_id)
             self._silent_check_id = 0
+        if self._staged_update is not None:
+            GLib.source_remove(self._staged_update_id)
+            self._install_update(self._staged_update)  # cancelled above, so this deletes it
 
     # --- Opt-in signed auto-update (ROLO-0037) --------------------------------------------
 
@@ -5289,6 +5329,16 @@ class MainWindow(Adw.ApplicationWindow):
             return
         GLib.idle_add(self._install_update, staged)
 
+    def _pick_file(self, show, on_chosen, *data):
+        """Open a file window with *show*, a Gtk.FileDialog's open or save. An update waits until
+        it is answered: get_visible_dialog() does not see these windows."""
+        self._file_work += 1
+
+        def chosen(chooser, result, *rest):
+            self._file_work -= 1
+            on_chosen(chooser, result, *rest)
+        show(self, None, chosen, *data)
+
     def _install_update(self, staged):
         """Swap and relaunch. apply_update does not return -- it replaces this process.
 
@@ -5296,6 +5346,7 @@ class MainWindow(Adw.ApplicationWindow):
         have been locked between _update_worker's own check and this call. Installing then would
         swap the binary and relaunch underneath the unlock screen.
         """
+        self._staged_update = None
         if self._update_cancelled:
             try:
                 os.unlink(staged.path)
@@ -5303,9 +5354,11 @@ class MainWindow(Adw.ApplicationWindow):
                 pass
             self._set_update_busy(False)
             return
-        if self.get_visible_dialog() is not None:
-            # An editor may hold unsaved typing, which the restart would lose (ROLO-0149).
-            GLib.timeout_add_seconds(1, self._install_update, staged)
+        if self.get_visible_dialog() is not None or self._file_work:
+            # An editor may hold unsaved typing, which the restart would lose (ROLO-0149), and an
+            # export may still be on its way to the disk.
+            self._staged_update = staged
+            self._staged_update_id = GLib.timeout_add_seconds(1, self._install_update, staged)
             return
         try:
             apply_update(staged, on_before_exec=self._wipe_secrets_for_update)
@@ -5783,7 +5836,7 @@ class MainWindow(Adw.ApplicationWindow):
         if home:
             chooser.set_initial_folder(Gio.File.new_for_path(home))
 
-        chooser.open(self, None, self._on_import_file_chosen)
+        self._pick_file(chooser.open, self._on_import_file_chosen)
 
     def _on_import_file_chosen(self, chooser, result):
         try:
@@ -5833,7 +5886,7 @@ class MainWindow(Adw.ApplicationWindow):
         home = GLib.get_home_dir()
         if home:
             chooser.set_initial_folder(Gio.File.new_for_path(home))
-        chooser.open(self, None, self._on_import_csv_file_chosen)
+        self._pick_file(chooser.open, self._on_import_csv_file_chosen)
 
     def _on_import_csv_file_chosen(self, chooser, result):
         try:
@@ -5932,7 +5985,7 @@ class MainWindow(Adw.ApplicationWindow):
         save_dialog.set_title(_("Backup vault to..."))
         default_name = f"contacts_backup_{datetime.now().astimezone().strftime('%Y%m%d_%H%M%S')}.vault"
         save_dialog.set_initial_name(default_name)
-        save_dialog.save(self, None, self._on_backup_file_chosen)
+        self._pick_file(save_dialog.save, self._on_backup_file_chosen)
 
     def _on_backup_file_chosen(self, chooser, result):
         try:
@@ -5979,7 +6032,7 @@ class MainWindow(Adw.ApplicationWindow):
         auto = os.path.join(os.path.dirname(os.path.abspath(self.vault_path)), AUTO_BACKUP_DIR)
         if os.path.isdir(auto):
             chooser.set_initial_folder(Gio.File.new_for_path(auto))
-        chooser.open(self, None, self._on_backup_chosen, dialog_class or CheckBackupDialog)
+        self._pick_file(chooser.open, self._on_backup_chosen, dialog_class or CheckBackupDialog)
 
     def _on_backup_chosen(self, chooser, result, dialog_class):
         try:
@@ -6047,13 +6100,14 @@ class MainWindow(Adw.ApplicationWindow):
         stamp = datetime.now().astimezone().strftime('%Y%m%d_%H%M%S')
         save_dialog = Gtk.FileDialog(title=_("Export to file"),
                                      initial_name=f"tinbox_export_{stamp}.vault")
-        save_dialog.save(self, None, self._on_export_vault_file_chosen, password)
+        self._pick_file(save_dialog.save, self._on_export_vault_file_chosen, password)
 
     def _on_export_vault_file_chosen(self, chooser, result, password):
         filepath = self._export_path(chooser, result)
         if filepath:
             # Off the main thread: deriving the key takes about a second.
             # Not a daemon: quitting now waits for the file instead of dropping it.
+            self._file_work += 1
             threading.Thread(target=self._write_export_vault,
                              args=(export_vault(self.vault), password, filepath)).start()
 
@@ -6061,14 +6115,21 @@ class MainWindow(Adw.ApplicationWindow):
         try:
             save_vault(content, password, os.urandom(16), filepath)
         except Exception as exc:  # noqa: BLE001 - a thread's escape would leave no word at all
-            GLib.idle_add(self._show_message, _("Export Error"), str(exc))
+            GLib.idle_add(self._export_vault_done, str(exc))
             return
-        GLib.idle_add(self._toast, _("Exported. Open the file with “Restore vault from backup”."))
+        GLib.idle_add(self._export_vault_done, "")
+
+    def _export_vault_done(self, problem):
+        self._file_work -= 1
+        if problem:
+            self._show_message(_("Export Error"), problem)
+        else:
+            self._toast(_("Exported. Open the file with “Restore vault from backup”."))
 
     def _on_emergency_sheet(self, *_args):
         save_dialog = Gtk.FileDialog(title=_("Save the emergency sheet, then print it"),
                                      initial_name="tinbox-emergency-sheet.html")
-        save_dialog.save(self, None, self._on_emergency_sheet_file_chosen)
+        self._pick_file(save_dialog.save, self._on_emergency_sheet_file_chosen)
 
     def _on_emergency_sheet_file_chosen(self, chooser, result):
         filepath = self._export_path(chooser, result)
@@ -6094,6 +6155,7 @@ class MainWindow(Adw.ApplicationWindow):
         else:
             body = _("This will export all entries to an unencrypted CSV file. Anyone who can "
                      "read the file can read every password. Continue?")
+        body += "\n\n" + _("Pins, tags, expiry dates and earlier versions are not in the file.")
         body += "\n\n" + _("Delete the file once you no longer need it.")
         self._with_password(lambda: self._confirm_destructive(
             _("Export as CSV"), body, "export", _("Export"),
@@ -6107,7 +6169,7 @@ class MainWindow(Adw.ApplicationWindow):
         save_dialog.set_title(_("Export to file"))
         stamp = datetime.now().astimezone().strftime('%Y%m%d_%H%M%S')
         save_dialog.set_initial_name(f"rolodex_export_{stamp}.{extension}")
-        save_dialog.save(self, None, on_chosen)
+        self._pick_file(save_dialog.save, on_chosen)
 
     def _export_path(self, chooser, result):
         """The path the save dialog chose, or None when it was cancelled, had no local path
