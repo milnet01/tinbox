@@ -38,6 +38,8 @@ work* stop working. For Rolodex that means any of:
   Adding fields that `migrate_vault()` fills in is *not* breaking (see MINOR). Changing the
   magic bytes, the KDF, the cipher, or the container layout in `docs/specs/vault-format-and-crypto.md`
   such that a downgrade fails **is** breaking.
+  One exception: 2.4.0 moved the vault to layout version 3, which older apps refuse, as a MINOR
+  release (user decision, 2026-12-24). It sets no precedent.
 - **A documented config key or file location is removed or given incompatible meaning** —
   e.g. renaming a `.rolodex.conf` key, or changing what an existing key's value means.
 - **A supported platform is dropped** — e.g. ceasing to ship one of the three OS binaries, or
