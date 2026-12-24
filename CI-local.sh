@@ -72,15 +72,21 @@ tasks +1
 
 echo
 echo "==> [2/3] pytest"
-# ci.yml runs this under xvfb-run because the runner has no display. A desktop session always
-# has one -- GTK falls back to the session's Wayland socket even with DISPLAY unset -- and
-# xvfb-run is not installed here, so the plain invocation is the local equivalent.
+# Under a virtual display, as in ci.yml. The session's Wayland socket is hidden because GTK
+# prefers it: the tests' windows would open on the user's screen, and a compositor that is not
+# showing one stops drawing it, which fails tests at random.
+screen=()
+if command -v xvfb-run >/dev/null; then
+    screen=(env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET GDK_BACKEND=x11 xvfb-run -a)
+else
+    echo "xvfb-run not found -- the tests will open windows on this desktop." >&2
+fi
 # Parallel where pytest-xdist is installed, capped at 4 workers so the run shares the machine
 # (~/.claude/standards/coding.md § 6). Without xdist the run is serial.
 if python3 -c 'import xdist' 2>/dev/null; then
-    python3 -m pytest tests/ -q -n 4
+    "${screen[@]}" python3 -m pytest tests/ -q -n 4
 else
-    python3 -m pytest tests/ -q
+    "${screen[@]}" python3 -m pytest tests/ -q
 fi
 tasks +1
 
