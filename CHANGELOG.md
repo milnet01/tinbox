@@ -9,6 +9,10 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-24
+
+**Theme:** Restoring backups works again, with tags, expiry dates, QR codes and encrypted exports
+
 ### Added
 
 - **Export to a file with its own password.** (ROLO-0122)
@@ -81,7 +85,7 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 - **Choose the auto-lock and clipboard times in Preferences.** (ROLO-0130)
   Pick how soon Tinbox locks and how soon it wipes a copied password, or *Never*. Until now
-  this meant editing a settings file. On Linux, *Never* for the lock also stops Tinbox locking
+  this meant editing a settings file. *Never* for the lock also stops Tinbox locking
   when the computer sleeps or its screen locks.
 
 ### Fixed
@@ -831,7 +835,8 @@ app reached this state, not a tagged release.)
 - Encrypted backup & restore, plaintext export, and master-password change.
 - Vault schema migration (v1 → v2) applied on load.
 
-[Unreleased]: https://github.com/milnet01/tinbox/compare/v2.4.1...HEAD
+[Unreleased]: https://github.com/milnet01/tinbox/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/milnet01/tinbox/releases/tag/v2.5.0
 [2.4.1]: https://github.com/milnet01/tinbox/releases/tag/v2.4.1
 [2.4.0]: https://github.com/milnet01/tinbox/releases/tag/v2.4.0
 [2.3.0]: https://github.com/milnet01/tinbox/releases/tag/v2.3.0

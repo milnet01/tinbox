@@ -72,6 +72,21 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="2.5.0" date="2026-12-24">
+      <description>
+        <p>Restoring backups works again, with tags, expiry dates, QR codes and encrypted exports.</p>
+        <ul>
+          <li>Restoring a backup works again. Since version 1.4.0 every restore stopped at "Decrypting..." and changed nothing; the backup files were never the problem.</li>
+          <li>The Linux download starts on Ubuntu 24.04 again.</li>
+          <li>Tinbox locks when the computer sleeps, and on Windows, macOS, KDE and GNOME when the screen locks. The Flatpak version locks after sleep only.</li>
+          <li>Give entries tags and expiry dates, pin them to the top, duplicate them, and start new ones from templates.</li>
+          <li>Show a password or code in large type, or as a QR code for your phone.</li>
+          <li>Export to an encrypted file with its own password, check that a backup opens, and print an emergency sheet.</li>
+          <li>Tinbox can ask for the master password again before it shows a secret, and Password Health finds passwords that are shown in the clear.</li>
+          <li>Text size, auto-lock and clipboard times are now in Preferences.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.4.1" date="2026-12-23">
       <description>
         <p>Copied passwords are wiped on Windows and kept out of clipboard history.</p>
