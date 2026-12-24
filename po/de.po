@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:25+0200\n"
+"POT-Creation-Date: 2026-12-24 03:34+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -1955,6 +1955,10 @@ msgid "Password Health"
 msgstr "Passwortzustand"
 
 #: rolodex.py
+msgid "Hide them"
+msgstr "Verbergen"
+
+#: rolodex.py
 msgid "No passwords stored yet."
 msgstr "Noch keine Passwörter gespeichert."
 
@@ -1982,6 +1986,16 @@ msgstr[1] "{n} mehrfach verwendet"
 #: rolodex.py
 msgid "Reused"
 msgstr "Mehrfach verwendet"
+
+#: rolodex.py
+msgid "Passwords shown in the clear"
+msgstr "Offen angezeigte Passwörter"
+
+#: rolodex.py
+msgid ""
+"Tinbox did not know these were passwords when they were saved, or “Hide” was "
+"turned off for them. Anyone looking at your screen can read them."
+msgstr "Tinbox wusste beim Speichern nicht, dass dies Passwörter sind, oder „Verbergen“ wurde für sie ausgeschaltet. Jeder, der auf Ihren Bildschirm schaut, kann sie lesen."
 
 #: rolodex.py
 msgid "Expired or expiring soon"

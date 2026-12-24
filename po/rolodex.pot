@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:25+0200\n"
+"POT-Creation-Date: 2026-12-24 03:34+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1867,6 +1867,10 @@ msgid "Password Health"
 msgstr ""
 
 #: rolodex.py
+msgid "Hide them"
+msgstr ""
+
+#: rolodex.py
 msgid "No passwords stored yet."
 msgstr ""
 
@@ -1893,6 +1897,16 @@ msgstr[1] ""
 
 #: rolodex.py
 msgid "Reused"
+msgstr ""
+
+#: rolodex.py
+msgid "Passwords shown in the clear"
+msgstr ""
+
+#: rolodex.py
+msgid ""
+"Tinbox did not know these were passwords when they were saved, or “Hide” was "
+"turned off for them. Anyone looking at your screen can read them."
 msgstr ""
 
 #: rolodex.py

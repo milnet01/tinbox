@@ -17,8 +17,8 @@ Retroactive spec for the data-movement features (`parse_text_file`, `import_entr
   colon splits label from value), and there must be at least one whitespace character (space or
   tab) after the colon, except after the full-width `：` of Chinese and Japanese. Two more lines
   become fields, so that no secret lands in the notes in the clear: `label:value` without the space
-  when the label is a sensitive one and the value does not start with `//`, and a bare otpauth
-  address, labelled "TOTP". Test: `test_ROLO0154_a_text_import_puts_no_secret_in_the_notes`. The captured value is then `strip()`ped, so a colon followed by only
+  when the field would be a hidden one and the colon is not part of a web address or a time, and a
+  bare otpauth address, labelled "TOTP". Test: `test_ROLO0154_a_text_import_puts_no_secret_in_the_notes`. The captured value is then `strip()`ped, so a colon followed by only
   whitespace yields an empty value. `sensitive` is auto-detected from the label via the same
   `SENSITIVE_KEYWORDS` rule used elsewhere.
 - **INV-3** Non-matching non-empty lines in a block are collected into the entry's `notes`
@@ -146,8 +146,8 @@ ROLO-0115. `auto_backup` copies the vault file; `MainWindow._write_vault` decide
 - **INV-27** This export is an ordinary vault file (`vault-format-and-crypto.md`) under a password
   chosen for it, with a salt of its own, so *Restore* and a first start open it (ROLO-0122). It
   holds the entries and categories, not earlier versions or the bin, since it may be meant for
-  someone else. The open vault is not changed. Tests:
-  `test_ROLO0122_the_export_opens_with_its_own_password_only`,
+  someone else. The open vault is not changed. Quitting waits for the file, however slow the drive.
+  Tests: `test_ROLO0122_the_export_opens_with_its_own_password_only`,
   `test_ROLO0122_the_password_is_checked_before_a_file_is_chosen`.
 
 ## Plaintext export

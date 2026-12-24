@@ -3362,3 +3362,43 @@ def test_ROLO0160_health_offers_to_hide_visible_passwords(app, tmp_path, monkeyp
     assert rolodex.visible_passwords(win.vault) == []
     assert "Hide them" not in [b.get_label() for b in _walk(dialog.get_child())
                                if isinstance(b, Gtk.Button)]
+
+
+def test_ROLO0149_an_update_waits_for_a_running_export(app, tmp_path, monkeypatch):
+    import threading
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    installed, go_on = [], threading.Event()
+    monkeypatch.setattr(rolodex, "apply_update", lambda *a, **k: installed.append(a))
+    monkeypatch.setattr(rolodex, "save_vault", lambda *_a: go_on.wait(20))
+    monkeypatch.setattr(win, "_export_path", lambda *_a: str(tmp_path / "out.vault"))
+    staged = types.SimpleNamespace(path=str(tmp_path / "staged"))
+    try:
+        win._on_export_vault_file_chosen(None, None, "pw")
+        win._install_update(staged)
+        assert installed == []
+        rolodex.GLib.source_remove(win._staged_update_id)
+    finally:
+        go_on.set()
+    for export in rolodex.MainWindow._exports:
+        export.join(20)
+    win._install_update(staged)
+    assert len(installed) == 1
+
+
+def test_ROLO0122_a_failed_export_after_a_lock_is_reported_elsewhere(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    said = []
+    monkeypatch.setattr(win, "_show_message", lambda *args: said.append(args))
+    other = types.SimpleNamespace(get_active_window=lambda: "the unlock screen")
+    monkeypatch.setattr(rolodex.Gio.Application, "get_default", staticmethod(lambda: other))
+    win.vault = None
+    win._export_vault_done("disk full")
+    assert said == [("Export Error", "disk full", "the unlock screen")]
+
+
+def test_ROLO0123_password_health_asks_first(app, tmp_path, monkeypatch):
+    win, _eid, asked, _copied = _asking_window(app, tmp_path, monkeypatch)
+    opened = []
+    monkeypatch.setattr(rolodex.PasswordHealthDialog, "present", lambda self, _w: opened.append(self))
+    win._on_password_health()
+    assert len(asked) == 1 and not opened

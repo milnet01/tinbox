@@ -1130,9 +1130,13 @@ def is_common_password(secret: str) -> bool:
     end = len(text)  # where the digits and symbols at the end begin
     while end and not text[end - 1].isalpha():
         end -= 1
+    digits = text.rstrip(string.punctuation + " ")
+    in_order = ("1234567890" * (len(text) // 10 + 1)).startswith(digits)
     for cut in range(max(end, 1), min(len(text), _LONGEST_COMMON) + 1):
-        # A listed number with more than its own length added is a long number, not a common one.
-        if text[:cut] in COMMON_PASSWORDS and (end or len(text) <= 2 * cut):
+        # A listed number with more than its own length added is a long number, not a common one,
+        # unless what was added is only symbols or the digits that come next.
+        if text[:cut] in COMMON_PASSWORDS and (
+                end or len(text) <= 2 * cut or len(digits) <= cut or in_order):
             return True
     return False
 
@@ -1631,15 +1635,19 @@ def entries_by_category(vault: dict) -> dict[str, list[tuple[str, dict]]]:
 def _text_field(line: str) -> tuple[str, str]:
     """The (label, value) in a line of a text import; ("", "") when it is a note. Notes are shown
     to anyone looking on, so a secret must not end up there for want of a space."""
-    line = line.strip()
-    if line.lower().startswith(("otpauth://", "otpauth-migration://")):
-        return "TOTP", line
+    if line.strip().lower().startswith(("otpauth://", "otpauth-migration://")):
+        return "TOTP", line.strip()
     match = re.match(r"^([^:：]+?)(?::\s+|：\s*)(.+)$", line)
-    if not match:
-        match = re.match(r"^([^:：]+?):(?!//)(.+)$", line)
-        if match and not is_sensitive_label(match.group(1)):
-            match = None
-    return (match.group(1).strip(), match.group(2).strip()) if match else ("", "")
+    if match:
+        return match.group(1).strip(), match.group(2).strip()
+    label, _colon, value = (part.strip() for part in line.partition(":"))
+    # "Reset key at http://..." and "Shopping hours 9:30" are not a label and its value.
+    prose = (re.search(r"\b(https?|ftp)$", label, re.IGNORECASE)
+             or re.search(r"\b\d{1,2}$", label) and re.match(r"\d{2}\b", value))
+    if label and value and not prose and (
+            is_sensitive_label(label) or field_is_sensitive({"label": label, "value": value})):
+        return label, value
+    return "", ""
 
 
 def parse_text_file(filepath: str) -> list[dict]:
@@ -2300,8 +2308,8 @@ def read_clipboard() -> str | None:
                     # never equals what was copied, so it was never wiped (ROLO-0143).
                     return text.removesuffix("\r\n") if cmd[0] == "powershell.exe" else text
                 # Without a display the copy would have failed too, so here xclip found no text.
-                # Unless wl-copy made the copy: then xclip's failure says nothing about it.
-                no_text = no_text or (cmd[0] == "xclip" and not shutil.which("wl-paste"))
+                # Not on Wayland, where wl-copy made the copy: xclip's failure says nothing there.
+                no_text = no_text or (cmd[0] == "xclip" and not os.environ.get("WAYLAND_DISPLAY"))
             except (subprocess.TimeoutExpired, OSError):
                 continue
     return "" if no_text else None
@@ -4135,6 +4143,9 @@ class CategoryHeaderRow(Gtk.ListBoxRow):
 
 
 class MainWindow(Adw.ApplicationWindow):
+    # Export threads, shared by every window: one may outlive the lock of the window it began in.
+    _exports: ClassVar[list[threading.Thread]] = []
+
     def __init__(self, app, vault, salt, password, vault_path, key=None, lock=None,
                  fingerprint=None, read_version=None):
         super().__init__(application=app, title="Tinbox")
@@ -4453,7 +4464,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._silent_check_id = 0
         self._staged_update = None  # a checked download that waits for an open dialog
         self._staged_update_id = 0
-        self._file_work = 0  # open file windows and running exports, which an update waits for
+        self._file_work = 0  # open file windows, which an update waits for
         # ROLO-0051: one update flow at a time -- a check, its offer dialog, and any download
         # it leads to. Repeated menu clicks used to start N checks and N offers, and two
         # accepted offers raced two downloads onto the same os.replace.
@@ -5393,7 +5404,8 @@ class MainWindow(Adw.ApplicationWindow):
                 pass
             self._set_update_busy(False)
             return
-        if self.get_visible_dialog() is not None or self._file_work:
+        if (self.get_visible_dialog() is not None or self._file_work
+                or any(export.is_alive() for export in self._exports)):
             # An editor may hold unsaved typing, which the restart would lose (ROLO-0149), and an
             # export may still be on its way to the disk.
             self._staged_update = staged
@@ -5561,7 +5573,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.expiry_btn.set_visible(n > 0)
 
     def _on_password_health(self, *_args):
-        PasswordHealthDialog(self).present(self)
+        # It shows no value, but "Reused" would confirm one guessed in a new entry.
+        self._with_password(lambda: PasswordHealthDialog(self).present(self))
 
     def _on_preferences(self, *_args):
         themes = getattr(self.get_application(), "themes", None)
@@ -6147,9 +6160,10 @@ class MainWindow(Adw.ApplicationWindow):
         if filepath:
             # Off the main thread: deriving the key takes about a second.
             # Not a daemon: quitting now waits for the file instead of dropping it.
-            self._file_work += 1
-            threading.Thread(target=self._write_export_vault,
-                             args=(export_vault(self.vault), password, filepath)).start()
+            export = threading.Thread(target=self._write_export_vault,
+                                      args=(export_vault(self.vault), password, filepath))
+            MainWindow._exports = [e for e in self._exports if e.is_alive()] + [export]
+            export.start()
 
     def _write_export_vault(self, content, password, filepath):
         try:
@@ -6160,9 +6174,11 @@ class MainWindow(Adw.ApplicationWindow):
         GLib.idle_add(self._export_vault_done, "")
 
     def _export_vault_done(self, problem):
-        self._file_work -= 1
         if problem:
-            self._show_message(_("Export Error"), problem)
+            # After a lock this window is gone, and the unlock screen says it instead.
+            app = Gio.Application.get_default()
+            parent = app.get_active_window() if app is not None and self.vault is None else None
+            self._show_message(_("Export Error"), problem, parent)
         else:
             self._toast(_("Exported. Open the file with “Restore vault from backup”."))
 
@@ -6449,10 +6465,10 @@ class MainWindow(Adw.ApplicationWindow):
     # Utility
     # ------------------------------------------------------------------
 
-    def _show_message(self, title, body):
+    def _show_message(self, title, body, parent=None):
         d = Adw.AlertDialog(heading=title, body=body)
         d.add_response("ok", _("OK"))
-        d.present(self)
+        d.present(parent or self)
 
 
 # --------------------------------------------------------------------------

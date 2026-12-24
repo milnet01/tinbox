@@ -1185,6 +1185,7 @@ def test_ROLO0158_the_windows_wipe_waits_between_tries(monkeypatch):
 
 
 def test_ROLO0158_a_wayland_clipboard_that_cannot_be_read_is_wiped(monkeypatch):
+    monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-test")
     monkeypatch.setattr(rolodex.sys, "platform", "linux")
     monkeypatch.setattr(rolodex.shutil, "which",
                         lambda c: c if c in ("wl-paste", "wl-copy", "xclip") else None)
@@ -1264,3 +1265,29 @@ def test_ROLO0158_a_reused_key_is_reported():
 def test_ROLO0158_a_category_with_spaces_round_trips():
     entry = rolodex._csv_entry("x", [], "", " Work ")
     assert entry["category"] == " Work "
+
+
+def test_ROLO0154_a_text_import_knows_a_seed_from_a_time(tmp_path):
+    path = tmp_path / "in.txt"
+    path.write_text("Shop\n2FA:JBSWY3DPEHPK3PXP\nLink:otpauth://totp/x?secret=JBSWY3DPEHPK3PXP\n"
+                    "Password://abc\nPassword:   \nPIN:4711\nShopping hours 9:30-17:00\n",
+                    encoding="utf-8")
+    (entry,) = rolodex.parse_text_file(str(path))
+    assert [(f["label"], f["value"][:7], f["sensitive"]) for f in entry["fields"]] == [
+        ("2FA", "JBSWY3D", True), ("Link", "otpauth", True), ("Password", "//abc", True),
+        ("Password", "", True), ("PIN", "4711", True)]
+    assert entry["notes"] == "Shopping hours 9:30-17:00"
+
+
+@pytest.mark.parametrize("weak", ["12345678901234567890!", "1234!!!!!", "123456!!!!!!!"])
+def test_ROLO0158_digits_in_order_stay_common(weak):
+    assert rolodex.is_common_password(weak)
+
+
+def test_ROLO0158_an_x11_picture_is_not_wiped_for_wl_clipboard(monkeypatch):
+    monkeypatch.setattr(rolodex.sys, "platform", "linux")
+    monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
+    monkeypatch.setattr(rolodex.shutil, "which", lambda c: c if c in ("wl-paste", "xclip") else None)
+    monkeypatch.setattr(rolodex.subprocess, "run",
+                        lambda cmd, **_k: subprocess.CompletedProcess(cmd, 1, b"", b""))
+    assert rolodex.read_clipboard() == ""
