@@ -1009,8 +1009,10 @@ Wanted work not yet promised to any release.
   Source: user-request-2026-12-09 (password-manager feature survey).
   Blocked-by: ROLO-0116.
 
-- 📋 [ROLO-0122] **Export to a file protected by its own password.**
+- ✅ [ROLO-0122] **Export to a file protected by its own password.**
   Seen in Bitwarden. Same Argon2id and Fernet path as the vault. Build step 5.
+  An ordinary vault file under its own password. Leaves out earlier
+  versions and the bin.
   **Layman:** Exports can be locked with a password instead of saved as plain text.
   Kind: security.
   Source: user-request-2026-12-09 (password-manager feature survey).
