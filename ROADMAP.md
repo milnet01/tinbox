@@ -851,6 +851,8 @@ Wanted work not yet promised to any release.
   resending.
   2026-12-07: the user asked factory-owner@lists.opensuse.org why the
   post was rejected and where to ask instead. Waiting on their reply.
+  2026-12-24: the list owners have not replied. A reminder is drafted for
+  the user to send. Waiting on their reply.
   **Layman:** Learn openSUSE's rules for adding a new app to its official store, before doing the work.
   Kind: investigate.
   Source: user-request-2026-11-18.
@@ -1282,15 +1284,16 @@ Wanted work not yet promised to any release.
   Source: review-code-2026-12-23.
 
 - 📋 [ROLO-0146] **Release 2.5.0.**
-  Waiting-on: user (cut the release now?, 2026-12-23). Recommendation:
-  yes, once the full gate is green. It holds everything under Unreleased
-  in CHANGELOG.md: locking on sleep and screen lock, text size, lock and
+  It holds everything under Unreleasedin CHANGELOG.md: locking on sleep and screen lock, text size, lock and
   clipboard times, large type, web addresses, shortcuts, duplicating,
   checking a backup, and deleting an imported file.
   Now also holds the restore fix (ROLO-0147): every release since 1.4.0
   cannot restore a backup, which makes this release more urgent.
   It also carries ROLO-0159: no 2.x Linux download starts on Ubuntu
   24.04.
+  User decision 2026-12-24: yes, release once the full gate, GitHub's tests
+  and all its builds have passed. Attached files (ROLO-0121) come in the
+  next release. Nothing waits on the user any more.
   **Layman:** Put the finished features in the hands of people who download Tinbox.
   Kind: release.
   Source: session-2026-12-23.
