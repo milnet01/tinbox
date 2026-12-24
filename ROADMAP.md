@@ -1284,7 +1284,7 @@ Wanted work not yet promised to any release.
   Source: review-code-2026-12-23.
 
 - 📋 [ROLO-0146] **Release 2.5.0.**
-  It holds everything under Unreleasedin CHANGELOG.md: locking on sleep and screen lock, text size, lock and
+  It holds everything under Unreleased in CHANGELOG.md: locking on sleep and screen lock, text size, lock and
   clipboard times, large type, web addresses, shortcuts, duplicating,
   checking a backup, and deleting an imported file.
   Now also holds the restore fix (ROLO-0147): every release since 1.4.0
