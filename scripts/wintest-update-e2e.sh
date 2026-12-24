@@ -192,9 +192,17 @@ cycle() {
         [ "$(gh api "repos/$FEED/releases/latest" -q .tag_name 2>/dev/null)" = "v$version" ] && break
         sleep 2
     done
-    # That asked with a login. The PC asks without one, and GitHub may repeat such an answer
-    # for 60 s, so in cycle 2 it could still be told of the version before.
-    [ "$n" = 1 ] || sleep 65
+    # That asked with a login. To a caller without one, GitHub repeats its last answer once
+    # more, however old, and only then looks again. So the PC asks, as Tinbox does, until it is
+    # told of this version; otherwise Tinbox gets the old answer and rightly offers nothing.
+    local told=""
+    for _ in $(seq 20); do
+        told="$(wssh "curl -s -H \"Accept: application/vnd.github+json\" https://api.github.com/repos/$FEED/releases/latest" \
+                | grep -oE '"tag_name": *"[^"]*"' | cut -d'"' -f4)"
+        [ "$told" = "v$version" ] && break
+        sleep 10
+    done
+    [ "$told" = "v$version" ] || { say "FAIL: GitHub still tells the PC '$told'"; return 1; }
     wssh "python \"$WIN_E2E\\e2e_check.py\" mark \"$WIN_E2E\\mark.txt\""
     local job
     job="$(EXE="$WIN_EXE" PW="$PASSWORD" LAUNCH="$launch" KEYS="$OFFER_KEYS" python3 -c '
