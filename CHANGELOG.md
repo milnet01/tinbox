@@ -20,6 +20,10 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
   someone at your unlocked computer cannot read your passwords. Once typed, it counts for two
   minutes. While it is on, search does not look inside hidden values.
 
+- **Password Health finds passwords that are shown in the clear.** (ROLO-0160)
+  Older versions did not know words like *Contraseña* or *Kennwort*, so such a password was saved
+  without hiding it. One button hides them all.
+
 - **An emergency sheet to print.** (ROLO-0135)
   It says where your vault and its copies are and how to open them, for you or someone you trust.
   There is a blank line to write your master password on by hand. Tinbox never fills that in.

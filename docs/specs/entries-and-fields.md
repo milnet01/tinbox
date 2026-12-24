@@ -64,7 +64,10 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
   label contains a word in `ALWAYS_HIDDEN_KEYWORDS` (`seed`, `mnemonic`; ROLO-0097, the user's
   decision of 2026-10-19). Both go through `field_is_sensitive`, at save and at render, so a
   field stored with `sensitive: false` before ROLO-0097 is masked too. The "Hide" box cannot keep
-  such a field visible; *Reveal sensitive* still shows it.
+  such a field visible; *Reveal sensitive* still shows it. A visible field whose label holds one
+  of `PASSWORD_WORDS` may be stored so by a version that did not know the word (ROLO-0160):
+  Password Health lists it, and hides it only when the user asks. Test:
+  `test_ROLO0160_health_offers_to_hide_visible_passwords`.
 - **INV-11** In the detail view a sensitive field shows the mask string (8 bullets) until
   *Reveal sensitive* is toggled; non-sensitive fields always show their value.
 - **INV-12** Reveal is a single window-level toggle (`self._revealed`), not stored per entry; it

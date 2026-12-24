@@ -1252,6 +1252,15 @@ def _entry_age_days(entry: dict, now: datetime) -> float | None:
     return None if stamp is None else (now - stamp).total_seconds() / 86400
 
 
+def visible_passwords(vault: dict) -> list[tuple[str, dict]]:
+    """(entry id, field) for every filled-in field shown in the clear whose label is one of
+    PASSWORD_WORDS, sorted by entry name. Versions before ROLO-0154 did not know those words, so
+    they stored such a field as visible (ROLO-0160)."""
+    return [(eid, f) for eid, entry in list_entries(vault) for f in entry["fields"]
+            if f.get("value") and not field_is_sensitive(f)
+            and any(word in _label_text(f.get("label", "")) for word in PASSWORD_WORDS)]
+
+
 def audit_entries(vault: dict, now: datetime | None = None) -> dict[str, list[dict]]:
     """Entry-level health checks beside audit_passwords' per-secret rating (ROLO-0114).
 
@@ -8686,7 +8695,8 @@ class HistoryDialog(Adw.Dialog):
 
 
 class PasswordHealthDialog(Adw.Dialog):
-    """Read-only checkup listing weak or reused secrets, worst first (ROLO-0008).
+    """Checkup listing weak or reused secrets, worst first (ROLO-0008). It changes nothing but
+    what its "Hide them" button says (ROLO-0160).
 
     All scoring happens in audit_passwords() over the in-memory vault; nothing leaves the process.
     """
@@ -8695,12 +8705,32 @@ class PasswordHealthDialog(Adw.Dialog):
         super().__init__()
         _header, clamp = make_dialog_scaffold(
             self, _("Password Health"), width=460, height=520, clamp_max=440, margin=16)
+        self.main_win = main_win
+        self._clamp = clamp
+        self._fill()
 
+    def _hide_passwords(self, _btn):
+        for _eid, field in visible_passwords(self.main_win.vault):
+            field["sensitive"] = True
+        self.main_win._save()
+        if self.main_win._current_entry_id:
+            self.main_win._show_detail(self.main_win._current_entry_id)
+        self._fill()
+
+    def _fill(self):
+        main_win = self.main_win
         findings = audit_passwords(main_win.vault)
         weak = [f for f in findings if f["strength"] <= 2]
         reused = [f for f in findings if f["reused"]]
 
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        visible = [{"entry_name": main_win.vault["entries"][eid]["name"], "detail": f["label"]}
+                   for eid, f in visible_passwords(main_win.vault)]
+        self._append_entry_checks(vbox, {"visible": visible})
+        if visible:
+            hide_btn = Gtk.Button(label=_("Hide them"), halign=Gtk.Align.START)
+            hide_btn.connect("clicked", self._hide_passwords)
+            vbox.append(hide_btn)
         self._append_entry_checks(vbox, {"expiring": [
             {"entry_name": entry["name"], "detail": entry["expires"]}
             for _eid, entry in expiring_entries(main_win.vault, today())]})
@@ -8746,7 +8776,7 @@ class PasswordHealthDialog(Adw.Dialog):
             vbox.append(listbox)
 
         self._append_entry_checks(vbox, audit_entries(main_win.vault))
-        clamp.set_child(vbox)
+        self._clamp.set_child(vbox)
 
     @staticmethod
     def _append_entry_checks(vbox, checks):
@@ -8754,6 +8784,9 @@ class PasswordHealthDialog(Adw.Dialog):
         what to do, and the entries. A check that found nothing adds nothing."""
         years = STALE_AFTER_DAYS // 365
         sections = (
+            ("visible", _("Passwords shown in the clear"),
+             _("Tinbox did not know these were passwords when they were saved, or “Hide” was "
+               "turned off for them. Anyone looking at your screen can read them.")),
             ("expiring", _("Expired or expiring soon"),
              ngettext("These run out within {n} day, or already have.",
                       "These run out within {n} days, or already have.",

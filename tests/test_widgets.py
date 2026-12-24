@@ -3341,3 +3341,24 @@ def test_ROLO0155_closing_deletes_an_update_that_waits(app, tmp_path, monkeypatc
     assert path.exists()
     win._cancel_pending_update()
     assert not path.exists()
+
+
+def test_ROLO0160_health_offers_to_hide_visible_passwords(app, tmp_path, monkeypatch):
+    from gi.repository import Gtk
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    win._finish_add("Banco", [{"label": "Contraseña", "value": "hunter2", "sensitive": False},
+                              {"label": "Usuario", "value": "sam", "sensitive": False}], "")
+    eid = next(e for e, v in win.vault["entries"].items() if v["name"] == "Banco")
+    win._show_detail(eid)
+    win._current_entry_id = eid
+    assert "hunter2" in [lb.get_text() for lb in _labels(win.detail_box)]
+    dialog = rolodex.PasswordHealthDialog(win)
+    button = next(b for b in _walk(dialog.get_child()) if isinstance(b, Gtk.Button)
+                  and b.get_label() == "Hide them")
+    assert "Contraseña" in [lb.get_text() for lb in _labels(dialog.get_child())]
+    button.emit("clicked")
+    assert [f["sensitive"] for f in win.vault["entries"][eid]["fields"]] == [True, False]
+    assert "hunter2" not in [lb.get_text() for lb in _labels(win.detail_box)]
+    assert rolodex.visible_passwords(win.vault) == []
+    assert "Hide them" not in [b.get_label() for b in _walk(dialog.get_child())
+                               if isinstance(b, Gtk.Button)]
