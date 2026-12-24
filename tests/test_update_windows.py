@@ -267,9 +267,11 @@ def test_helper_rejects_a_digest_that_is_not_hex():
 def test_helper_env(monkeypatch):
     monkeypatch.setenv("LD_LIBRARY_PATH", "/tmp/_MEI1")
     monkeypatch.setenv("SOMETHING", "kept")
+    monkeypatch.setenv("PSModulePath", "from PowerShell 7")
     expected = dict(os.environ)
+    del expected["PSModulePath"]
     expected["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
-    assert rolodex._windows_helper_env() == expected, "os.environ plus the flag, nothing else"
+    assert rolodex._windows_helper_env() == expected, "os.environ, the flag, no PSModulePath"
 
 
 # --- INV-10: no runtime override of the key or the feed ------------------------------------
