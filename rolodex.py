@@ -565,8 +565,9 @@ def unlock_vault(password: str, path: str
             # The rewrite replaces the only copy in the old format; keep one (ROLO-0115). A
             # backup that fails skips the rewrite, and the session's first save backs up again.
             auto_backup(path)
-            save_vault_with_key(vault, key, salt, path)
-            fingerprint = vault_fingerprint(path)
+            if vault_fingerprint(path) == fingerprint:  # again: the copy takes time
+                save_vault_with_key(vault, key, salt, path)
+                fingerprint = vault_fingerprint(path)
         except OSError:
             pass
     return vault, salt, key, fingerprint
@@ -1206,6 +1207,14 @@ def audit_passwords(vault: dict) -> list[dict]:
 STALE_AFTER_DAYS = 3 * 365
 
 
+def seconds_with_sleep() -> float:
+    """A steady clock that also counts the time the computer sleeps, unlike time.monotonic() on
+    Linux and macOS. Windows has no clock_gettime, and its monotonic clock counts sleep."""
+    if not hasattr(time, "clock_gettime"):
+        return time.monotonic()
+    return time.clock_gettime(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC))
+
+
 def parse_stamp(stamp: Any) -> datetime | None:
     """A stored time stamp, or None when it does not parse. A naive one (vaults before
     ROLO-0048) is read as local time."""
@@ -1424,13 +1433,14 @@ def _fold(text: str) -> str:
     return text.casefold().replace("\N{COMBINING DOT ABOVE}", "")
 
 
-def _entry_search_texts(entry: dict) -> list[str]:
+def _entry_search_texts(entry: dict, hidden: bool = True) -> list[str]:
     """Every searchable string of an entry, folded: name, category, each field's label
-    and value (sensitive ones included, search.md INV-3), and notes."""
+    and value (sensitive ones only with *hidden*, search.md INV-3), and notes."""
     texts = [entry["name"], entry.get("category", "")]
     for field in entry["fields"]:
         texts.append(field.get("label", ""))
-        texts.append(field.get("value", ""))
+        if hidden or not field_is_sensitive(field):
+            texts.append(field.get("value", ""))
     texts.append(entry.get("notes", ""))
     return [_fold(t) for t in texts if t]
 
@@ -1443,21 +1453,22 @@ def entry_category(vault: dict, entry: dict) -> str:
 
 
 def search_entries(vault: dict, query: str,
-                   category: str | None = None) -> list[tuple[str, dict]]:
+                   category: str | None = None,
+                   hidden: bool = True) -> list[tuple[str, dict]]:
     """Entries matching *query*, sorted by name (search.md).
 
     The query is split into words, and an entry matches when EVERY word appears somewhere in
     it -- not necessarily in the same field, and in any order -- so "gmail work" finds an entry
     named "Work Gmail" (ROLO-0009). A one-word query behaves exactly as the old substring
     search did. *category* narrows the result to one category ("" = uncategorised); None
-    applies no category filter.
+    applies no category filter. Without *hidden*, hidden values are not looked at.
     """
     words = _fold(query).split()
     results = []
     for eid, entry in vault["entries"].items():
         if category is not None and entry_category(vault, entry) != category:
             continue
-        texts = _entry_search_texts(entry)
+        texts = _entry_search_texts(entry, hidden)
         if all(any(w in t for t in texts) for w in words):
             results.append((eid, entry))
     return sorted(results, key=lambda x: x[1]["name"].lower())
@@ -2235,7 +2246,8 @@ def read_clipboard() -> str | None:
                     # never equals what was copied, so it was never wiped (ROLO-0143).
                     return text.removesuffix("\r\n") if cmd[0] == "powershell.exe" else text
                 # Without a display the copy would have failed too, so here xclip found no text.
-                no_text = no_text or cmd[0] == "xclip"
+                # Unless wl-copy made the copy: then xclip's failure says nothing about it.
+                no_text = no_text or (cmd[0] == "xclip" and not shutil.which("wl-paste"))
             except (subprocess.TimeoutExpired, OSError):
                 continue
     return "" if no_text else None
@@ -3778,6 +3790,8 @@ class UnlockDialog(Gtk.Window):
         for window in self.app.get_windows():
             if isinstance(window, MainWindow):
                 window.vault = window.password = window.salt = window._key = None
+                if hasattr(window, "_silent_check_id"):
+                    window._cancel_pending_update()
                 window.destroy()
 
     def _create_ok(self, vault, salt, pw, key):
@@ -3845,6 +3859,8 @@ class UnlockDialog(Gtk.Window):
             return
         source = gfile.get_path()
         if not source:
+            self._show_error(_(
+                "Tinbox can only use a folder on this computer. Nothing was read or written."))
             return
         self._adopt(source)
 
@@ -4086,7 +4102,7 @@ class MainWindow(Adw.ApplicationWindow):
         )
         self.idle_lock_seconds = config_int(conf, "idle_lock_seconds", DEFAULT_IDLE_LOCK_SECONDS)
         self.ask_again = conf.get(ASK_AGAIN_KEY) is True
-        self._password_typed_at = time.monotonic()  # the unlock just now
+        self._password_typed_at = seconds_with_sleep()  # the unlock just now
         self._idle_source_id = None
         self._last_activity = 0
         self._locking = False
@@ -4447,7 +4463,10 @@ class MainWindow(Adw.ApplicationWindow):
         if vault_fingerprint(self.vault_path) != self._disk_fingerprint:
             raise VaultChangedError(self.vault_path)
         save_vault_with_key(vault, key, salt, self.vault_path)
-        self._disk_fingerprint = vault_fingerprint(self.vault_path)
+        try:
+            self._disk_fingerprint = vault_fingerprint(self.vault_path)
+        except OSError:  # written, then the drive went: matches no file, so the next save asks
+            self._disk_fingerprint = (0, 0, 0)
         self._disk_version = VAULT_VERSION
 
     def _confirm_overwrite_changed_vault(self):
@@ -4573,7 +4592,8 @@ class MainWindow(Adw.ApplicationWindow):
 
         if query or cat_filter is not None:
             # Search or a category filter active: flat list, no grouping
-            entries = search_entries(self.vault, query, category=cat_filter)
+            entries = search_entries(self.vault, query, category=cat_filter,
+                                     hidden=not self.ask_again)
             self._append_entry_rows(entries, rows)
             # Translators: the count under the entry list while a search or filter is active.
             self.count_label.set_text(ngettext("{shown} of {n} entry", "{shown} of {n} entries",
@@ -5097,7 +5117,7 @@ class MainWindow(Adw.ApplicationWindow):
     def _with_password(self, action, hidden=True):
         """Run *action*, which shows or hands out something *hidden*. Where the user wants to be
         asked (ROLO-0123), only after the master password, unless it was typed just now."""
-        recent = time.monotonic() - self._password_typed_at < ASK_AGAIN_AFTER_SECONDS
+        recent = seconds_with_sleep() - self._password_typed_at < ASK_AGAIN_AFTER_SECONDS
         if not hidden or not self.ask_again or recent:
             action()
         else:
@@ -5408,10 +5428,11 @@ class MainWindow(Adw.ApplicationWindow):
     def _toggle_pin(self, entry_id):
         entry = self.vault["entries"][entry_id]
         set_pinned(self.vault, entry_id, not entry["pinned"])
-        self._save()
+        saved = self._save()
         self._refresh_list()
         text = _('Pinned "{name}" to the top') if entry["pinned"] else _('Unpinned "{name}"')
-        self._toast(text.format(name=entry["name"]))
+        if saved:
+            self._toast(text.format(name=entry["name"]))
 
     def _duplicate(self, entry_id):
         new_id = duplicate_entry(self.vault, entry_id)
@@ -6032,7 +6053,8 @@ class MainWindow(Adw.ApplicationWindow):
         filepath = self._export_path(chooser, result)
         if filepath:
             # Off the main thread: deriving the key takes about a second.
-            threading.Thread(target=self._write_export_vault, daemon=True,
+            # Not a daemon: quitting now waits for the file instead of dropping it.
+            threading.Thread(target=self._write_export_vault,
                              args=(export_vault(self.vault), password, filepath)).start()
 
     def _write_export_vault(self, content, password, filepath):
@@ -6054,7 +6076,8 @@ class MainWindow(Adw.ApplicationWindow):
             return
         page = emergency_sheet(self.vault_path, datetime.now().astimezone())
         try:
-            write_private_file(filepath, page.encode("utf-8"))
+            # "replace": a folder name on Linux need not be valid UTF-8.
+            write_private_file(filepath, page.encode("utf-8", "replace"))
         except OSError as exc:
             self._show_message(_("The Sheet Was Not Saved"), str(exc))
             return
@@ -6273,7 +6296,12 @@ class MainWindow(Adw.ApplicationWindow):
         with no categories gets. With them, *parent* is an EntryRow."""
         popover = Gtk.Popover()
         popover.set_parent(parent)
-        popover.connect("closed", lambda p: p.unparent())
+
+        def closed(_popover):
+            popover.unparent()
+            # Its buttons hold it and the row: another ring Python cannot see (_clear_rows).
+            GLib.idle_add(popover.set_child, None)
+        popover.connect("closed", closed)
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         popover.set_child(vbox)
 
@@ -7287,7 +7315,11 @@ class AskAgainDialog(Adw.Dialog):
         vbox.append(self.status)
         clamp.set_child(vbox)
         self.set_focus(self.pw_entry)
-        self.connect("closed", lambda _d: self.pw_entry.set_text(""))
+        self.connect("closed", self._on_closed)
+
+    def _on_closed(self, *_args):
+        self.pw_entry.set_text("")
+        self._action = None  # it holds the value it was to hand out
 
     def _on_continue(self, *_args):
         if self.main_win.password is None:
@@ -7298,7 +7330,7 @@ class AskAgainDialog(Adw.Dialog):
             self.status.set_text(_("Wrong password."))
             self.status.set_visible(True)
             return
-        self.main_win._password_typed_at = time.monotonic()
+        self.main_win._password_typed_at = seconds_with_sleep()
         action, self._action = self._action, None  # a second Enter must not run it twice
         self.close()
         if action is not None:
@@ -7309,6 +7341,7 @@ class ChangePasswordDialog(Adw.Dialog):
     def __init__(self, main_win):
         super().__init__()
         self.main_win = main_win
+        self.connect("closed", self._wipe)
 
         header, clamp = make_dialog_scaffold(
             self, _("Change Master Password"), width=460, height=-1, clamp_max=340, margin=24,
@@ -7373,10 +7406,13 @@ class ChangePasswordDialog(Adw.Dialog):
             self.status.set_visible(True)
             return
 
-        for row in (self.current_pw, self.new_pw, self.confirm_pw):
-            row.set_text("")
+        self._wipe()
         self.main_win._finish_change_password(new)
         self.close()
+
+    def _wipe(self, *_args):
+        for row in (self.current_pw, self.new_pw, self.confirm_pw):
+            row.set_text("")
 
 
 # --------------------------------------------------------------------------
@@ -7461,6 +7497,7 @@ class RestorePasswordDialog(Adw.Dialog):
 
     def _on_closed(self, *_args):
         self._closed = True
+        self.pw_entry.set_text("")
 
     def _unlock_ok(self, vault, salt, pw, key):
         # The KDF runs on a background thread and Cancel/Esc only closes this dialog -- it does
@@ -7760,9 +7797,11 @@ class ManageCategoriesDialog(Adw.Dialog):
         vault = main.vault
         main._collapsed_categories.discard(name)
         record = delete_category(vault, name)
-        main._save()
+        saved = main._save()
         self._rebuild_list()
         main._refresh_list()
+        if not saved:
+            return
 
         def undo():
             if main.vault is not vault:  # locked or restored since: not this vault any more

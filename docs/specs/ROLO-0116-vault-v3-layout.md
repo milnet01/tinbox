@@ -5,7 +5,7 @@
 **Kind:** doc.
 **Source:** ROADMAP ROLO-0116 (user-request-2026-12-09, password-manager feature survey).
 **Blocker for:** ROLO-0014, ROLO-0117, ROLO-0118, ROLO-0119, ROLO-0120, ROLO-0121.
-**Pairs with:** ROLO-0122 (an encrypted export carries the whole v3 vault).
+**Pairs with:** ROLO-0122 (an encrypted export is a v3 vault, without earlier versions or the bin).
 
 **Layman:** The new things the vault file will hold — pins, a recycle bin, old versions, tags, expiry dates and attached files — and how an existing vault is upgraded to hold them.
 

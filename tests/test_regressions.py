@@ -10,6 +10,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -1181,3 +1182,24 @@ def test_ROLO0158_the_windows_wipe_waits_between_tries(monkeypatch):
     monkeypatch.setattr(rolodex.time, "sleep", waits.append)
     rolodex.clear_clipboard_if_unchanged("pw")
     assert waits == [0.5] * 9
+
+
+def test_ROLO0158_a_wayland_clipboard_that_cannot_be_read_is_wiped(monkeypatch):
+    monkeypatch.setattr(rolodex.sys, "platform", "linux")
+    monkeypatch.setattr(rolodex.shutil, "which",
+                        lambda c: c if c in ("wl-paste", "wl-copy", "xclip") else None)
+    ran = []
+
+    def run(cmd, **_kwargs):
+        ran.append(cmd[0])
+        return subprocess.CompletedProcess(cmd, 0 if cmd[0] == "wl-copy" else 1, b"", b"")
+    monkeypatch.setattr(rolodex.subprocess, "run", run)
+    rolodex.clear_clipboard_if_unchanged("pw")
+    assert "wl-copy" in ran
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="the clock is Linux's")
+def test_ROLO0158_the_two_minutes_go_on_while_the_computer_sleeps(monkeypatch):
+    monkeypatch.setattr(rolodex.time, "clock_gettime",
+                        lambda clock: 7.0 if clock == time.CLOCK_BOOTTIME else 0.0)
+    assert rolodex.seconds_with_sleep() == 7.0

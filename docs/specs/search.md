@@ -14,7 +14,10 @@ Retroactive spec for sidebar search (`search_entries`, `MainWindow._on_search_ch
   its `category`, any field `label`, any field `value`, or its `notes`. The words may match in
   different places and in any order, so a one-word query is plain substring matching.
 - **INV-3** Field *values* are searched — including sensitive ones — so a user can find an entry
-  by a known password even though the value is masked in the detail view.
+  by a known password even though the value is masked in the detail view. With "ask for the
+  master password again" on (`master-password.md` INV-12) sensitive values are left out: the
+  number of matches would tell a guesser what they hold. Test:
+  `test_ROLO0123_search_does_not_look_at_hidden_values`.
 - **INV-4** Results are returned sorted by entry name, case-insensitive.
 - **INV-5** While a query or a category filter is active the sidebar shows a flat list of
   matches with **no category grouping**, regardless of whether categories exist.

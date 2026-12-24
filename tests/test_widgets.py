@@ -3146,6 +3146,8 @@ def test_ROLO0122_the_export_opens_with_its_own_password_only(app, tmp_path, mon
     rolodex.migrate_vault(out)
     assert out["entries"][eid]["notes"] == "now" and out["entries"][eid]["history"] == []
     assert out["entries"].keys() == before.keys() and out["trash"] == {}
+    if os.name == "posix":
+        assert os.stat(target).st_mode & 0o777 == 0o600
     assert win.vault["entries"][eid]["history"], "the open vault keeps its own"
     with pytest.raises(InvalidToken):
         rolodex.load_vault(PW, str(target))
@@ -3172,3 +3174,97 @@ def test_ROLO0122_the_password_is_checked_before_a_file_is_chosen(app, tmp_path,
     win._password_typed_at -= 1000
     win._on_export_vault()
     assert len(asked) == 1
+
+
+# --- Findings of the review of tonight's code (ROLO-0158) -----------------------------------
+
+
+def test_ROLO0123_search_does_not_look_at_hidden_values(app, tmp_path, monkeypatch):
+    win, eid, _asked, _copied = _asking_window(app, tmp_path, monkeypatch)
+    win.search_entry.set_text("hunter")
+    win._refresh_list()
+    assert _listed(win) == []
+    win.search_entry.set_text("sam")
+    win._refresh_list()
+    assert _listed(win) == [eid]
+    win.ask_again = False
+    win.search_entry.set_text("hunter")
+    win._refresh_list()
+    assert _listed(win) == [eid]
+
+
+def test_ROLO0123_a_cancelled_question_drops_the_secret(app, tmp_path, monkeypatch):
+    win, _eid, asked, _copied = _asking_window(app, tmp_path, monkeypatch)
+    win._copy_secret()
+    asked[0].emit("closed")
+    assert asked[0]._action is None
+
+
+def test_ROLO0158_typed_passwords_are_wiped_when_the_dialog_closes(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    win._restore_path = "/nonexistent"
+    change, restore = rolodex.ChangePasswordDialog(win), rolodex.RestorePasswordDialog(win)
+    for dlg, row in ((change, change.current_pw), (restore, restore.pw_entry)):
+        row.set_text(PW)
+        dlg.emit("closed")
+        assert row.get_text() == ""
+
+
+def test_ROLO0158_a_save_that_landed_is_not_called_failed(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    real_save, real_print, written = rolodex.save_vault_with_key, rolodex.vault_fingerprint, []
+
+    def save(*args):
+        real_save(*args)
+        written.append(1)
+
+    def fingerprint(path):
+        if written:
+            raise OSError("the drive went away")
+        return real_print(path)
+    monkeypatch.setattr(rolodex, "save_vault_with_key", save)
+    monkeypatch.setattr(rolodex, "vault_fingerprint", fingerprint)
+    assert win._save()
+    monkeypatch.setattr(rolodex, "vault_fingerprint", real_print)
+    with pytest.raises(rolodex.VaultChangedError):
+        win._write_vault(win.vault, win._key, win.salt)
+
+
+def test_ROLO0158_a_row_whose_menu_was_opened_is_freed(app, tmp_path, monkeypatch):
+    import gc
+    import weakref
+    win = _window_with(app, tmp_path, monkeypatch, ["Games", "Work"])
+    win.present()
+    row = next(r for r in win.listbox if isinstance(r, rolodex.EntryRow))
+    menu = win._category_menu(row, "", lambda _c: None, actions=[("x", lambda _e: None)])
+    menu.emit("closed")
+    ref = weakref.ref(row)
+    del row, menu
+    win._refresh_list()
+
+    def freed():
+        gc.collect()
+        return ref() is None
+    assert _settle(freed)
+    win.destroy()
+
+
+def test_ROLO0158_pin_and_category_do_not_claim_a_failed_save(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, ["Games"])
+    said = []
+    monkeypatch.setattr(win, "_toast", said.append)
+    monkeypatch.setattr(rolodex, "show_undo_toast", lambda *args: said.append(args))
+    monkeypatch.setattr(win, "_save", lambda: False)
+    win._toggle_pin(next(iter(win.vault["entries"])))
+    rolodex.ManageCategoriesDialog(win)._finish_delete_category("Games")
+    assert said == []
+
+
+def test_ROLO0158_closing_the_category_dialog_dismisses_its_undo(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, ["Games"])
+    dlg = rolodex.ManageCategoriesDialog(win)
+    dlg._finish_delete_category("Games")
+    dismissed = []
+    dlg._last_undo_toast.connect("dismissed", dismissed.append)
+    dlg.emit("closed")
+    assert dismissed and dlg._undo_toasts == []
