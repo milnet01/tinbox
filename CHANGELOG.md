@@ -86,6 +86,10 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Fixed
 
+- **Locking could freeze Tinbox on an older desktop.** (ROLO-0159)
+  With libadwaita 1.5, as in Ubuntu 24.04, a lock in the instant a window such as *Edit* was
+  opening never finished, and left the vault open.
+
 - **Many small faults found by a full review of the code.** (ROLO-0158)
   Search finds "Straße" when you type "strasse". Notes keep the spaces you type at the start. A backup
   or export can no longer be written over the vault you have open. Checking for updates works behind

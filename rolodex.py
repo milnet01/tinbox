@@ -3755,14 +3755,68 @@ def stored_value_label(value: str) -> Gtk.Label:
         natural_wrap_mode=Gtk.NaturalWrapMode.NONE, xalign=1))
 
 
-def wrapping_line(*widgets, spacing=8, **props) -> Gtk.FlowBox:
+class WrapLayout(Gtk.LayoutManager):
+    """Children side by side at their natural width, going on to more lines where they do not fit.
+
+    In place of Gtk.FlowBox, which on GTK 4.14 asks for its smallest width, one child to a line,
+    unless it fills its parent, and then has the height of a single line (ROLO-0159)."""
+
+    def __init__(self, spacing):
+        super().__init__()
+        self._spacing = spacing
+
+    def do_get_request_mode(self, _widget):
+        return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
+
+    def _lines(self, widget, width):
+        """Each line's height and its (child, x, width); width -1 is one endless line."""
+        lines: list[tuple[int, list]] = []
+        x = 0
+        child = widget.get_first_child()
+        while child is not None:
+            if child.should_layout():
+                least, wide = child.measure(Gtk.Orientation.HORIZONTAL, -1)[:2]
+                if width >= 0:
+                    wide = max(least, min(wide, width))
+                if not lines or (width >= 0 and x + wide > width):
+                    lines.append((0, []))
+                    x = 0
+                tallest, parts = lines[-1]
+                parts.append((child, x, wide))
+                tall = child.measure(Gtk.Orientation.VERTICAL, wide)[1]
+                lines[-1] = (max(tallest, tall), parts)
+                x += wide + self._spacing
+            child = child.get_next_sibling()
+        return lines
+
+    def do_measure(self, widget, orientation, for_size):
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            least = [child.measure(orientation, -1)[0]
+                     for _tall, parts in self._lines(widget, -1) for child, _x, _wide in parts]
+            whole = [x + wide for _tall, parts in self._lines(widget, -1) for _c, x, wide in parts]
+            return max(least, default=0), max(whole, default=0), -1, -1
+        lines = self._lines(widget, for_size)
+        height = sum(tall for tall, _parts in lines) + self._spacing * max(len(lines) - 1, 0)
+        return height, height, -1, -1
+
+    def do_allocate(self, widget, width, _height, _baseline):
+        mirrored = widget.get_direction() == Gtk.TextDirection.RTL
+        y = 0
+        for tall, parts in self._lines(widget, width):
+            for child, x, wide in parts:
+                place = Gdk.Rectangle()
+                place.x = width - x - wide if mirrored else x
+                place.y, place.width, place.height = y, wide, tall
+                child.size_allocate(place, -1)
+            y += tall + self._spacing
+
+
+def wrapping_line(*widgets, spacing=8, **props) -> Gtk.Box:
     """*widgets* side by side, going on to more lines where they do not fit (ROLO-0129)."""
-    line = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=spacing,
-                       row_spacing=spacing, accessible_role=Gtk.AccessibleRole.GROUP, **props)
+    line = Gtk.Box(accessible_role=Gtk.AccessibleRole.GROUP, **props)
+    line.set_layout_manager(WrapLayout(spacing))
     for widget in widgets:
-        widget.set_halign(Gtk.Align.START)
-        # Tab goes to the widget itself, not to the cell around it.
-        line.append(Gtk.FlowBoxChild(child=widget, focusable=False))
+        line.append(widget)
     return line
 
 
@@ -3880,10 +3934,8 @@ def make_dialog_scaffold(dialog, title, *, width=None, height=None,
     # Only the last breakpoint that matches applies, so the narrower one is added last.
     if on_narrow is not None:
         limit, notify = on_narrow
-        dialog.add_breakpoint(Adw.Breakpoint.new(
-            Adw.BreakpointCondition.parse(f"max-width: {limit}sp")))
-        dialog.connect("notify::current-breakpoint",
-                       lambda d, _p: notify(d.get_current_breakpoint() is not None))
+        narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse(f"max-width: {limit}sp"))
+        dialog.add_breakpoint(narrow)
     # Too narrow for the whole header, which would draw its parts over each other. The close
     # button does what Cancel does.
     tight = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 300sp"))
@@ -3894,6 +3946,16 @@ def make_dialog_scaffold(dialog, title, *, width=None, height=None,
         header.pack_start(cancel_btn)
         tight.add_setter(cancel_btn, "visible", False)
     dialog.add_breakpoint(tight)
+    if on_narrow is not None:
+        # The breakpoints' own signals: libadwaita 1.5 never notifies current-breakpoint.
+        applied: set[Adw.Breakpoint] = set()
+
+        def changed(point, on):
+            (applied.add if on else applied.discard)(point)
+            notify(bool(applied))
+        for point in (narrow, tight):
+            point.connect("apply", changed, True)
+            point.connect("unapply", changed, False)
     return header, clamp
 
 
@@ -5285,9 +5347,9 @@ class MainWindow(Adw.ApplicationWindow):
         ts_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_top=16)
         created = str(entry.get("created") or "")[:19].replace("T", " ")
         modified = str(entry.get("modified") or "")[:19].replace("T", " ")
-        ts_created = Gtk.Label(label=_("Created: {date}").format(date=created), xalign=0)
+        ts_created = Gtk.Label(label=_("Created: {date}").format(date=created), xalign=0, wrap=True)
         ts_created.add_css_class("timestamp")
-        ts_modified = Gtk.Label(label=_("Modified: {date}").format(date=modified), xalign=0)
+        ts_modified = Gtk.Label(label=_("Modified: {date}").format(date=modified), xalign=0, wrap=True)
         ts_modified.add_css_class("timestamp")
         ts_box.append(ts_created)
         ts_box.append(ts_modified)
@@ -5368,9 +5430,9 @@ class MainWindow(Adw.ApplicationWindow):
         countdown = Gtk.Box(spacing=6)
         countdown.append(ring)
         countdown.append(rem_label)
-        row.add_suffix(wrapping_line(code_label, countdown, spacing=6, valign=Gtk.Align.CENTER))
-
-        row.add_suffix(self._large_type_button(_("2FA code"), totp_cfg=cfg))
+        row.add_suffix(wrapping_line(
+            code_label, countdown, self._large_type_button(_("2FA code"), totp_cfg=cfg),
+            spacing=6, valign=Gtk.Align.CENTER))
         copy_btn = a11y_label(Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER,
                                          tooltip_text=_("Copy 2FA code")), _("Copy 2FA code"))
         copy_btn.add_css_class("flat")
@@ -8814,7 +8876,10 @@ class LargeTypeDialog(Adw.Dialog):
         _header, clamp = make_dialog_scaffold(
             self, label, width=560, height=-1, clamp_max=540, margin=16)
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        self.cells = wrapping_line(max_children_per_line=16)
+        # A FlowBox for its arrow keys; it must fill the width (see WrapLayout).
+        self.cells = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=8,
+                                 row_spacing=8, accessible_role=Gtk.AccessibleRole.GROUP,
+                                 max_children_per_line=16)
         self.cells.set_direction(Gtk.TextDirection.LTR)  # position 1 is on the left, always
         body.append(self.cells)
         legend = wrapping_line(self._cell("0", _("Digit")), self._cell("#", _("Symbol")), spacing=16)

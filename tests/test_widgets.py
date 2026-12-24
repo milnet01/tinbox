@@ -2250,6 +2250,7 @@ def test_ROLO0147_a_restore_from_the_open_dialog_replaces_the_vault(app, tmp_pat
     win._restore_path = str(backup)
     dlg = rolodex.RestorePasswordDialog(win)
     dlg.present(win)
+    _let_it_open(dlg)
     done = []
     real = dlg._unlock_ok
     monkeypatch.setattr(dlg, "_unlock_ok", lambda *a: (real(*a), done.append(1)) and None)
@@ -2543,6 +2544,13 @@ def _settle(done, seconds=20.0):
     while not done() and time.monotonic() < end:
         ctx.iteration(False)
     return done()
+
+
+def _let_it_open(dlg):
+    """Give the dialog a moment on screen, as a person does: libadwaita 1.5 ignores a close that
+    comes before its opening has begun to show."""
+    assert _settle(lambda: dlg.get_child().get_width() > 0)
+    _settle(lambda: False, seconds=0.2)
 
 
 def _narrow_window(app, tmp_path, monkeypatch):
@@ -3142,6 +3150,7 @@ def test_ROLO0123_the_editor_opens_once_the_password_is_typed(app, tmp_path, mon
     win._on_edit(None, next(iter(win.vault["entries"])))
     asking = win.get_visible_dialog()
     assert isinstance(asking, rolodex.AskAgainDialog)
+    _let_it_open(asking)
     asking.pw_entry.set_text(PW)
     asking.pw_entry.emit("entry-activated")
     assert _settle(lambda: isinstance(win.get_visible_dialog(), rolodex.AddEditDialog))
@@ -3469,3 +3478,46 @@ def test_ROLO0159_a_dialog_that_will_not_close_does_not_stop_the_lock(app, tmp_p
     assert win.vault is None and win._key is None
     assert _texts(dlg.box) == [] and dlg._secrets == []
     assert win not in rolodex.Gtk.Window.list_toplevels()
+
+
+def test_ROLO0159_an_entry_keeps_its_buttons_on_one_line_clear_of_the_dates(app, tmp_path,
+                                                                            monkeypatch):
+    """GTK 4.14 put the three buttons on three lines and gave them the height of one."""
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    eid = rolodex.add_entry(win.vault, "Shop", [
+        {"label": "TOTP", "value": "JBSWY3DPEHPK3PXP", "sensitive": True}])
+    win.set_default_size(1000, 700)
+    win.present()
+    win._show_detail(eid)
+    win.split_view.set_show_content(True)
+
+    def lines_in(widget):
+        found = [widget] if isinstance(widget.get_layout_manager(), rolodex.WrapLayout) else []
+        for child in widget:
+            found += lines_in(child)
+        return found
+    assert _settle(lambda: all(line.get_width() > 0 for line in lines_in(win.detail_box)))
+    lines = lines_in(win.detail_box)
+    assert len(lines) == 2, "the code's and the buttons'"
+    for line in lines:
+        spots = [part.compute_bounds(line)[1] for part in line]
+        assert max(s.origin.y for s in spots) < min(s.origin.y + s.size.height for s in spots)
+        assert spots[-1].origin.x + spots[-1].size.width <= line.get_width() + 1
+    win.destroy()
+
+
+@pytest.mark.parametrize("mirrored", [False, True])
+def test_ROLO0159_a_line_wraps_where_it_must(app, mirrored):
+    from gi.repository import Gdk, Gtk
+    parts = [Gtk.Box(width_request=wide, height_request=20) for wide in (100, 60, 60)]
+    line = rolodex.wrapping_line(*parts, spacing=10)
+    line.set_direction(Gtk.TextDirection.RTL if mirrored else Gtk.TextDirection.LTR)
+    across, down = Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL
+    assert line.measure(across, -1)[:2] == (100, 240)
+    assert [line.measure(down, wide)[0] for wide in (240, 239, 170, 169, 100)] == [20, 50, 50, 50, 80]
+    room = Gdk.Rectangle()
+    room.width, room.height = 170, 50
+    line.size_allocate(room, -1)
+    spots = [part.compute_bounds(line)[1].origin for part in parts]
+    assert [(s.x, s.y) for s in spots] == (
+        [(70, 0), (0, 0), (110, 30)] if mirrored else [(0, 0), (110, 0), (0, 30)])
