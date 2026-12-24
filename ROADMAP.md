@@ -1384,9 +1384,14 @@ Wanted work not yet promised to any release.
   Source: review-code-2026-12-23.
   Priority: 3 — none loses data by itself.
 
-- 📋 [ROLO-0158] **Low findings of the code review.**
+- ✅ [ROLO-0158] **Low findings of the code review.**
   About 70 small ones, some of them documents that no longer match the
   code. Confirm each before fixing.
+  Left out, as they cannot be tested here: Ctrl+click as the secondary
+  click on a Mac, and non-ASCII text through WSL's clipboard tools.
+  Not changed: a forged lock signal on GLib before 2.80.1 can only lock
+  the app, and moving the category reorder to the pure layer fixes
+  nothing a user sees.
   **Layman:** Small faults and outdated notes found by the review.
   Kind: review-fix.
   Source: review-code-2026-12-23.
