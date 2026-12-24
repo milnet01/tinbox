@@ -3432,3 +3432,20 @@ def test_ROLO0144_never_says_everywhere_that_it_stops_the_sleep_lock(monkeypatch
     monkeypatch.setenv("FLATPAK_ID", "x")
     dialog = rolodex.PreferencesDialog(make_themes(), PreferencesWin())
     assert "sleep" in dialog.idle_row.get_subtitle()
+
+
+def test_ROLO0138_the_qr_code_shows_when_asked_and_goes_with_the_dialog(app):
+    dlg = rolodex.LargeTypeDialog("Password", "hunter2", None, ("hunter2", "Scan this"))
+    assert dlg.qr_button.get_visible() and not dlg.qr_picture.get_visible()
+    dlg.qr_button.emit("clicked")
+    picture = dlg.qr_picture.get_paintable()
+    assert picture.get_width() == picture.get_height() == (21 + 8) * 8
+    assert dlg.qr_hint.get_text() == "Scan this" and not dlg.qr_button.get_visible()
+    dlg._on_closed()
+    assert dlg.qr_picture.get_paintable() is None and dlg._qr == ("", "")
+
+
+def test_ROLO0138_no_qr_code_for_a_live_code_or_a_text_too_long(app):
+    cfg = rolodex.parse_totp_field("TOTP", "JBSWY3DPEHPK3PXP")
+    assert not rolodex.LargeTypeDialog("2FA code", totp_cfg=cfg).qr_button.get_visible()
+    assert not rolodex.LargeTypeDialog("x", "x", None, ("é" * 334, "")).qr_button.get_visible()

@@ -27,6 +27,11 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 - **Tinbox locks on sleep and screen lock on Windows and macOS too.** (ROLO-0144)
   The Flatpak version now locks when the computer has slept.
 
+- **QR codes for your phone.** (ROLO-0138)
+  Open a value in large type and choose *Show a QR code*. Scan it to set up a 2FA code in an
+  authenticator app, to join a Wi-Fi network (add a field named *SSID* beside the password), or
+  just to get the text. Nothing leaves your computer but what the camera sees.
+
 - **An emergency sheet to print.** (ROLO-0135)
   It says where your vault and its copies are and how to open them, for you or someone you trust.
   There is a blank line to write your master password on by hand. Tinbox never fills that in.

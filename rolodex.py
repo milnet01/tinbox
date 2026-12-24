@@ -3429,6 +3429,186 @@ def sweep_stale_update_temps(target: str | None = None) -> int:
     return removed
 
 
+# ---------------------------------------------------------------------------
+# QR codes (ROLO-0138)
+# ---------------------------------------------------------------------------
+
+# Our own, as a package would see the secrets and need adding to every build. ISO/IEC 18004: byte
+# mode, error correction level M, versions 1 to 20, which a phone still reads from a screen.
+# Per version: (error correction bytes in a block, number of blocks).
+QR_BLOCKS = ((10, 1), (16, 1), (26, 1), (18, 2), (24, 2), (16, 4), (18, 4), (22, 4), (22, 5), (26, 5),
+             (30, 5), (22, 8), (22, 9), (24, 9), (24, 10), (28, 10), (28, 11), (26, 13), (26, 14),
+             (26, 16))
+QR_MASKS: tuple[Callable[[int, int], bool], ...] = (  # (row, column) -> flip this square
+    lambda r, c: (r + c) % 2 == 0,
+    lambda r, c: r % 2 == 0,
+    lambda r, c: c % 3 == 0,
+    lambda r, c: (r + c) % 3 == 0,
+    lambda r, c: (r // 2 + c // 3) % 2 == 0,
+    lambda r, c: r * c % 2 + r * c % 3 == 0,
+    lambda r, c: (r * c % 2 + r * c % 3) % 2 == 0,
+    lambda r, c: ((r + c) % 2 + r * c % 3) % 2 == 0,
+)
+QrGrid = list[list[bool]]
+
+
+def _qr_multiply(a: int, b: int) -> int:
+    """a times b in the field of 256 elements that the error correction uses."""
+    product = 0
+    while b:
+        if b & 1:
+            product ^= a
+        a = a << 1 ^ (0x11D if a & 0x80 else 0)
+        b >>= 1
+    return product
+
+
+def _qr_error_correction(data: list[int], length: int) -> list[int]:
+    """The *length* Reed-Solomon bytes for one block."""
+    generator, root = [0] * (length - 1) + [1], 1
+    for _i in range(length):
+        generator = [_qr_multiply(g, root) ^ after
+                     for g, after in zip(generator, [*generator[1:], 0])]
+        root = _qr_multiply(root, 2)
+    rest = [0] * length
+    for byte in data:
+        factor = byte ^ rest[0]
+        rest = [r ^ _qr_multiply(g, factor) for r, g in zip([*rest[1:], 0], generator)]
+    return rest
+
+
+def _qr_frame(version: int) -> dict[tuple[int, int], bool]:
+    """The squares that do not depend on the data, as {(row, column): black}. The format squares
+    are taken, and filled in by _qr_format."""
+    size = 17 + 4 * version
+    frame = {}
+    for i in range(size):  # the dotted lines
+        frame[6, i] = frame[i, 6] = i % 2 == 0
+    for row, col in ((3, 3), (3, size - 4), (size - 4, 3)):  # the three corners
+        for r in range(max(row - 4, 0), min(row + 5, size)):
+            for c in range(max(col - 4, 0), min(col + 5, size)):
+                frame[r, c] = max(abs(r - row), abs(c - col)) not in (2, 4)
+    if version > 1:  # the small squares
+        n = version // 7 + 2
+        step = (version * 4 + n * 2 + 1) // (n * 2 - 2) * 2
+        places = [6] + [size - 7 - i * step for i in range(n - 1)]
+        for row in places:
+            for col in places:
+                if (row, col) not in ((6, 6), (6, size - 7), (size - 7, 6)):
+                    for r in range(row - 2, row + 3):
+                        for c in range(col - 2, col + 3):
+                            frame[r, c] = max(abs(r - row), abs(c - col)) != 1
+    if version >= 7:
+        rest = version
+        for _i in range(12):
+            rest = rest << 1 ^ (rest >> 11) * 0x1F25
+        for i in range(18):
+            black = bool((version << 12 | rest) >> i & 1)
+            frame[i // 3, size - 11 + i % 3] = frame[size - 11 + i % 3, i // 3] = black
+    frame.update(_qr_format(size, 0))
+    return frame
+
+
+def _qr_format(size: int, mask: int) -> dict[tuple[int, int], bool]:
+    """The squares that tell a reader the error correction level (M) and the mask, twice over."""
+    rest = mask  # level M is 00, so this is the whole of the data
+    for _i in range(10):
+        rest = rest << 1 ^ (rest >> 9) * 0x537
+    bits = (mask << 10 | rest) ^ 0x5412
+    first = [(i, 8) for i in (0, 1, 2, 3, 4, 5, 7, 8)] + [(8, c) for c in (7, 5, 4, 3, 2, 1, 0)]
+    second = [(8, size - 1 - i) for i in range(8)] + [(size - 7 + i, 8) for i in range(7)]
+    squares = {place: bool(bits >> i & 1) for places in (first, second)
+               for i, place in enumerate(places)}
+    squares[size - 8, 8] = True
+    return squares
+
+
+def _qr_penalty(grid: QrGrid) -> int:
+    """How hard *grid* is to read: long runs of one colour, and 2 by 2 blocks of it."""
+    score = 0
+    for line in (*grid, *zip(*grid)):
+        run = 1
+        for before, square in zip(line, [*line[1:], None]):
+            if square == before:
+                run += 1
+            else:
+                score += run - 2 if run >= 5 else 0
+                run = 1
+    for upper, lower in zip(grid, grid[1:]):
+        for i in range(len(upper) - 1):
+            score += 3 * (upper[i] == upper[i + 1] == lower[i] == lower[i + 1])
+    return score
+
+
+def qr_code(text: str) -> QrGrid | None:
+    """The squares of a QR code holding *text*, True for black, by rows and without the white
+    border it needs. None when the text is too long."""
+    data = text.encode("utf-8")
+    for version, (ecc, blocks) in enumerate(QR_BLOCKS, 1):
+        frame = _qr_frame(version)
+        size = 17 + 4 * version
+        total = (size * size - len(frame)) // 8
+        room = (total - ecc * blocks) * 8
+        count_bits = 8 if version < 10 else 16
+        if 4 + count_bits + 8 * len(data) <= room:
+            break
+    else:
+        return None
+    bits = f"{4:04b}{len(data):0{count_bits}b}" + "".join(f"{byte:08b}" for byte in data)
+    bits += "0" * min(4, room - len(bits))
+    bits += "0" * (-len(bits) % 8)
+    words = [int(bits[i:i + 8], 2) for i in range(0, len(bits), 8)]
+    words += ([0xEC, 0x11] * room)[:room // 8 - len(words)]
+
+    parts, start = [], 0
+    for i in range(blocks):  # the last ones hold one byte more
+        end = start + (total // blocks - ecc) + (i >= blocks - total % blocks)
+        parts.append(words[start:end])
+        start = end
+    checks = [_qr_error_correction(part, ecc) for part in parts]
+    stream = [part[i] for i in range(len(parts[-1])) for part in parts if i < len(part)]
+    stream += [check[i] for i in range(ecc) for check in checks]
+
+    # The data runs in columns two wide, up and down in turn, from the right.
+    order = []
+    for turn, right in enumerate(range(size - 1, 0, -2)):
+        right -= right <= 6  # the dotted line is skipped
+        rows = range(size) if turn % 2 else range(size - 1, -1, -1)
+        order += [(r, c) for r in rows for c in (right, right - 1) if (r, c) not in frame]
+    filled = {place: i < len(stream) * 8 and bool(stream[i // 8] >> (7 - i % 8) & 1)
+              for i, place in enumerate(order)}
+
+    def masked(number: int) -> QrGrid:
+        squares = {**frame, **_qr_format(size, number)}
+        flip = QR_MASKS[number]
+        squares.update({(r, c): black != flip(r, c) for (r, c), black in filled.items()})
+        return [[squares[r, c] for c in range(size)] for r in range(size)]
+    return min((masked(number) for number in range(8)), key=_qr_penalty)
+
+
+QR_MAX_BYTES = 666  # what qr_code can hold
+
+
+def qr_payload(entry: dict, field: dict) -> tuple[str, str]:
+    """(what a QR code for *field* holds, what to do with it). A 2FA seed becomes the address that
+    authenticator apps scan, and a hidden value beside a field named SSID the text that joins a
+    phone to that Wi-Fi network."""
+    label, value = field.get("label", ""), field.get("value", "")
+    totp = parse_totp_field(label, value)
+    if totp is not None:
+        if not value.strip().lower().startswith("otpauth://"):
+            secret = base64.b32encode(totp["secret"]).decode("ascii").rstrip("=")
+            value = f"otpauth://totp/{urllib.parse.quote(entry['name'], safe='')}?secret={secret}"
+        return value.strip(), _("Scan this with an authenticator app to get the same codes there.")
+    network = next((f["value"] for f in entry["fields"]
+                    if "ssid" in f.get("label", "").lower() and f.get("value")), "")
+    if network and field_is_sensitive(field):
+        name, password = (re.sub(r'([\\;,:"])', r"\\\1", text) for text in (network, value))
+        return (f"WIFI:T:WPA;S:{name};P:{password};;",
+                _("Scan this with a phone to join the Wi-Fi network “{name}”.").format(name=network))
+    return value, _("Scan this with a phone to get the text there.")
+
+
 # ===========================================================================
 # GTK4 / Adwaita GUI
 # ===========================================================================
@@ -5012,9 +5192,10 @@ class MainWindow(Adw.ApplicationWindow):
                 open_btn.connect("clicked", lambda _b, u=url: self._open_url(u))
                 row.add_suffix(open_btn)
 
-            if 0 < len(field["value"]) <= LARGE_TYPE_MAX:
+            if 0 < len(field["value"]) <= LARGE_TYPE_MAX or totp_cfg:
                 row.add_suffix(self._large_type_button(field["label"], field["value"],
-                                                       hidden=is_sensitive))
+                                                       hidden=is_sensitive,
+                                                       qr=qr_payload(entry, field)))
 
             # Copy button
             copy_btn = Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER,
@@ -5131,13 +5312,13 @@ class MainWindow(Adw.ApplicationWindow):
             self._show_detail(self._current_entry_id)  # add the warning to rows already drawn
         return False
 
-    def _large_type_button(self, label, value="", totp_cfg=None, hidden=False):
+    def _large_type_button(self, label, value="", totp_cfg=None, hidden=False, qr=("", "")):
         name = _("Show {label} in large type").format(label=label)
         btn = a11y_label(Gtk.Button(icon_name="zoom-in-symbolic", tooltip_text=name,
                                     valign=Gtk.Align.CENTER), name)
         btn.add_css_class("flat")
         btn.connect("clicked", lambda _b: self._with_password(
-            lambda: LargeTypeDialog(label, value, totp_cfg).present(self), hidden))
+            lambda: LargeTypeDialog(label, value, totp_cfg, qr).present(self), hidden))
         return btn
 
     def _build_totp_row(self, cfg):
@@ -8580,13 +8761,28 @@ class RecycleBinDialog(Adw.Dialog):
 LARGE_TYPE_MAX = 128  # characters; each is a widget, and a longer value is no longer read off
 
 
+def qr_texture(grid):
+    """A picture of a qr_code() result: black on white in every theme, as readers expect, with the
+    white border of four squares they need."""
+    dot, border = 8, 4
+    side = len(grid) + 2 * border
+    white = [False] * side
+    pixels = b"".join(b"".join((b"\x00" if black else b"\xff") * (3 * dot) for black in row) * dot
+                      for row in ([white] * border + [[False] * border + row + [False] * border
+                                                      for row in grid] + [white] * border))
+    side *= dot
+    return Gdk.MemoryTexture.new(side, side, Gdk.MemoryFormat.R8G8B8, GLib.Bytes.new(pixels), side * 3)
+
+
 class LargeTypeDialog(Adw.Dialog):
     """One value in large, numbered characters, to read or type elsewhere (ROLO-0128). With
     *totp_cfg* it shows that 2FA seed's live code instead of *value*. A digit has a solid line
-    under it and a symbol a dashed one, so neither is told apart by colour alone."""
+    under it and a symbol a dashed one, so neither is told apart by colour alone. *qr* is what
+    qr_payload gave, shown as a QR code when asked for (ROLO-0138)."""
 
-    def __init__(self, label, value="", totp_cfg=None):
+    def __init__(self, label, value="", totp_cfg=None, qr=("", "")):
         super().__init__()
+        self._qr = qr
         self._cfg = totp_cfg
         self._shown = None
         self._tick_id = None
@@ -8600,6 +8796,15 @@ class LargeTypeDialog(Adw.Dialog):
         body.append(legend)
         self.remaining = Gtk.Label(xalign=0, visible=totp_cfg is not None)
         body.append(self.remaining)
+        self.qr_button = Gtk.Button(label=_("Show a QR code"), halign=Gtk.Align.CENTER,
+                                    visible=0 < len(qr[0].encode("utf-8")) <= QR_MAX_BYTES)
+        self.qr_button.connect("clicked", self._show_qr)
+        body.append(self.qr_button)
+        self.qr_picture = Gtk.Picture(visible=False, height_request=280, halign=Gtk.Align.CENTER,
+                                      alternative_text=_("QR code"))
+        body.append(self.qr_picture)
+        self.qr_hint = Gtk.Label(visible=False, wrap=True, justify=Gtk.Justification.CENTER)
+        body.append(self.qr_hint)
         clamp.set_child(body)
         self.connect("closed", self._on_closed)
         if totp_cfg is None:
@@ -8639,6 +8844,14 @@ class LargeTypeDialog(Adw.Dialog):
             self.cells.append(a11y_label(Gtk.FlowBoxChild(child=self._cell(char, str(i))),
                                          f"{i}: {_('Space') if char == ' ' else char}"))
 
+    def _show_qr(self, _button):
+        text, hint = self._qr
+        self.qr_picture.set_paintable(qr_texture(qr_code(text)))
+        self.qr_picture.set_visible(True)
+        self.qr_hint.set_text(hint)
+        self.qr_hint.set_visible(True)
+        self.qr_button.set_visible(False)
+
     def _tick(self):
         now, cfg = time.time(), self._cfg
         self._show(totp_code(cfg["secret"], now, cfg["digits"], cfg["period"], cfg["algorithm"]))
@@ -8652,6 +8865,9 @@ class LargeTypeDialog(Adw.Dialog):
             GLib.source_remove(self._tick_id)
             self._tick_id = None
         self._cfg = self._shown = None
+        self._qr = ("", "")
+        self.qr_picture.set_paintable(None)
+        self.qr_hint.set_text("")
         self.cells.remove_all()
 
 

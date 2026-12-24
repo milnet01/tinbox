@@ -848,3 +848,42 @@ def test_ROLO0135_the_sheet_says_where_the_vault_is_and_leaves_the_password_blan
     assert "github.com/milnet01/tinbox/releases/latest" in page
     assert "2026-12-24" in page
     assert page.count('class="write"></') == 2  # the password and the user's own backups
+
+
+# --- QR codes (ROLO-0138) -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("length, digest", [
+(1, "28497f16e94fab06"),
+    (14, "10cc2e838831b7ba"),
+    (100, "a9d353cf51cb1452"),
+    (200, "fb69395f5f8d8d01"),
+    (400, "8f048274792a9560"),
+    (666, "ffdca6e77f4291b4"),
+])
+def test_ROLO0138_a_qr_code_is_what_the_standard_says(length, digest):
+    """The digests are of codes that matched the qrcode library square for square (2026-12-24)."""
+    import hashlib
+    grid = rolodex.qr_code("".join(chr(33 + i * 7 % 90) for i in range(length)))
+    assert hashlib.sha256(bytes(square for row in grid for square in row)).hexdigest()[:16] == digest
+
+
+def test_ROLO0138_a_text_too_long_makes_no_qr_code():
+    assert len(rolodex.qr_code("x" * rolodex.QR_MAX_BYTES)) == 97
+    assert rolodex.qr_code("x" * (rolodex.QR_MAX_BYTES + 1)) is None
+
+
+def test_ROLO0138_what_each_kind_of_field_puts_in_the_code():
+    seed = {"label": "2FA", "value": "jbsw y3dp ehpk 3pxp", "sensitive": True}
+    wifi = {"label": "Password", "value": 'a;b\\c:"d', "sensitive": True}
+    ssid = {"label": "SSID", "value": "My, net", "sensitive": False}
+    entry = {"name": "Home & Co", "fields": [seed, wifi, ssid]}
+    text, _hint = rolodex.qr_payload(entry, seed)
+    assert text == "otpauth://totp/Home%20%26%20Co?secret=JBSWY3DPEHPK3PXP"
+    assert rolodex.parse_totp_field("", text) == rolodex.parse_totp_field("2FA", seed["value"])
+    text, hint = rolodex.qr_payload(entry, wifi)
+    assert text == 'WIFI:T:WPA;S:My\\, net;P:a\\;b\\\\c\\:\\"d;;' and "My, net" in hint
+    assert rolodex.qr_payload(entry, ssid)[0] == "My, net"
+    assert rolodex.qr_payload({"name": "x", "fields": [wifi]}, wifi)[0] == wifi["value"]
+    address = {"label": "TOTP", "value": "otpauth://totp/x?secret=JBSWY3DPEHPK3PXP&digits=8"}
+    assert rolodex.qr_payload(entry, address)[0] == address["value"]

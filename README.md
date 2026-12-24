@@ -49,7 +49,10 @@ your machine. It runs on Linux, Windows, and macOS.
   have shortcuts, such as `Ctrl+B` to copy the username, `Ctrl+T` for the 2FA code and
   `Ctrl+E` to edit; `Ctrl+?` lists them all. `Ctrl+D`, or a right-click, duplicates an entry.
 - **Large type.** Show a password or code in big, numbered characters, with digits and symbols
-  underlined differently, so it is easy to read or type on another device.
+  underlined differently, so it is easy to read or type on another device. The same window can
+  show it as a **QR code** for a phone to scan. For a 2FA secret that sets up the code in the
+  phone's authenticator app. For a password in an entry with a field named *SSID*, it joins the
+  phone to that Wi-Fi network.
 - **Import your existing list** from a plain text file, or from a CSV file that Bitwarden,
   KeePassXC, Chrome, Edge, Brave, Firefox or 1Password exported — with a preview and a
   skip-duplicates step.
