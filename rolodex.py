@@ -188,6 +188,8 @@ PASSPHRASE_MAX_WORDS = 12
 # Security timeouts, both user-configurable via .rolodex.conf (0 disables).
 DEFAULT_CLIPBOARD_CLEAR_SECONDS = 20  # ROLO-0003: wipe a copied secret after this delay
 DEFAULT_IDLE_LOCK_SECONDS = 300  # ROLO-0002: auto-lock after this much inactivity
+ASK_AGAIN_KEY = "ask_password_again"  # ROLO-0123, in .rolodex.conf; false unless it is true
+ASK_AGAIN_AFTER_SECONDS = 120  # how long a typed master password counts
 # ROLO-0130: the times Preferences offers; 0 is "Never".
 CLIPBOARD_CLEAR_CHOICES = (10, 20, 30, 60, 120, 0)
 IDLE_LOCK_CHOICES = (60, 120, 300, 600, 900, 1800, 3600, 0)
@@ -4072,6 +4074,8 @@ class MainWindow(Adw.ApplicationWindow):
             conf, "clipboard_clear_seconds", DEFAULT_CLIPBOARD_CLEAR_SECONDS
         )
         self.idle_lock_seconds = config_int(conf, "idle_lock_seconds", DEFAULT_IDLE_LOCK_SECONDS)
+        self.ask_again = conf.get(ASK_AGAIN_KEY) is True
+        self._password_typed_at = time.monotonic()  # the unlock just now
         self._idle_source_id = None
         self._last_activity = 0
         self._locking = False
@@ -4821,7 +4825,8 @@ class MainWindow(Adw.ApplicationWindow):
                 row.add_suffix(open_btn)
 
             if 0 < len(field["value"]) <= LARGE_TYPE_MAX:
-                row.add_suffix(self._large_type_button(field["label"], field["value"]))
+                row.add_suffix(self._large_type_button(field["label"], field["value"],
+                                                       hidden=is_sensitive))
 
             # Copy button
             copy_btn = Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER,
@@ -4829,7 +4834,8 @@ class MainWindow(Adw.ApplicationWindow):
             a11y_label(copy_btn, _("Copy {label}").format(label=field["label"]))
             copy_btn.add_css_class("flat")
             copy_btn.add_css_class("copy-btn")
-            copy_btn.connect("clicked", self._make_copy_handler(field["value"], field["label"]))
+            copy_btn.connect("clicked", self._make_copy_handler(
+                field["value"], field["label"], is_sensitive))
             row.add_suffix(copy_btn)
 
             fields_group.append(row)
@@ -4932,12 +4938,13 @@ class MainWindow(Adw.ApplicationWindow):
             self._show_detail(self._current_entry_id)  # add the warning to rows already drawn
         return False
 
-    def _large_type_button(self, label, value="", totp_cfg=None):
+    def _large_type_button(self, label, value="", totp_cfg=None, hidden=False):
         name = _("Show {label} in large type").format(label=label)
         btn = a11y_label(Gtk.Button(icon_name="zoom-in-symbolic", tooltip_text=name,
                                     valign=Gtk.Align.CENTER), name)
         btn.add_css_class("flat")
-        btn.connect("clicked", lambda _b: LargeTypeDialog(label, value, totp_cfg).present(self))
+        btn.connect("clicked", lambda _b: self._with_password(
+            lambda: LargeTypeDialog(label, value, totp_cfg).present(self), hidden))
         return btn
 
     def _build_totp_row(self, cfg):
@@ -5071,8 +5078,17 @@ class MainWindow(Adw.ApplicationWindow):
             toast(_("Copied {label}").format(label=label))
         return False
 
-    def _make_copy_handler(self, value, label):
-        return lambda _btn: self._copy_value(value, label)
+    def _make_copy_handler(self, value, label, hidden=False):
+        return lambda _btn: self._with_password(lambda: self._copy_value(value, label), hidden)
+
+    def _with_password(self, action, hidden=True):
+        """Run *action*, which shows or hands out something *hidden*. Where the user wants to be
+        asked (ROLO-0123), only after the master password, unless it was typed just now."""
+        recent = time.monotonic() - self._password_typed_at < ASK_AGAIN_AFTER_SECONDS
+        if not hidden or not self.ask_again or recent:
+            action()
+        else:
+            AskAgainDialog(self, action).present(self)
 
     def _clear_clipboard_if_unchanged(self, value):
         """The auto-clear timer: queue the wipe on the clipboard worker (ROLO-0003, ROLO-0046)."""
@@ -5303,7 +5319,7 @@ class MainWindow(Adw.ApplicationWindow):
         if field is None:
             self._toast(_("No sensitive field to copy"))
             return
-        self._copy_value(field["value"], field["label"])
+        self._with_password(lambda: self._copy_value(field["value"], field["label"]))
 
     def _shortcut_entry(self) -> dict | None:
         """The entry on show, for a shortcut that acts on it. None, after saying so, when there is
@@ -5325,7 +5341,8 @@ class MainWindow(Adw.ApplicationWindow):
         if field is None:
             self._toast(_("No username to copy"))
             return
-        self._copy_value(field["value"], field["label"])
+        self._with_password(lambda: self._copy_value(field["value"], field["label"]),
+                            field_is_sensitive(field))
 
     def _copy_code(self, *_args):
         entry = self._shortcut_entry()
@@ -5350,7 +5367,8 @@ class MainWindow(Adw.ApplicationWindow):
         if field is None:
             self._toast(_("No web address to copy"))
             return
-        self._copy_value(field["value"], field["label"])
+        self._with_password(lambda: self._copy_value(field["value"], field["label"]),
+                            field_is_sensitive(field))
 
     def _open_first_url(self, *_args):
         entry = self._shortcut_entry()
@@ -5442,6 +5460,12 @@ class MainWindow(Adw.ApplicationWindow):
         (ROLO-0130). False when the config write failed."""
         self.clipboard_clear_seconds = seconds
         return save_config({"clipboard_clear_seconds": seconds})
+
+    def set_ask_again(self, wanted: bool) -> bool:
+        """Turn asking for the master password again on or off and remember it (ROLO-0123).
+        False when the config write failed."""
+        self.ask_again = wanted
+        return save_config({ASK_AGAIN_KEY: wanted})
 
     # ------------------------------------------------------------------
     # Auto-lock (ROLO-0002)
@@ -5557,11 +5581,13 @@ class MainWindow(Adw.ApplicationWindow):
         UnlockDialog(app, path, is_new=False).present()
 
     def _on_toggle_reveal(self, btn, entry_id):
-        self._revealed = not self._revealed
-        self._show_detail(entry_id)
-        # The rebuild took the focused button with it; without this, focus falls to the
-        # entry's selectable name and selects its text.
-        self._reveal_btn.grab_focus()
+        def toggle():
+            self._revealed = not self._revealed
+            self._show_detail(entry_id)
+            # The rebuild took the focused button with it; without this, focus falls to the
+            # entry's selectable name and selects its text.
+            self._reveal_btn.grab_focus()
+        self._with_password(toggle, not self._revealed)
 
     # ------------------------------------------------------------------
     # Delete
@@ -5695,8 +5721,9 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _on_edit(self, btn, entry_id):
         entry = self.vault["entries"][entry_id]
-        dialog = AddEditDialog(self, _("Edit Entry"), entry_id=entry_id, entry=entry)
-        dialog.present(self)
+        # The editor can show every hidden value.
+        self._with_password(lambda: AddEditDialog(
+            self, _("Edit Entry"), entry_id=entry_id, entry=entry).present(self))
 
     def _finish_edit(self, entry_id, name, fields, notes, category="", expires=""):
         update_entry(self.vault, entry_id, name=name, fields=fields, notes=notes,
@@ -5708,7 +5735,7 @@ class MainWindow(Adw.ApplicationWindow):
             self._toast(_("Entry updated"))
 
     def _on_history(self, _btn, entry_id):
-        HistoryDialog(self, entry_id).present(self)
+        self._with_password(lambda: HistoryDialog(self, entry_id).present(self))
 
     # ------------------------------------------------------------------
     # Import
@@ -5973,11 +6000,11 @@ class MainWindow(Adw.ApplicationWindow):
     # ------------------------------------------------------------------
 
     def _on_export(self, *_args):
-        self._confirm_destructive(_("Export decrypted backup"),
-                                  _("This will export all entries in plaintext. Continue?")
-                                  + "\n\n" + _("Delete the file once you no longer need it."),
-                                  "export", _("Export"), self._on_export_confirmed,
-                                  "txt", self._on_export_file_chosen)
+        self._with_password(lambda: self._confirm_destructive(
+            _("Export decrypted backup"),
+            _("This will export all entries in plaintext. Continue?")
+            + "\n\n" + _("Delete the file once you no longer need it."),
+            "export", _("Export"), self._on_export_confirmed, "txt", self._on_export_file_chosen))
 
     def _on_emergency_sheet(self, *_args):
         save_dialog = Gtk.FileDialog(title=_("Save the emergency sheet, then print it"),
@@ -6008,8 +6035,9 @@ class MainWindow(Adw.ApplicationWindow):
             body = _("This will export all entries to an unencrypted CSV file. Anyone who can "
                      "read the file can read every password. Continue?")
         body += "\n\n" + _("Delete the file once you no longer need it.")
-        self._confirm_destructive(_("Export as CSV"), body, "export", _("Export"),
-                                  self._on_export_confirmed, "csv", self._on_export_csv_file_chosen)
+        self._with_password(lambda: self._confirm_destructive(
+            _("Export as CSV"), body, "export", _("Export"),
+            self._on_export_confirmed, "csv", self._on_export_csv_file_chosen))
 
     def _on_export_confirmed(self, dialog, response, extension, on_chosen):
         if response != "export":
@@ -7136,6 +7164,51 @@ class CsvMappingDialog(Adw.Dialog):
 # --------------------------------------------------------------------------
 # Change password dialog
 # --------------------------------------------------------------------------
+
+
+class AskAgainDialog(Adw.Dialog):
+    """Ask for the master password, then run *action* (ROLO-0123)."""
+
+    def __init__(self, main_win, action):
+        super().__init__()
+        self.main_win = main_win
+        self._action = action
+        header, clamp = make_dialog_scaffold(
+            self, _("Enter Your Master Password"), width=460, height=-1, clamp_max=340, margin=24,
+            cancel=True)
+        ok_btn = Gtk.Button(label=_("Continue"), can_shrink=True)
+        ok_btn.add_css_class("suggested-action")
+        ok_btn.connect("clicked", self._on_continue)
+        header.pack_end(ok_btn)
+
+        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        pw_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        pw_list.add_css_class("boxed-list")
+        self.pw_entry = Adw.PasswordEntryRow(title=_("Master password"))
+        self.pw_entry.connect("entry-activated", self._on_continue)
+        pw_list.append(self.pw_entry)
+        vbox.append(pw_list)
+        self.status = Gtk.Label(wrap=True, visible=False)
+        self.status.add_css_class("error")
+        vbox.append(self.status)
+        clamp.set_child(vbox)
+        self.set_focus(self.pw_entry)
+        self.connect("closed", lambda _d: self.pw_entry.set_text(""))
+
+    def _on_continue(self, *_args):
+        if self.main_win.password is None:
+            self.close()  # locked meanwhile
+            return
+        if self.pw_entry.get_text() != self.main_win.password:
+            self.pw_entry.set_text("")
+            self.status.set_text(_("Wrong password."))
+            self.status.set_visible(True)
+            return
+        self.main_win._password_typed_at = time.monotonic()
+        action, self._action = self._action, None  # a second Enter must not run it twice
+        self.close()
+        if action is not None:
+            action()
 
 
 class ChangePasswordDialog(Adw.Dialog):
@@ -8676,11 +8749,32 @@ class PreferencesDialog(Adw.PreferencesDialog):
             _("Locking or closing Tinbox also clears anything copied with a copy button"),
             CLIPBOARD_CLEAR_CHOICES, win.clipboard_clear_seconds, win.set_clipboard_clear_seconds)
         security.add(self.clipboard_row)
+        self.ask_row = Adw.SwitchRow(
+            title=_("Ask for the master password again"), active=win.ask_again,
+            subtitle=_("Before showing, copying, editing or exporting what is hidden. Once typed, "
+                       "it counts for two minutes."))
+        self.ask_row.connect("notify::active", self._on_ask_again, win)
+        security.add(self.ask_row)
         page.add(security)
         self.add(page)
         for row in (self.theme_row, self.accent_row, self.text_size_row, self.idle_row,
                     self.clipboard_row):
             show_whole_value(row)
+
+    def _on_ask_again(self, row, _pspec, win) -> None:
+        if row.get_active() == win.ask_again:
+            return
+
+        def turn_off():
+            saved = win.set_ask_again(False)
+            row.set_active(False)
+            self._saved(saved, _("Could not save this setting. It applies until Tinbox locks."))
+        if row.get_active():
+            self._saved(win.set_ask_again(True),
+                        _("Could not save this setting. It applies until Tinbox locks."))
+        else:
+            row.set_active(True)  # until the password is typed
+            win._with_password(turn_off)
 
     def _duration_row(self, title, subtitle, offered, current, apply) -> Adw.ComboRow:
         """A row choosing a time. *apply* takes the chosen seconds and returns whether they

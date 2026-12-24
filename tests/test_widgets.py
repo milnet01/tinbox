@@ -924,6 +924,7 @@ class PreferencesWin:
     """The part of MainWindow that Preferences uses."""
     idle_lock_seconds = 300
     clipboard_clear_seconds = 20
+    ask_again = False
     set_idle_lock_seconds = set_clipboard_clear_seconds = staticmethod(lambda _seconds: True)
 
 
@@ -3030,3 +3031,72 @@ def test_ROLO0135_the_sheet_is_saved_and_opened_and_holds_no_secret(app, tmp_pat
     assert not any(secret in page for secret in (PW, "Secret bank", "hunter-two", "Steam"))
     assert opened == [target.as_uri()]
     assert win.lookup_action("emergency-sheet") is not None
+
+
+# --- Asking for the master password again (ROLO-0123) ---------------------------------------
+
+
+def _asking_window(app, tmp_path, monkeypatch):
+    """A window that asks again, on an entry with a password, unlocked long ago."""
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    eid = rolodex.add_entry(win.vault, "Bank", [
+        {"label": "Password", "value": "hunter-two", "sensitive": True},
+        {"label": "Username", "value": "sam", "sensitive": False}])
+    win._refresh_list(select_id=eid)
+    win.ask_again = True
+    win._password_typed_at -= 1000
+    asked, copied = [], []
+    monkeypatch.setattr(rolodex.AskAgainDialog, "present", lambda self, _win: asked.append(self))
+    monkeypatch.setattr(win, "_copy_value", lambda value, _label: copied.append(value))
+    return win, eid, asked, copied
+
+
+def test_ROLO0123_every_way_to_a_hidden_value_asks_first(app, tmp_path, monkeypatch):
+    win, eid, asked, copied = _asking_window(app, tmp_path, monkeypatch)
+    opened = []
+    for name in ("AddEditDialog", "HistoryDialog", "LargeTypeDialog"):
+        monkeypatch.setattr(getattr(rolodex, name), "present",
+                            lambda self, _win: opened.append(self))
+    monkeypatch.setattr(win, "_confirm_destructive", lambda *args: opened.append(args))
+    ways = [
+        lambda: win._on_toggle_reveal(None, eid), lambda: win._on_edit(None, eid),
+        lambda: win._on_history(None, eid), win._on_export, win._on_export_csv, win._copy_secret,
+        lambda: win._make_copy_handler("hunter-two", "Password", True)(None),
+        lambda: win._large_type_button("Password", "hunter-two", hidden=True).emit("clicked")]
+    for number, way in enumerate(ways, 1):
+        way()
+        assert len(asked) == number
+    assert not win._revealed and not opened and not copied
+    win._copy_username()
+    assert copied == ["sam"] and len(asked) == len(ways), "nothing hidden, so not asked"
+
+
+def test_ROLO0123_the_right_password_goes_on_once_and_counts_for_a_while(app, tmp_path,
+                                                                         monkeypatch):
+    win, _eid, asked, copied = _asking_window(app, tmp_path, monkeypatch)
+    win._copy_secret()
+    dlg = asked[0]
+    dlg.pw_entry.set_text("wrong")
+    dlg._on_continue()
+    assert copied == [] and dlg.status.get_visible()
+    dlg.pw_entry.set_text(PW)
+    dlg._on_continue()
+    assert copied == ["hunter-two"]
+    win._copy_secret()
+    assert copied == ["hunter-two"] * 2 and len(asked) == 1
+    win._password_typed_at -= rolodex.ASK_AGAIN_AFTER_SECONDS
+    win._copy_secret()
+    assert len(asked) == 2
+
+
+def test_ROLO0123_turning_it_off_asks_and_it_is_remembered(app, tmp_path, monkeypatch, make_themes):
+    win, _eid, asked, _copied = _asking_window(app, tmp_path, monkeypatch)
+    dlg = rolodex.PreferencesDialog(make_themes(), win)
+    dlg.ask_row.set_active(False)
+    assert win.ask_again and dlg.ask_row.get_active() and len(asked) == 1
+    asked[0].pw_entry.set_text(PW)
+    asked[0]._on_continue()
+    assert not win.ask_again and not dlg.ask_row.get_active()
+    assert rolodex.load_config()[rolodex.ASK_AGAIN_KEY] is False
+    dlg.ask_row.set_active(True)
+    assert win.ask_again and rolodex.load_config()[rolodex.ASK_AGAIN_KEY] is True
