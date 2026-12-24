@@ -1140,12 +1140,14 @@ Wanted work not yet promised to any release.
   Kind: feature.
   Source: user-request-2026-12-22 (second feature survey).
 
-- 📋 [ROLO-0135] **Make a printable emergency sheet.**
+- ✅ [ROLO-0135] **Make a printable emergency sheet.**
   Seen in 1Password (Emergency Kit). A forgotten master password cannot be
   recovered, so this is the safety net. It says where the vault and its
   backups are and how to open them, with a blank line to write the master
   password by hand. Tinbox must never fill that line in or save it.
   Mention a key file if ROLO-0124 ships.
+  Built as a web page the browser prints: printing from GTK needs
+  pycairo, which the packaged builds may not carry.
   **Layman:** Print a page that tells you, or someone you trust, how to open your vault if you cannot.
   Kind: feature.
   Source: user-request-2026-12-22 (second feature survey).
