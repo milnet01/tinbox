@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: ROLO=159 -->
+<!-- ants-roadmap-id-high-water: ROLO=160 -->
 
 # Rolodex Roadmap
 
@@ -985,8 +985,9 @@ Wanted work not yet promised to any release.
   Source: user-request-2026-12-09 (password-manager feature survey).
   Blocked-by: ROLO-0116.
 
-- 📋 [ROLO-0119] **Let an entry carry several tags, and filter by tag.**
+- ✅ [ROLO-0119] **Let an entry carry several tags, and filter by tag.**
   Seen in KeePassXC. Categories stay. Build step 4.
+  Built 2026-12-23, reviewed and merged 2026-12-24 (470f283).
   **Layman:** An entry can be both Work and Banking, and you can list everything with one tag.
   Kind: feature.
   Source: user-request-2026-12-09 (password-manager feature survey).
@@ -1412,6 +1413,17 @@ Wanted work not yet promised to any release.
   Kind: fix.
   Source: review-code-2026-12-23.
   Priority: 1 — the program does not start at all.
+
+- ✅ [ROLO-0160] **Offer to hide passwords that an older version stored as visible.**
+  A field such as "Contraseña" imported before ROLO-0154 is stored with
+  `sensitive: false`, which entries-and-fields.md INV-10 treats as the
+  user's choice, so it stays visible. Password Health lists such fields
+  and offers to hide them; it never hides them by itself.
+  Built 2026-12-24 (3f55301).
+  **Layman:** If Tinbox once saved a password without hiding it, it will tell you and hide it with one click.
+  Kind: security.
+  Source: review-2026-12-24.
+  Priority: 2 — secrets on screen, for people already using Tinbox in another language.
 
 ## High priority
 
