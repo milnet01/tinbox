@@ -1178,12 +1178,14 @@ Wanted work not yet promised to any release.
   Kind: security.
   Source: user-request-2026-12-22 (second feature survey).
 
-- 📋 [ROLO-0138] **Show a field as a QR code for a phone to scan.**
+- ✅ [ROLO-0138] **Show a field as a QR code for a phone to scan.**
   KeePassXC shows a 2FA seed this way and 1Password does Wi-Fi. Two uses:
   joining Wi-Fi, and moving a 2FA seed to a phone. Needs a QR generator:
   choose between a small pure-Python package and our own code, by
   docs/dependency-management-standards.md. Hidden until asked for, as the
   seed itself is.
+  Built 2026-12-24 (6deeb25) with a generator of our own. Checked against the
+  qrcode library over all 20 versions; not yet scanned with a real phone.
   **Layman:** Show your Wi-Fi password or a 2FA setup code as a square a phone can scan.
   Kind: feature.
   Source: user-request-2026-12-22 (second feature survey).
