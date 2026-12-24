@@ -2457,22 +2457,6 @@ def test_ROLO0130_never_stops_the_timer_and_the_sleep_lock_until_switched_back(
     assert win.vault is None
 
 
-def test_ROLO0130_never_says_it_also_stops_the_sleep_lock_only_where_there_is_one(
-        monkeypatch, make_themes):
-    def subtitle(platform, flatpak):
-        monkeypatch.setattr(rolodex.sys, "platform", platform)
-        if flatpak:
-            monkeypatch.setenv("FLATPAK_ID", "x")
-        else:
-            monkeypatch.delenv("FLATPAK_ID", raising=False)
-        return rolodex.PreferencesDialog(themes, PreferencesWin()).idle_row.get_subtitle()
-
-    themes = make_themes()
-    assert "sleep" in subtitle("linux", False)
-    assert not subtitle("linux", True)
-    assert not subtitle("win32", False)
-
-
 def test_ROLO0130_a_chosen_clipboard_time_is_used_by_the_next_copy(app, tmp_path, monkeypatch,
                                                                    make_themes):
     win = _window_with(app, tmp_path, monkeypatch, [])
@@ -3402,3 +3386,49 @@ def test_ROLO0123_password_health_asks_first(app, tmp_path, monkeypatch):
     monkeypatch.setattr(rolodex.PasswordHealthDialog, "present", lambda self, _w: opened.append(self))
     win._on_password_health()
     assert len(asked) == 1 and not opened
+
+
+# --- Sleep and screen lock without a signal (ROLO-0144) --------------------------------------
+
+
+@pytest.mark.parametrize("what", ["sleep", "screen"])
+def test_ROLO0144_sleep_or_a_locked_screen_locks_the_vault_without_a_signal(
+        app, tmp_path, monkeypatch, what):
+    monkeypatch.setattr(rolodex.UnlockDialog, "present", lambda self: None)
+    slept, locked = [5.0], [False]
+    monkeypatch.setattr(rolodex, "slept_seconds", lambda: slept[0])
+    monkeypatch.setattr(rolodex, "screen_is_locked", lambda: locked[0])
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    assert win._lock_watch_id and win._lock_watch() and win.vault is not None
+    slept[0] += 0.5  # two clocks are never read at quite the same moment
+    assert win._lock_watch() and win.vault is not None
+    if what == "sleep":
+        slept[0] += 30
+    else:
+        locked[0] = True
+    source = win._lock_watch_id
+    assert not win._lock_watch()
+    assert win.vault is None and win._lock_watch_id == 0
+    GLib.source_remove(source)  # by hand here, by the False above when GLib calls it
+
+
+def test_ROLO0144_auto_lock_off_also_stops_the_check(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    assert win._lock_watch_id
+    win.set_idle_lock_seconds(0)
+    assert win._lock_watch_id == 0
+    win.set_idle_lock_seconds(300)
+    assert win._lock_watch_id
+    win._on_close_request()
+    assert win._lock_watch_id == 0
+
+
+def test_ROLO0144_the_real_clocks_agree_while_awake():
+    first = rolodex.slept_seconds()
+    assert abs(rolodex.slept_seconds() - first) < 0.5 and rolodex.screen_is_locked() is False
+
+
+def test_ROLO0144_never_says_everywhere_that_it_stops_the_sleep_lock(monkeypatch, make_themes):
+    monkeypatch.setenv("FLATPAK_ID", "x")
+    dialog = rolodex.PreferencesDialog(make_themes(), PreferencesWin())
+    assert "sleep" in dialog.idle_row.get_subtitle()

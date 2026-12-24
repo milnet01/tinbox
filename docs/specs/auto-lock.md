@@ -5,7 +5,7 @@ Status: active
 Describes: current
 
 Retroactive spec for ROLO-0002 — the idle timer that locks the vault, the manual Lock action,
-and what locking tears down. ROLO-0127 added the lock on sleep and on screen lock. GUI layer:
+and what locking tears down. ROLO-0127 and ROLO-0144 added the lock on sleep and on screen lock. GUI layer:
 `_bump_activity`, `_start_idle_timer`, `_idle_check`, `_watch_lock_signals`, `_lock`.
 
 ## Behaviour
@@ -25,11 +25,11 @@ and what locking tears down. ROLO-0127 added the lock on sleep and on screen loc
   specifically: the read happens in `MainWindow.__init__`, which runs from a `GLib.idle_add` callback after the unlock dialog has
   disabled its button — an exception there leaves the dialog stuck on "Unlocking..." forever
   with the vault decrypted in memory and nothing on screen explaining why.
-- **INV-3** A value of **0 or less disables auto-lock entirely**: no timer runs, and INV-16's
-  signals are not listened for either. Manual lock still works. Where INV-16 applies,
-  *Preferences* says that "Never" stops that lock too.
+- **INV-3** A value of **0 or less disables auto-lock entirely**: no timer runs, and neither
+  INV-16's signals nor INV-21's check run. Manual lock still works. *Preferences* says that
+  "Never" stops that lock too.
   Test: `test_ROLO0130_never_stops_the_timer_and_the_sleep_lock_until_switched_back`,
-  `test_ROLO0130_never_says_it_also_stops_the_sleep_lock_only_where_there_is_one`.
+  `test_ROLO0144_never_says_everywhere_that_it_stops_the_sleep_lock`.
 
 ### What counts as activity
 
@@ -47,7 +47,7 @@ and what locking tears down. ROLO-0127 added the lock on sleep and on screen loc
   the timer, so the polling cadence is independent of how the user behaves.
 - **INV-6** The clock is `GLib.get_monotonic_time()`, not wall time, so a system clock change
   cannot bring the lock forward or push it away. On Linux this clock stops while the computer is
-  suspended, so the timer alone does not cover sleep; INV-16 does.
+  suspended, so the timer alone does not cover sleep; INV-16 and INV-21 do.
 
 ### The timer
 
@@ -66,21 +66,28 @@ and what locking tears down. ROLO-0127 added the lock on sleep and on screen loc
 - **INV-11** A `win.lock` action locks on demand, bound to **Ctrl+L**. It runs the identical
   teardown; there is no second code path.
 
-### Sleep and screen lock (Linux)
+### Sleep and screen lock
 
-- **INV-16** The vault locks when the desktop signals that it is going to sleep or that the
+- **INV-16** On Linux the vault locks when the desktop signals that it is going to sleep or that the
   screen is locking. `LOCK_SIGNALS` lists the signals: logind's `PrepareForSleep`, and
   `ActiveChanged` from `org.freedesktop.ScreenSaver` and `org.gnome.ScreenSaver`. Only the
   value `True` locks; coming back does nothing. It runs the same teardown as INV-11.
 - **INV-17** Only the service that owns the signal's name can trigger the lock, not any program
   that sends a signal of the same name.
 - **INV-18** A missing bus or service is not an error and shows nothing. The Flatpak build has no
-  permission for these services, so there only the idle timer locks. Windows and macOS do not
-  listen at all.
+  permission for these services, so there INV-21 covers sleep and nothing covers the screen lock.
+  Windows and macOS do not listen at all.
 - **INV-19** Closing the window, which a lock also does, ends the listening. A bus that
   disconnects does not end the app.
 - **INV-20** A lock runs once, even when closing a dialog asks for another one: closing the
   "vault changed elsewhere" question answers it "reload", which locks.
+
+- **INV-21** While a vault is open and auto-lock is on, `_lock_watch` runs every
+  `LOCK_WATCH_SECONDS` on every system (ROLO-0144). It locks when `slept_seconds()` has grown by
+  more than a second since the last run, or when `screen_is_locked()` says so on Windows or macOS.
+  A system that does not say counts as unlocked. So the vault can still be open for up to that long
+  after waking or locking the screen. The builds' self-test makes both calls on each system. Test:
+  `test_ROLO0144_sleep_or_a_locked_screen_locks_the_vault_without_a_signal`.
 
 ### What locking tears down
 

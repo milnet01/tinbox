@@ -41,7 +41,7 @@ your machine. It runs on Linux, Windows, and macOS.
   20 seconds later, so it doesn't sit there for other apps to read.
 - **Auto-locks when you step away.** After a stretch of inactivity (or instantly with the Lock
   button or `Ctrl+L`), Tinbox re-locks and forgets your master password until you unlock again.
-  On Linux it also locks when the computer sleeps, and on KDE and GNOME when the screen locks
+  It also locks when the computer sleeps, and on Windows, macOS, KDE and GNOME when the screen locks
   (not in the Flatpak version). Save an entry you are editing first: a lock drops unsaved typing.
 - **Templates.** Start a new entry as a login, payment card, Wi-Fi network, bank account or ID
   document, with the right boxes already there.

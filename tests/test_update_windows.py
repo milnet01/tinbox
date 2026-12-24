@@ -92,6 +92,8 @@ def test_selftest_fails_without_asset(frozen_windows, tmp_path, monkeypatch):
         (bundle / "gi_typelibs" / name).write_bytes(b"")
     monkeypatch.setattr(rolodex.sys, "_MEIPASS", str(bundle), raising=False)
     monkeypatch.setattr(rolodex.sys, "argv", ["rolodex", "--selftest"])
+    for call in ("slept_seconds", "screen_is_locked"):  # real Windows calls
+        monkeypatch.setattr(rolodex, call, lambda: None)
     assert _selftest_exit() == 0
 
     monkeypatch.setattr("platform.machine", lambda: "ARM64")

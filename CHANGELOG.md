@@ -24,6 +24,9 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
   Older versions did not know words like *Contraseña* or *Kennwort*, so such a password was saved
   without hiding it. One button hides them all.
 
+- **Tinbox locks on sleep and screen lock on Windows and macOS too.** (ROLO-0144)
+  The Flatpak version now locks when the computer has slept.
+
 - **An emergency sheet to print.** (ROLO-0135)
   It says where your vault and its copies are and how to open them, for you or someone you trust.
   There is a blank line to write your master password on by hand. Tinbox never fills that in.

@@ -3452,6 +3452,79 @@ LOCK_SIGNALS = (
 )
 
 
+# ROLO-0144: how often to ask the system about sleep and the screen, where no signal tells.
+LOCK_WATCH_SECONDS = 3
+
+
+def slept_seconds() -> float:
+    """How long the computer has slept since it started: a clock that counts sleep less one that
+    does not. Only the change between two calls means anything."""
+    if sys.platform == "win32":
+        import ctypes
+        kernel32 = ctypes.WinDLL("kernel32")
+        kernel32.GetTickCount64.restype = ctypes.c_ulonglong
+        awake = ctypes.c_ulonglong()  # in units of 100 ns
+        if not kernel32.QueryUnbiasedInterruptTime(ctypes.byref(awake)):
+            return 0.0
+        return kernel32.GetTickCount64() / 1e3 - awake.value / 1e7
+    if sys.platform == "darwin":
+        return (time.clock_gettime(time.CLOCK_MONOTONIC_RAW)
+                - time.clock_gettime(time.CLOCK_UPTIME_RAW))
+    return seconds_with_sleep() - time.monotonic()
+
+
+def screen_is_locked() -> bool:
+    """Whether the screen is locked, on Windows and macOS. False where the system does not say,
+    and on Linux, whose desktops send a signal instead (LOCK_SIGNALS)."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes as w
+        wts = ctypes.WinDLL("wtsapi32")
+        query = wts.WTSQuerySessionInformationW
+        query.restype = w.BOOL
+        query.argtypes = (w.HANDLE, w.DWORD, ctypes.c_int, ctypes.POINTER(w.LPVOID),
+                          ctypes.POINTER(w.DWORD))
+        wts.WTSFreeMemory.argtypes = (w.LPVOID,)
+        wts.WTSFreeMemory.restype = None
+        info, size = w.LPVOID(), w.DWORD()
+        this_session, session_info_ex = 0xFFFFFFFF, 25
+        if not query(None, this_session, session_info_ex, ctypes.byref(info), ctypes.byref(size)):
+            return False
+        try:
+            # WTSINFOEXW: the level, 4 bytes of padding, session id, state, then the flags:
+            # 0 locked, 1 unlocked, -1 unknown.
+            if size.value < 20:
+                return False
+            return bool(struct.unpack_from("<i", ctypes.string_at(info, 20), 16)[0] == 0)
+        finally:
+            wts.WTSFreeMemory(info)
+    if sys.platform == "darwin":
+        import ctypes
+        frameworks = "/System/Library/Frameworks/"
+        graphics = ctypes.CDLL(frameworks + "CoreGraphics.framework/CoreGraphics")
+        core = ctypes.CDLL(frameworks + "CoreFoundation.framework/CoreFoundation")
+        graphics.CGSessionCopyCurrentDictionary.restype = ctypes.c_void_p
+        graphics.CGSessionCopyCurrentDictionary.argtypes = ()
+        core.CFStringCreateWithCString.restype = ctypes.c_void_p
+        core.CFStringCreateWithCString.argtypes = (ctypes.c_void_p, ctypes.c_char_p, ctypes.c_uint32)
+        core.CFDictionaryGetValue.restype = ctypes.c_void_p
+        core.CFDictionaryGetValue.argtypes = (ctypes.c_void_p, ctypes.c_void_p)
+        core.CFRelease.restype = None
+        core.CFRelease.argtypes = (ctypes.c_void_p,)
+        session = graphics.CGSessionCopyCurrentDictionary()
+        if not session:  # not in a desktop session
+            return False
+        utf8 = 0x08000100
+        key = core.CFStringCreateWithCString(None, b"CGSSessionScreenIsLocked", utf8)
+        try:
+            value = core.CFDictionaryGetValue(session, key)  # there only while it is locked
+            return bool(value) and value != ctypes.c_void_p.in_dll(core, "kCFBooleanFalse").value
+        finally:
+            core.CFRelease(key)
+            core.CFRelease(session)
+    return False
+
+
 def show_undo_toast(overlay, message: str, on_undo):
     """Show *message* with an Undo button on *overlay*; clicking it calls on_undo(). The
     message is escaped, since Adw.Toast reads its title as markup. Returns the toast."""
@@ -5642,18 +5715,32 @@ class MainWindow(Adw.ApplicationWindow):
             return False
         return True
 
-    # Lock on sleep and on screen lock (ROLO-0127). The idle clock cannot cover sleep: it stops
-    # while the computer is suspended.
+    # Lock on sleep and on screen lock (ROLO-0127, ROLO-0144). The idle clock cannot cover sleep:
+    # it stops while a Linux computer is suspended, and a short sleep is under its limit anyway.
 
     def _watch_lock_signals(self):
-        """Lock when the desktop says it is going to sleep or locking the screen."""
+        """Lock when the computer sleeps or its screen locks: on the desktop's signal on Linux,
+        and by asking the system every few seconds everywhere."""
         self._lock_signal_cancel = Gio.Cancellable()
         self._lock_signal_subs = []
+        self._lock_watch_id = 0
+        if self.idle_lock_seconds <= 0:
+            return
+        self._slept = slept_seconds()
+        self._lock_watch_id = GLib.timeout_add_seconds(LOCK_WATCH_SECONDS, self._lock_watch)
         # The signals are Linux's. Elsewhere, asking for a bus could try to start one.
-        if self.idle_lock_seconds <= 0 or sys.platform != "linux":
+        if sys.platform != "linux":
             return
         for bus in (Gio.BusType.SYSTEM, Gio.BusType.SESSION):
             Gio.bus_get(bus, self._lock_signal_cancel, self._on_bus_ready, bus)
+
+    def _lock_watch(self):
+        before, self._slept = self._slept, slept_seconds()
+        if self.vault is not None and (self._slept - before > 1 or screen_is_locked()):
+            self._lock_watch_id = 0  # this source is removed by the False return below
+            self._lock()
+            return False
+        return True
 
     def _on_bus_ready(self, _source, result, bus):
         try:
@@ -5678,6 +5765,9 @@ class MainWindow(Adw.ApplicationWindow):
         for conn, sub in self._lock_signal_subs:
             conn.signal_unsubscribe(sub)
         self._lock_signal_subs = []
+        if self._lock_watch_id:
+            GLib.source_remove(self._lock_watch_id)
+            self._lock_watch_id = 0
 
     def _lock(self, *_args):
         """Discard the decrypted vault + master password and return to the unlock screen."""
@@ -9018,12 +9108,9 @@ class PreferencesDialog(Adw.PreferencesDialog):
         page.add(group)
 
         security = Adw.PreferencesGroup(title=_("Security"))
-        # Only where the desktop's signals reach Tinbox: not in the Flatpak sandbox (ROLO-0127).
-        locks_on_sleep = sys.platform == "linux" and not os.environ.get("FLATPAK_ID")
         self.idle_row = self._duration_row(
             _("Lock automatically after"),
-            _('"Never" also stops Tinbox locking when the computer sleeps or its screen locks')
-            if locks_on_sleep else "",
+            _('"Never" also stops Tinbox locking when the computer sleeps or its screen locks'),
             IDLE_LOCK_CHOICES, win.idle_lock_seconds, win.set_idle_lock_seconds)
         security.add(self.idle_row)
         self.clipboard_row = self._duration_row(
@@ -9181,6 +9268,9 @@ def main():
                 print("rolodex selftest: FAIL — no update asset for "
                       f"({sys.platform!r}, {platform.machine()!r})")
                 sys.exit(1)
+        # ROLO-0144: calls into each system that no test on Linux can make.
+        slept_seconds()
+        screen_is_locked()
         print("rolodex selftest: OK (GTK/Adw/cryptography loaded)")
         return
     # Before any window maps: on Wayland the compositor keys the window (taskbar icon, saved size)
