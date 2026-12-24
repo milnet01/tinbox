@@ -66,7 +66,8 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
   field stored with `sensitive: false` before ROLO-0097 is masked too. The "Hide" box cannot keep
   such a field visible; *Reveal sensitive* still shows it. A visible field whose label holds one
   of `PASSWORD_WORDS` may be stored so by a version that did not know the word (ROLO-0160):
-  Password Health lists it, and hides it only when the user asks. Test:
+  Password Health lists it, one in an earlier version too, and hides it only when the user asks,
+  in the recycle bin as well. Test:
   `test_ROLO0160_health_offers_to_hide_visible_passwords`.
 - **INV-11** In the detail view a sensitive field shows the mask string (8 bullets) until
   *Reveal sensitive* is toggled; non-sensitive fields always show their value.

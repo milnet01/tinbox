@@ -887,3 +887,28 @@ def test_ROLO0138_what_each_kind_of_field_puts_in_the_code():
     assert rolodex.qr_payload({"name": "x", "fields": [wifi]}, wifi)[0] == wifi["value"]
     address = {"label": "TOTP", "value": "otpauth://totp/x?secret=JBSWY3DPEHPK3PXP&digits=8"}
     assert rolodex.qr_payload(entry, address)[0] == address["value"]
+
+
+def test_ROLO0160_earlier_versions_and_the_bin_are_hidden_too():
+    vault = {"entries": {}}
+    rolodex.migrate_vault(vault)
+    ids = [rolodex.add_entry(vault, name, [{"label": "Contraseña", "value": "pw", "sensitive": False}])
+           for name in ("Kept", "Binned")]
+    for eid in ids:
+        rolodex.update_entry(vault, eid, notes="edited")
+        vault["entries"][eid]["fields"][0]["sensitive"] = True
+    rolodex.trash_entries(vault, ids[1:])
+    assert [eid for eid, _f in rolodex.visible_passwords(vault)] == ids[:1]
+    rolodex.hide_visible_passwords(vault)
+    for entry in (vault["entries"][ids[0]], vault["trash"][ids[1]]):
+        assert entry["history"][0]["fields"][0]["sensitive"]
+
+
+def test_ROLO0138_the_wifi_template_joins_with_its_own_password_only():
+    def field(label, value, hidden):
+        return {"label": label, "value": value, "sensitive": hidden}
+    wifi, admin = field("Password", "pw", True), field("Router admin password", "root", True)
+    entry = {"name": "Home", "fields": [
+        field("BSSID", "00:11", False), field("Network name", "Net", False), wifi, admin]}
+    assert rolodex.qr_payload(entry, wifi)[0] == "WIFI:T:WPA;S:Net;P:pw;;"
+    assert rolodex.qr_payload(entry, admin)[0] == "root"

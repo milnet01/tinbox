@@ -1258,11 +1258,22 @@ def _entry_age_days(entry: dict, now: datetime) -> float | None:
 
 def visible_passwords(vault: dict) -> list[tuple[str, dict]]:
     """(entry id, field) for every filled-in field shown in the clear whose label is one of
-    PASSWORD_WORDS, sorted by entry name. Versions before ROLO-0154 did not know those words, so
+    PASSWORD_WORDS, sorted by entry name, those of earlier versions included. Versions before ROLO-0154 did not know those words, so
     they stored such a field as visible (ROLO-0160)."""
-    return [(eid, f) for eid, entry in list_entries(vault) for f in entry["fields"]
+    return [(eid, f) for eid, entry in list_entries(vault) for f in _visible_password_fields(entry)]
+
+
+def _visible_password_fields(entry: dict) -> list[dict]:
+    return [f for version in (entry, *entry["history"]) for f in version["fields"]
             if f.get("value") and not field_is_sensitive(f)
             and any(word in _label_text(f.get("label", "")) for word in PASSWORD_WORDS)]
+
+
+def hide_visible_passwords(vault: dict) -> None:
+    """Hide what visible_passwords lists, and the same in the recycle bin."""
+    for entry in (*vault["entries"].values(), *vault["trash"].values()):
+        for field in _visible_password_fields(entry):
+            field["sensitive"] = True
 
 
 def audit_entries(vault: dict, now: datetime | None = None) -> dict[str, list[dict]]:
@@ -3591,8 +3602,8 @@ QR_MAX_BYTES = 666  # what qr_code can hold
 
 def qr_payload(entry: dict, field: dict) -> tuple[str, str]:
     """(what a QR code for *field* holds, what to do with it). A 2FA seed becomes the address that
-    authenticator apps scan, and a hidden value beside a field named SSID the text that joins a
-    phone to that Wi-Fi network."""
+    authenticator apps scan, and the first hidden value beside a field named SSID, or Network name
+    as in the Wi-Fi template, the text that joins a phone to that network."""
     label, value = field.get("label", ""), field.get("value", "")
     totp = parse_totp_field(label, value)
     if totp is not None:
@@ -3601,8 +3612,11 @@ def qr_payload(entry: dict, field: dict) -> tuple[str, str]:
             value = f"otpauth://totp/{urllib.parse.quote(entry['name'], safe='')}?secret={secret}"
         return value.strip(), _("Scan this with an authenticator app to get the same codes there.")
     network = next((f["value"] for f in entry["fields"]
-                    if "ssid" in f.get("label", "").lower() and f.get("value")), "")
-    if network and field_is_sensitive(field):
+                    if re.search(r"\bssid\b|^network name$", f.get("label", "").strip().lower())
+                    and f.get("value")), "")
+    first_hidden = next((f for f in entry["fields"] if f.get("value") and field_is_sensitive(f)
+                         and parse_totp_field(f.get("label", ""), f["value"]) is None), None)
+    if network and field is first_hidden:
         name, password = (re.sub(r'([\\;,:"])', r"\\\1", text) for text in (network, value))
         return (f"WIFI:T:WPA;S:{name};P:{password};;",
                 _("Scan this with a phone to join the Wi-Fi network “{name}”.").format(name=network))
@@ -9032,8 +9046,7 @@ class PasswordHealthDialog(Adw.Dialog):
         self._fill()
 
     def _hide_passwords(self, _btn):
-        for _eid, field in visible_passwords(self.main_win.vault):
-            field["sensitive"] = True
+        hide_visible_passwords(self.main_win.vault)
         self.main_win._save()
         if self.main_win._current_entry_id:
             self.main_win._show_detail(self.main_win._current_entry_id)
@@ -9046,8 +9059,9 @@ class PasswordHealthDialog(Adw.Dialog):
         reused = [f for f in findings if f["reused"]]
 
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        visible = [{"entry_name": main_win.vault["entries"][eid]["name"], "detail": f["label"]}
-                   for eid, f in visible_passwords(main_win.vault)]
+        found = dict.fromkeys((eid, f["label"]) for eid, f in visible_passwords(main_win.vault))
+        visible = [{"entry_name": main_win.vault["entries"][eid]["name"], "detail": label}
+                   for eid, label in found]
         self._append_entry_checks(vbox, {"visible": visible})
         if visible:
             hide_btn = Gtk.Button(label=_("Hide them"), halign=Gtk.Align.START)
