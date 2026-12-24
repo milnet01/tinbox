@@ -1015,8 +1015,10 @@ Wanted work not yet promised to any release.
   Kind: security.
   Source: user-request-2026-12-09 (password-manager feature survey).
 
-- 📋 [ROLO-0123] **Ask for the master password again before revealing, copying or exporting secrets.**
+- ✅ [ROLO-0123] **Ask for the master password again before revealing, copying or exporting secrets.**
   Seen in Bitwarden. Optional, off by default. Build step 5.
+  Off by default. A typed password counts for two minutes; the current
+  2FA code is not covered, as it is in view anyway.
   **Layman:** Someone at your unlocked computer cannot read your passwords without typing the master password.
   Kind: security.
   Source: user-request-2026-12-09 (password-manager feature survey).
