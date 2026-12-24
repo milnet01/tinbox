@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:34+0200\n"
+"POT-Creation-Date: 2026-12-24 04:00+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -321,6 +321,19 @@ msgstr ""
 #: rolodex.py
 #, python-brace-format
 msgid "could not install the update: {error}"
+msgstr ""
+
+#: rolodex.py
+msgid "Scan this with an authenticator app to get the same codes there."
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Scan this with a phone to join the Wi-Fi network “{name}”."
+msgstr ""
+
+#: rolodex.py
+msgid "Scan this with a phone to get the text there."
 msgstr ""
 
 #: rolodex.py
@@ -1820,6 +1833,14 @@ msgstr ""
 
 #: rolodex.py
 msgid "Symbol"
+msgstr ""
+
+#: rolodex.py
+msgid "Show a QR code"
+msgstr ""
+
+#: rolodex.py
+msgid "QR code"
 msgstr ""
 
 #: rolodex.py

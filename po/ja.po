@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:34+0200\n"
+"POT-Creation-Date: 2026-12-24 04:00+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -337,6 +337,19 @@ msgstr "アップデートを準備できませんでした: {error}"
 #, python-brace-format
 msgid "could not install the update: {error}"
 msgstr "アップデートをインストールできませんでした: {error}"
+
+#: rolodex.py
+msgid "Scan this with an authenticator app to get the same codes there."
+msgstr "認証アプリでこれをスキャンすると、同じコードが表示されるようになります。"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Scan this with a phone to join the Wi-Fi network “{name}”."
+msgstr "スマートフォンでこれをスキャンすると、Wi-Fi ネットワーク「{name}」に接続します。"
+
+#: rolodex.py
+msgid "Scan this with a phone to get the text there."
+msgstr "スマートフォンでこれをスキャンすると、テキストを取得できます。"
 
 #: rolodex.py
 msgid "Undo"
@@ -1864,6 +1877,14 @@ msgid "Symbol"
 msgstr "記号"
 
 #: rolodex.py
+msgid "Show a QR code"
+msgstr "QR コードを表示"
+
+#: rolodex.py
+msgid "QR code"
+msgstr "QR コード"
+
+#: rolodex.py
 #, python-brace-format
 msgid "Changes in {n} second"
 msgid_plural "Changes in {n} seconds"
@@ -1945,7 +1966,9 @@ msgstr "隠されていないパスワード"
 msgid ""
 "Tinbox did not know these were passwords when they were saved, or “Hide” was "
 "turned off for them. Anyone looking at your screen can read them."
-msgstr "保存時に Tinbox がパスワードだと認識できなかったか、「隠す」がオフにされています。画面を見た人は誰でも読むことができます。"
+msgstr ""
+"保存時に Tinbox がパスワードだと認識できなかったか、「隠す」がオフにされてい"
+"ます。画面を見た人は誰でも読むことができます。"
 
 #: rolodex.py
 msgid "Expired or expiring soon"
