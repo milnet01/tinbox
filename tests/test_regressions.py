@@ -1079,6 +1079,7 @@ def test_ROLO0157_a_mac_save_is_flushed_to_the_drive(monkeypatch):
 
 def test_ROLO0157_a_picture_on_x11_is_not_wiped(monkeypatch):
     monkeypatch.setattr(rolodex.sys, "platform", "linux")
+    monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
     monkeypatch.setattr(rolodex.shutil, "which", lambda c: c if c == "xclip" else None)
     ran = []
 
