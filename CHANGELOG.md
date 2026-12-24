@@ -11,6 +11,10 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ### Added
 
+- **Export to a file with its own password.** (ROLO-0122)
+  The file is encrypted, unlike the other exports, so it can be sent or stored. Open it in any
+  Tinbox with *Restore vault from backup*. Earlier versions and the recycle bin are left out.
+
 - **Tinbox can ask for the master password again before it shows a secret.** (ROLO-0123)
   Turn it on in Preferences. It covers showing, copying, editing and exporting what is hidden, so
   someone at your unlocked computer cannot read your passwords. Once typed, it counts for two

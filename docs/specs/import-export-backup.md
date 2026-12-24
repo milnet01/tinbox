@@ -138,6 +138,15 @@ ROLO-0115. `auto_backup` copies the vault file; `MainWindow._write_vault` decide
   password. Tests: `test_ROLO0135_the_sheet_says_where_the_vault_is_and_leaves_the_password_blank`,
   `test_ROLO0135_the_sheet_is_saved_and_opened_and_holds_no_secret`.
 
+## Export with its own password
+
+- **INV-27** This export is an ordinary vault file (`vault-format-and-crypto.md`) under a password
+  chosen for it, with a salt of its own, so *Restore* and a first start open it (ROLO-0122). It
+  holds the entries and categories, not earlier versions or the bin, since it may be meant for
+  someone else. The open vault is not changed. Tests:
+  `test_ROLO0122_the_export_opens_with_its_own_password_only`,
+  `test_ROLO0122_the_password_is_checked_before_a_file_is_chosen`.
+
 ## Plaintext export
 
 - **INV-14** Export requires confirmation because it writes **unencrypted** data, and says

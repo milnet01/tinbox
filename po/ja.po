@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:38+0200\n"
+"POT-Creation-Date: 2026-12-24 02:45+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -520,6 +520,10 @@ msgstr "バックアップから保管庫を復元..."
 #: rolodex.py
 msgid "Emergency sheet..."
 msgstr "緊急時シート..."
+
+#: rolodex.py
+msgid "Export with its own password..."
+msgstr "専用パスワードを付けてエクスポート..."
 
 #: rolodex.py
 msgid "Export (decrypted plaintext)..."
@@ -1132,6 +1136,18 @@ msgid "Export"
 msgstr "エクスポート"
 
 #: rolodex.py
+msgid "Export to file"
+msgstr "ファイルにエクスポート"
+
+#: rolodex.py
+msgid "Export Error"
+msgstr "エクスポートエラー"
+
+#: rolodex.py
+msgid "Exported. Open the file with “Restore vault from backup”."
+msgstr "エクスポートしました。ファイルは「バックアップから保管庫を復元」で開けます。"
+
+#: rolodex.py
 msgid "Save the emergency sheet, then print it"
 msgstr "緊急時シートを保存してから印刷"
 
@@ -1172,10 +1188,6 @@ msgid "Export as CSV"
 msgstr "CSV としてエクスポート"
 
 #: rolodex.py
-msgid "Export to file"
-msgstr "ファイルにエクスポート"
-
-#: rolodex.py
 msgid "Choose Another Folder"
 msgstr "別のフォルダーを選んでください"
 
@@ -1193,10 +1205,6 @@ msgstr "別のファイルを選んでください"
 #: rolodex.py
 msgid "That file is the vault you have open. Nothing was written."
 msgstr "そのファイルは現在開いている保管庫です。何も書き込んでいません。"
-
-#: rolodex.py
-msgid "Export Error"
-msgstr "エクスポートエラー"
 
 #: rolodex.py
 #, python-brace-format
@@ -1546,6 +1554,20 @@ msgstr ""
 #, python-brace-format
 msgid "Column {number}"
 msgstr "列 {number}"
+
+#: rolodex.py
+msgid "Export With Its Own Password"
+msgstr "専用パスワードを付けてエクスポート"
+
+#: rolodex.py
+msgid ""
+"The file can be opened only with the password you choose here. It holds "
+"every entry, but not their earlier versions or the recycle bin."
+msgstr "このファイルは、ここで決めたパスワードでのみ開けます。すべてのエントリーが含まれますが、以前のバージョンとごみ箱の中身は含まれません。"
+
+#: rolodex.py
+msgid "Password for the file"
+msgstr "ファイルのパスワード"
 
 #: rolodex.py
 msgid "Enter Your Master Password"
@@ -2058,7 +2080,9 @@ msgstr "マスターパスワードを再度要求する"
 msgid ""
 "Before showing, copying, editing or exporting what is hidden. Once typed, it "
 "counts for two minutes."
-msgstr "非表示の内容を表示、コピー、編集、エクスポートする前に確認します。一度入力すると 2 分間有効です。"
+msgstr ""
+"非表示の内容を表示、コピー、編集、エクスポートする前に確認します。一度入力す"
+"ると 2 分間有効です。"
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox locks."

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:38+0200\n"
+"POT-Creation-Date: 2026-12-24 02:45+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -528,6 +528,10 @@ msgstr "Tresor aus Sicherung wiederherstellen ..."
 #: rolodex.py
 msgid "Emergency sheet..."
 msgstr "Notfallblatt …"
+
+#: rolodex.py
+msgid "Export with its own password..."
+msgstr "Mit eigenem Passwort exportieren ..."
 
 #: rolodex.py
 msgid "Export (decrypted plaintext)..."
@@ -1161,6 +1165,18 @@ msgid "Export"
 msgstr "Exportieren"
 
 #: rolodex.py
+msgid "Export to file"
+msgstr "In Datei exportieren"
+
+#: rolodex.py
+msgid "Export Error"
+msgstr "Exportfehler"
+
+#: rolodex.py
+msgid "Exported. Open the file with “Restore vault from backup”."
+msgstr "Exportiert. Öffnen Sie die Datei mit „Tresor aus Sicherung wiederherstellen“."
+
+#: rolodex.py
 msgid "Save the emergency sheet, then print it"
 msgstr "Notfallblatt speichern und dann drucken"
 
@@ -1201,10 +1217,6 @@ msgid "Export as CSV"
 msgstr "Als CSV exportieren"
 
 #: rolodex.py
-msgid "Export to file"
-msgstr "In Datei exportieren"
-
-#: rolodex.py
 msgid "Choose Another Folder"
 msgstr "Anderen Ordner wählen"
 
@@ -1223,10 +1235,6 @@ msgstr "Andere Datei wählen"
 msgid "That file is the vault you have open. Nothing was written."
 msgstr ""
 "Diese Datei ist der gerade geöffnete Tresor. Es wurde nichts geschrieben."
-
-#: rolodex.py
-msgid "Export Error"
-msgstr "Exportfehler"
 
 #: rolodex.py
 #, python-brace-format
@@ -1580,6 +1588,20 @@ msgstr ""
 #, python-brace-format
 msgid "Column {number}"
 msgstr "Spalte {number}"
+
+#: rolodex.py
+msgid "Export With Its Own Password"
+msgstr "Mit eigenem Passwort exportieren"
+
+#: rolodex.py
+msgid ""
+"The file can be opened only with the password you choose here. It holds "
+"every entry, but not their earlier versions or the recycle bin."
+msgstr "Die Datei lässt sich nur mit dem hier gewählten Passwort öffnen. Sie enthält alle Einträge, aber weder deren frühere Versionen noch den Papierkorb."
+
+#: rolodex.py
+msgid "Password for the file"
+msgstr "Passwort für die Datei"
 
 #: rolodex.py
 msgid "Enter Your Master Password"
@@ -2110,7 +2132,9 @@ msgstr "Erneut nach dem Master-Passwort fragen"
 msgid ""
 "Before showing, copying, editing or exporting what is hidden. Once typed, it "
 "counts for two minutes."
-msgstr "Vor dem Anzeigen, Kopieren, Bearbeiten oder Exportieren verborgener Werte. Einmal eingegeben, gilt es zwei Minuten lang."
+msgstr ""
+"Vor dem Anzeigen, Kopieren, Bearbeiten oder Exportieren verborgener Werte. "
+"Einmal eingegeben, gilt es zwei Minuten lang."
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox locks."

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:38+0200\n"
+"POT-Creation-Date: 2026-12-24 02:45+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -530,6 +530,10 @@ msgstr "استعادة الخزنة من نسخة احتياطية..."
 #: rolodex.py
 msgid "Emergency sheet..."
 msgstr "ورقة الطوارئ..."
+
+#: rolodex.py
+msgid "Export with its own password..."
+msgstr "تصدير بكلمة مرور خاصة..."
 
 #: rolodex.py
 msgid "Export (decrypted plaintext)..."
@@ -1210,6 +1214,18 @@ msgid "Export"
 msgstr "تصدير"
 
 #: rolodex.py
+msgid "Export to file"
+msgstr "تصدير إلى ملف"
+
+#: rolodex.py
+msgid "Export Error"
+msgstr "خطأ في التصدير"
+
+#: rolodex.py
+msgid "Exported. Open the file with “Restore vault from backup”."
+msgstr "تم التصدير. افتح الملف عبر «استعادة الخزنة من نسخة احتياطية»."
+
+#: rolodex.py
 msgid "Save the emergency sheet, then print it"
 msgstr "احفظ ورقة الطوارئ ثم اطبعها"
 
@@ -1249,10 +1265,6 @@ msgid "Export as CSV"
 msgstr "تصدير كملف CSV"
 
 #: rolodex.py
-msgid "Export to file"
-msgstr "تصدير إلى ملف"
-
-#: rolodex.py
 msgid "Choose Another Folder"
 msgstr "اختر مجلدًا آخر"
 
@@ -1269,10 +1281,6 @@ msgstr "اختر ملفًا آخر"
 #: rolodex.py
 msgid "That file is the vault you have open. Nothing was written."
 msgstr "هذا الملف هو الخزنة المفتوحة لديك. لم يُكتب أي شيء."
-
-#: rolodex.py
-msgid "Export Error"
-msgstr "خطأ في التصدير"
 
 #: rolodex.py
 #, python-brace-format
@@ -1637,6 +1645,20 @@ msgstr "لا يتعرّف Tinbox على أعمدة هذا الملف. حدّد �
 #, python-brace-format
 msgid "Column {number}"
 msgstr "العمود {number}"
+
+#: rolodex.py
+msgid "Export With Its Own Password"
+msgstr "تصدير بكلمة مرور خاصة"
+
+#: rolodex.py
+msgid ""
+"The file can be opened only with the password you choose here. It holds "
+"every entry, but not their earlier versions or the recycle bin."
+msgstr "لا يمكن فتح الملف إلا بكلمة المرور التي تختارها هنا. يحتوي على كل المدخلات، دون إصداراتها السابقة أو سلة المحذوفات."
+
+#: rolodex.py
+msgid "Password for the file"
+msgstr "كلمة مرور الملف"
 
 #: rolodex.py
 msgid "Enter Your Master Password"
@@ -2194,7 +2216,9 @@ msgstr "طلب كلمة المرور الرئيسية مجددًا"
 msgid ""
 "Before showing, copying, editing or exporting what is hidden. Once typed, it "
 "counts for two minutes."
-msgstr "قبل إظهار ما هو مخفي أو نسخه أو تعديله أو تصديره. بعد كتابتها تبقى سارية لمدة دقيقتين."
+msgstr ""
+"قبل إظهار ما هو مخفي أو نسخه أو تعديله أو تصديره. بعد كتابتها تبقى سارية "
+"لمدة دقيقتين."
 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox locks."

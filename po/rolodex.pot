@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.4.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:38+0200\n"
+"POT-Creation-Date: 2026-12-24 02:45+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -501,6 +501,10 @@ msgstr ""
 
 #: rolodex.py
 msgid "Emergency sheet..."
+msgstr ""
+
+#: rolodex.py
+msgid "Export with its own password..."
 msgstr ""
 
 #: rolodex.py
@@ -1104,6 +1108,18 @@ msgid "Export"
 msgstr ""
 
 #: rolodex.py
+msgid "Export to file"
+msgstr ""
+
+#: rolodex.py
+msgid "Export Error"
+msgstr ""
+
+#: rolodex.py
+msgid "Exported. Open the file with “Restore vault from backup”."
+msgstr ""
+
+#: rolodex.py
 msgid "Save the emergency sheet, then print it"
 msgstr ""
 
@@ -1138,10 +1154,6 @@ msgid "Export as CSV"
 msgstr ""
 
 #: rolodex.py
-msgid "Export to file"
-msgstr ""
-
-#: rolodex.py
 msgid "Choose Another Folder"
 msgstr ""
 
@@ -1156,10 +1168,6 @@ msgstr ""
 
 #: rolodex.py
 msgid "That file is the vault you have open. Nothing was written."
-msgstr ""
-
-#: rolodex.py
-msgid "Export Error"
 msgstr ""
 
 #: rolodex.py
@@ -1506,6 +1514,20 @@ msgstr ""
 #: rolodex.py
 #, python-brace-format
 msgid "Column {number}"
+msgstr ""
+
+#: rolodex.py
+msgid "Export With Its Own Password"
+msgstr ""
+
+#: rolodex.py
+msgid ""
+"The file can be opened only with the password you choose here. It holds "
+"every entry, but not their earlier versions or the recycle bin."
+msgstr ""
+
+#: rolodex.py
+msgid "Password for the file"
 msgstr ""
 
 #: rolodex.py

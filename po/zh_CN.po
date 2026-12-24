@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:38+0200\n"
+"POT-Creation-Date: 2026-12-24 02:45+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -505,6 +505,10 @@ msgstr "从备份恢复保险库..."
 #: rolodex.py
 msgid "Emergency sheet..."
 msgstr "应急表..."
+
+#: rolodex.py
+msgid "Export with its own password..."
+msgstr "使用单独的密码导出..."
 
 #: rolodex.py
 msgid "Export (decrypted plaintext)..."
@@ -1106,6 +1110,18 @@ msgid "Export"
 msgstr "导出"
 
 #: rolodex.py
+msgid "Export to file"
+msgstr "导出到文件"
+
+#: rolodex.py
+msgid "Export Error"
+msgstr "导出错误"
+
+#: rolodex.py
+msgid "Exported. Open the file with “Restore vault from backup”."
+msgstr "已导出。可通过“从备份恢复保险库”打开该文件。"
+
+#: rolodex.py
 msgid "Save the emergency sheet, then print it"
 msgstr "保存应急表，然后打印"
 
@@ -1145,10 +1161,6 @@ msgid "Export as CSV"
 msgstr "导出为 CSV"
 
 #: rolodex.py
-msgid "Export to file"
-msgstr "导出到文件"
-
-#: rolodex.py
 msgid "Choose Another Folder"
 msgstr "请选择其他文件夹"
 
@@ -1164,10 +1176,6 @@ msgstr "请选择其他文件"
 #: rolodex.py
 msgid "That file is the vault you have open. Nothing was written."
 msgstr "该文件是您当前打开的保险库。未写入任何内容。"
-
-#: rolodex.py
-msgid "Export Error"
-msgstr "导出错误"
 
 #: rolodex.py
 #, python-brace-format
@@ -1512,6 +1520,20 @@ msgstr "Tinbox 无法识别此文件的列。请指明每一列包含的内容�
 #, python-brace-format
 msgid "Column {number}"
 msgstr "第 {number} 列"
+
+#: rolodex.py
+msgid "Export With Its Own Password"
+msgstr "使用单独的密码导出"
+
+#: rolodex.py
+msgid ""
+"The file can be opened only with the password you choose here. It holds "
+"every entry, but not their earlier versions or the recycle bin."
+msgstr "只有使用您在此处选择的密码才能打开该文件。其中包含所有条目，但不包含它们的早期版本和回收站。"
+
+#: rolodex.py
+msgid "Password for the file"
+msgstr "文件密码"
 
 #: rolodex.py
 msgid "Enter Your Master Password"
