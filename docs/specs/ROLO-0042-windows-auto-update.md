@@ -64,8 +64,7 @@ with no listed asset (ARM Linux, an Intel Mac) fails this check too; the user ac
 
 ### 4.2 Staging and the hand-off
 
-`download_and_verify()` is unchanged in what it checks: the same Ed25519 verify over the
-same bytes, on every platform. It now returns `StagedUpdate(path, sha256)`. `sha256` is the hex
+`download_and_verify()` checks the same on every platform: the `.sig2` of ROLO-0037 D3. It now returns `StagedUpdate(path, sha256)`. `sha256` is the hex
 digest of the buffer it just verified, not a re-read of the file. The Linux and macOS
 branch of `apply_update()` uses only `.path`.
 
@@ -189,7 +188,7 @@ MSYS2 setup step and its `pip install` line are copies of those in `build.yml`'s
 **The test key never leaves this machine.** Each run makes a fresh pair with
 `scripts/gen-signing-key.py` in `/mnt/Emulators/.claude/Scratchpad/Rolodex/update-e2e/`. Only the
 public half goes to the workflow, as an input, in hex: GitHub failed every dispatch whose input
-was the base64 key at startup, and started a hex one (measured 2026-11-11). The `.sig` files are made locally, and the pair is
+was the base64 key at startup, and started a hex one (measured 2026-11-11). The `.sig2` files are made locally, and the pair is
 deleted when the run ends.
 
 **The feed** is a public repository, `milnet01/rolodex-update-test` (Q1), whose releases the
@@ -270,9 +269,9 @@ BLOCKED, meaning a precondition failed and nothing was tested.
 
 - **INV-1** — `platform_asset_name()` is `"tinbox-windows-x86_64.exe"` for exactly
   `("win32", "AMD64")`. For `("win32", "ARM64")` and any other Windows machine it is `None`, and
-  `check_for_update()` makes no request. A release carrying the asset, its `.sig` and a
+  `check_for_update()` makes no request. A release carrying the asset, its `.sig2` and a
   `tinbox-windows-x86_64.exe.zip` is offered. *Test:* `tests/test_update_windows.py::test_win32_asset_row`
-  → passes. *Breaks when:* matching becomes a prefix test (the `.sig` and `.zip` become
+  → passes. *Breaks when:* matching becomes a prefix test (the `.sig2` and `.zip` become
   second matches and the guard refuses), or an ARM64 row is added.
 - **INV-2** — A frozen `--selftest` exits non-zero when `platform_asset_name()` is `None`.
   *Test:* `tests/test_update_windows.py::test_selftest_fails_without_asset`, with a fake
@@ -285,7 +284,7 @@ BLOCKED, meaning a precondition failed and nothing was tested.
   the verified buffer. *Test:* `tests/test_update_windows.py::test_staged_digest_and_tamper`
   → with `sys.platform` forced to `win32`, the clean fixture's `StagedUpdate.sha256` equals its
   SHA-256; a one-byte payload or signature tamper raises `UpdateVerificationError` and leaves
-  no staged file. *Breaks when:* the digest covers the `.sig` or other bytes, or a Windows
+  no staged file. *Breaks when:* the digest covers the `.sig2` or other bytes, or a Windows
   branch skips the verify.
 - **INV-4** — On `win32`, `apply_update()` performs no in-process `os.replace` or `chmod`. It
   spawns, then wipes, then exits, with `creationflags` equal to `CREATE_NO_WINDOW |

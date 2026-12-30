@@ -157,12 +157,14 @@ jobs:
 
   # ---- Sign the binaries so the in-app updater will install them (ROLO-0037) ----
   #
-  # Ed25519 over the exact bytes of each artifact, published beside it as <asset>.sig.
+  # Two Ed25519 signatures per artifact, published beside it. <asset>.sig2 covers the file
+  # name, version and SHA-256 (spec INV-18); the updater checks it. <asset>.sig covers the bytes
+  # alone; builds up to 2.5.0 check it, so it stays while any of them should still update.
   # rolodex.py carries the matching PUBLIC key and installs a download only if it verifies, so
   # an unsigned or wrongly-signed release is one the updater refuses.
   #
   # Skipped when ROLODEX_SIGNING_KEY is unset, which is the state before anyone has run
-  # scripts/gen-signing-key.py. That degrades safely: no .sig means the updater makes no offer
+  # scripts/gen-signing-key.py. That degrades safely: no .sig2 means the updater makes no offer
   # at all, rather than offering something it cannot verify.
   sign-and-release:
     name: Sign + publish
@@ -188,7 +190,7 @@ jobs:
 
       # ROLO-0106 D11: builds up to 2.2.0 look for their update under the pre-rename names, so
       # each binary goes out under both for three releases, starting with 2.3.0. Copied before
-      # signing, so each copy gets its own .sig. ROLO-0110 removes this step after the third.
+      # signing, so each copy gets its own signatures. ROLO-0110 removes this step after the third.
       - name: Publish each binary under its old rolodex-* name too
         shell: bash
         run: |
@@ -212,6 +214,7 @@ jobs:
       - name: Sign the binaries
         env:
           SIGNING_KEY: ${{ secrets.ROLODEX_SIGNING_KEY }}
+          TAG: ${{ github.ref_name }}
         shell: bash
         run: |
           if [ -z "${SIGNING_KEY:-}" ]; then
@@ -225,22 +228,27 @@ jobs:
           # the Python left the private key in the workspace for the rest of the job.
           python3 <<'EOF'
           import glob
+          import hashlib
           import os
           from cryptography.hazmat.primitives import serialization
 
           key = serialization.load_pem_private_key(
               os.environ["SIGNING_KEY"].encode(), password=None
           )
-          targets = [p for p in glob.glob("out/*") if not p.endswith(".sig")]
+          version = os.environ["TAG"].removeprefix("v")
+          targets = [p for p in glob.glob("out/*") if not p.endswith((".sig", ".sig2"))]
           if not targets:
               raise SystemExit("no artifacts to sign under out/")
           for target in sorted(targets):
               with open(target, "rb") as fh:
-                  signature = key.sign(fh.read())
-              assert len(signature) == 64, len(signature)
-              with open(target + ".sig", "wb") as fh:
-                  fh.write(signature)
-              print(f"signed {target} -> {target}.sig")
+                  data = fh.read()
+              # The same text as update_statement() in rolodex.py.
+              statement = (f"tinbox-update-1\n{os.path.basename(target)}\n{version}\n"
+                           f"{hashlib.sha256(data).hexdigest()}\n").encode()
+              for suffix, message in ((".sig", data), (".sig2", statement)):
+                  with open(target + suffix, "wb") as fh:
+                      fh.write(key.sign(message))
+              print(f"signed {target} as version {version}")
           EOF
 
       # SLSA build provenance (ROLO-0076). The Ed25519 .sig proves the release KEY signed a
@@ -269,7 +277,9 @@ jobs:
       # without error, and every installed copy would then refuse this update. Fail here,
       # before publishing, instead.
       - name: Verify signatures against the shipped key
-        run: python3 src/scripts/verify-release-sigs.py src/rolodex.py out
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python3 src/scripts/verify-release-sigs.py src/rolodex.py out "${TAG#v}"
 
       - name: Extract release notes
         env:
@@ -290,7 +300,7 @@ jobs:
       # The runner's own gh CLI, not a third-party action (ROLO-0056): this job holds
       # contents: write and, when signing ran, the signed artifacts. A re-run of the job
       # finds the release already there and replaces its files and notes instead of failing.
-      # The .sig files ride along when signing ran; an unsigned release publishes binaries only.
+      # The signature files ride along when signing ran; an unsigned release publishes binaries only.
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}

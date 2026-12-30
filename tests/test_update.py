@@ -12,6 +12,7 @@ gate, which is the one change this spec must not invite (spec section 7).
 """
 
 import base64
+import hashlib
 import json
 import os
 import subprocess
@@ -22,6 +23,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 import rolodex
 
+PYTHON = sys.executable  # the frozen fixture points sys.executable at a made-up app
 
 # --- helpers ------------------------------------------------------------------------------
 
@@ -42,7 +44,7 @@ def release(tag="v9.9.9", asset="tinbox-linux-x86_64", with_sig=True, extra=None
     assets = [{"name": asset, "browser_download_url": f"https://example.invalid/{asset}"}]
     if with_sig:
         assets.append(
-            {"name": asset + ".sig", "browser_download_url": f"https://example.invalid/{asset}.sig"}
+            {"name": asset + ".sig2", "browser_download_url": f"https://example.invalid/{asset}.sig2"}
         )
     assets.extend(extra or [])
     return {"tag_name": tag, "assets": assets, "body": body}
@@ -203,11 +205,13 @@ def test_INV5_offer_table(frozen, tmp_path, tag, current, expected):
 
 
 def test_INV5_missing_signature_asset_is_never_offered(frozen, tmp_path):
-    """No .sig means no offer at all — never an unsigned install."""
+    """No .sig2 means no offer at all — never an unsigned install, and never one whose only
+    signature, the older .sig, says nothing of the version."""
     conf = tmp_path / ".conf"
     conf.write_text(json.dumps({"check_for_updates": True}))
+    old_sig = {"name": "tinbox-linux-x86_64.sig", "browser_download_url": "https://example.invalid/s"}
     info = rolodex.check_for_update(
-        fetcher=CountingFetcher(release(with_sig=False)),
+        fetcher=CountingFetcher(release(with_sig=False, extra=[old_sig])),
         config_path=str(conf),
         current_version="1.0.0",
     )
@@ -227,13 +231,13 @@ def test_INV5_duplicate_asset_fails_safe(frozen, tmp_path):
 
 
 def test_INV5_matching_is_equality_not_prefix():
-    """The release's own required .sig is a PREFIX match of the asset name. If the predicate
+    """The release's own required .sig2 is a PREFIX match of the asset name. If the predicate
     used startswith, the ambiguity guard would fire on every well-formed release and no update
     would ever be offered — while a synthetic duplicate-asset test still passed."""
     assets = release()["assets"]
     assert rolodex.select_update_assets(assets, "tinbox-linux-x86_64") is not None
     prefix_matches = [a for a in assets if a["name"].startswith("tinbox-linux-x86_64")]
-    assert len(prefix_matches) == 2, "the .sig is a prefix match; equality is what saves us"
+    assert len(prefix_matches) == 2, "the .sig2 is a prefix match; equality is what saves us"
 
 
 # --- INV-6: force bypasses the opt-in gate and nothing else -------------------------------
@@ -301,13 +305,17 @@ def signing_key(monkeypatch):
 
 
 def _info(tmp_path):
-    return rolodex.UpdateInfo("9.9.9", "https://e.invalid/a", "https://e.invalid/a.sig", "")
+    return rolodex.UpdateInfo("9.9.9", "https://e.invalid/a", "https://e.invalid/a.sig2", "")
+
+
+def _sign(key, payload, asset="tinbox-linux-x86_64", version="9.9.9"):
+    return key.sign(rolodex.update_statement(asset, version, hashlib.sha256(payload).hexdigest()))
 
 
 def _downloader(payload, signature):
     def fetch(url, dest, max_bytes):
         with open(dest, "wb") as fh:
-            fh.write(signature if url.endswith(".sig") else payload)
+            fh.write(signature if url.endswith(".sig2") else payload)
 
     return fetch
 
@@ -316,17 +324,33 @@ def test_INV8_good_signature_returns_the_verified_bytes(frozen, tmp_path, signin
     payload = b"the new binary"
     result = rolodex.download_and_verify(
         _info(tmp_path),
-        downloader=_downloader(payload, signing_key.sign(payload)),
+        downloader=_downloader(payload, _sign(signing_key, payload)),
         target=str(frozen),
     )
     with open(result.path, "rb") as fh:
         assert fh.read() == payload
 
 
+@pytest.mark.parametrize("sign", [
+    lambda key, data: _sign(key, data, version="1.0.0"),
+    lambda key, data: _sign(key, data, asset="tinbox-macos-arm64"),
+    lambda key, data: key.sign(data),
+], ids=["another version", "another file name", "the bytes alone"])
+def test_INV18_a_real_signature_for_something_else_is_refused(frozen, tmp_path, signing_key, sign):
+    """An old release's file offered as a newer one, another system's file under this name, and
+    the older .sig in place of the .sig2: each is signed by the release key."""
+    payload = b"the new binary"
+    with pytest.raises(rolodex.UpdateVerificationError):
+        rolodex.download_and_verify(
+            _info(tmp_path), downloader=_downloader(payload, sign(signing_key, payload)),
+            target=str(frozen))
+    assert [p for p in os.listdir(tmp_path) if p.startswith(".rolodex-update-")] == []
+
+
 @pytest.mark.parametrize("tamper", ["payload", "signature"])
 def test_INV8_a_one_byte_tamper_raises_and_leaves_no_temp(frozen, tmp_path, signing_key, tamper):
     payload = b"the new binary"
-    signature = signing_key.sign(payload)
+    signature = _sign(signing_key, payload)
     if tamper == "payload":
         payload = b"the new binari"
     else:
@@ -363,7 +387,7 @@ def test_INV11_shipped_key_is_a_real_key_and_not_the_placeholder(frozen, tmp_pat
     with pytest.raises(rolodex.UpdateVerificationError):
         rolodex.download_and_verify(
             _info(tmp_path),
-            downloader=_downloader(payload, key.sign(payload)),
+            downloader=_downloader(payload, _sign(key, payload)),
             target=str(frozen),
         )
 
@@ -468,7 +492,7 @@ def test_INV13_forced_failure_is_distinguishable_from_up_to_date(frozen, tmp_pat
 def test_INV10_temp_is_staged_beside_the_target(frozen, tmp_path, signing_key):
     payload = b"new"
     result = rolodex.download_and_verify(
-        _info(tmp_path), downloader=_downloader(payload, signing_key.sign(payload)), target=str(frozen)
+        _info(tmp_path), downloader=_downloader(payload, _sign(signing_key, payload)), target=str(frozen)
     )
     assert os.path.dirname(result.path) == os.path.dirname(str(frozen)), (
         "the temp must share a filesystem with the target, or os.replace cannot be atomic"
@@ -733,20 +757,58 @@ def test_INV15_download_finishing_after_cancel_unlinks_and_never_schedules_insta
 # --- ROLO-0106: the rename to Tinbox (spec D11) -------------------------------------------------
 
 
-def _old_name_step():
-    """The run: body of build.yml's step that copies each binary to its old name."""
+def _build_step(name):
+    """The run: body of build.yml's step *name*."""
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(os.path.join(root, ".github", "workflows", "build.yml"), encoding="utf-8") as fh:
         text = fh.read()
-    start = text.index("- name: Publish each binary under its old rolodex-* name too")
-    assert start < text.index("- name: Sign the binaries"), "the copies must be signed too"
+    start = text.index(f"- name: {name}\n")
     body = text[text.index("run: |\n", start) + len("run: |\n"):]
     lines = []
     for line in body.splitlines():
-        if not line.startswith(" " * 10):
+        if line and not line.startswith(" " * 10):
             break
         lines.append(line[10:])
-    return "\n".join(lines)
+    return "\n".join(lines), start
+
+
+def _old_name_step():
+    body, start = _build_step("Publish each binary under its old rolodex-* name too")
+    assert start < _build_step("Sign the binaries")[1], "the copies must be signed too"
+    return body
+
+
+def test_INV18_the_release_job_signs_what_the_app_and_the_release_check_accept(
+        frozen, tmp_path, monkeypatch):
+    """The signed text is written three times: build.yml, verify-release-sigs.py and
+    rolodex.py. One differing from the others would stop every update."""
+    from cryptography.hazmat.primitives import serialization
+
+    key = Ed25519PrivateKey.generate()
+    monkeypatch.setattr(rolodex, "release_public_key", key.public_key)
+    out = tmp_path / "out"
+    out.mkdir()
+    asset = out / "tinbox-linux-x86_64"
+    asset.write_bytes(b"the new binary")
+    pem = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                            serialization.NoEncryption()).decode()
+    subprocess.run(["bash", "-eo", "pipefail", "-c", _build_step("Sign the binaries")[0]],
+                   cwd=tmp_path, check=True, env={**os.environ, "SIGNING_KEY": pem, "TAG": "v9.9.9"})
+
+    staged = rolodex.download_and_verify(
+        _info(tmp_path), target=str(frozen),
+        downloader=_downloader(asset.read_bytes(), (out / f"{asset.name}.sig2").read_bytes()))
+    assert staged.sha256 == hashlib.sha256(b"the new binary").hexdigest()
+    # Builds up to 2.5.0 check this one, over the bytes alone.
+    key.public_key().verify((out / f"{asset.name}.sig").read_bytes(), asset.read_bytes())
+
+    raw = key.public_key().public_bytes_raw()
+    source = tmp_path / "source.py"
+    source.write_text(f'RELEASE_PUBLIC_KEY_B64 = "{base64.b64encode(raw).decode()}"\n')
+    script = os.path.join(os.path.dirname(rolodex.__file__), "scripts", "verify-release-sigs.py")
+    for version, code in (("9.9.9", 0), ("9.9.8", 1)):
+        done = subprocess.run([PYTHON, script, str(source), str(out), version], check=False)
+        assert done.returncode == code
 
 
 def test_INV16_release_publishes_each_asset_under_its_old_name(tmp_path):

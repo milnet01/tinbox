@@ -2749,7 +2749,7 @@ GITHUB_REPO = "tinbox"
 
 # The asset each build downloads, keyed by (sys.platform, platform.machine()) -- D2. The names
 # are build.yml's matrix, not invented here. Matching is EQUALITY, never prefix or substring:
-# under those the release's own required <asset>.sig is a second match, so the ambiguity guard
+# under those the release's own required <asset>.sig2 is a second match, so the ambiguity guard
 # would fire on every well-formed release and no update would ever be offered (INV-5).
 #
 # Windows is x64 only (ROLO-0042 S2). An x64 build emulated on ARM64 Windows reports AMD64
@@ -2877,13 +2877,13 @@ def select_update_assets(assets: list[dict], asset_name: str) -> tuple[str, str]
     """From a release's assets[] return (asset_url, sig_url), or None (INV-5).
 
     EQUALITY, not endswith/startswith -- see PLATFORM_ASSETS. Requires exactly one asset named
-    *asset_name* and exactly one named *asset_name* + ".sig"; a duplicate of either fails safe,
+    *asset_name* and exactly one named *asset_name* + ".sig2"; a duplicate of either fails safe,
     because ambiguity about which bytes to install is not something to guess at.
     """
     if not isinstance(assets, list):
         return None
     matches = [a for a in assets if isinstance(a, dict) and a.get("name") == asset_name]
-    sigs = [a for a in assets if isinstance(a, dict) and a.get("name") == asset_name + ".sig"]
+    sigs = [a for a in assets if isinstance(a, dict) and a.get("name") == asset_name + ".sig2"]
     if len(matches) != 1 or len(sigs) != 1:
         return None
     asset_url = matches[0].get("browser_download_url")
@@ -2898,6 +2898,17 @@ def release_public_key() -> "Ed25519PublicKey":
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
     return Ed25519PublicKey.from_public_bytes(base64.b64decode(RELEASE_PUBLIC_KEY_B64))
+
+
+def update_statement(asset_name: str, version: str, sha256: str) -> bytes:
+    """The bytes a release's <asset>.sig2 signs (INV-18): file name, version and SHA-256.
+
+    A signature over the file alone verifies under any name and version, so an old release's
+    file could be offered as a newer one, or another system's file as this one's. build.yml
+    signs the same text, and scripts/verify-release-sigs.py checks it; tests/test_update.py
+    runs all three against each other. Changing it makes installed copies refuse updates.
+    """
+    return f"tinbox-update-1\n{asset_name}\n{version}\n{sha256}\n".encode()
 
 
 def _require_https(url: str) -> None:
@@ -3117,7 +3128,7 @@ def check_for_update(*, force: bool = False, fetcher: Callable[[], dict] | None 
 
 class StagedUpdate(NamedTuple):
     """A verified download (ROLO-0042 INV-3). *sha256* is the hex digest of the very buffer
-    the signature was checked over, so the Windows helper can refuse bytes changed since."""
+    the signature was checked for, so the Windows helper can refuse bytes changed since."""
 
     path: str
     sha256: str
@@ -3126,7 +3137,8 @@ class StagedUpdate(NamedTuple):
 def download_and_verify(info: UpdateInfo, *,
                         downloader: Callable[[str, str, int], None] | None = None,
                         target: str | None = None) -> StagedUpdate:
-    """Download the asset and its .sig, verify Ed25519 over the exact bytes, stage them.
+    """Download the asset and its .sig2, verify that the release key signed these exact bytes
+    as this build's asset at the offered version (INV-8, INV-18), and stage them.
 
     Staged in the target binary's OWN directory so the eventual install is a same-filesystem
     os.replace (INV-10). On any failure every temp is removed and the running binary is left
@@ -3136,7 +3148,8 @@ def download_and_verify(info: UpdateInfo, *,
     from cryptography.exceptions import InvalidSignature
 
     target = target or detect_installer()
-    if target is None:
+    asset_name = platform_asset_name()
+    if target is None or asset_name is None:
         raise UpdateError(_("self-update is not supported on this build"))
     fetch = downloader or download_to
     directory = os.path.dirname(os.path.abspath(target))
@@ -3144,7 +3157,7 @@ def download_and_verify(info: UpdateInfo, *,
     try:
         fd, asset_tmp = tempfile.mkstemp(dir=directory, prefix=".rolodex-update-")
         os.close(fd)
-        fd, sig_tmp = tempfile.mkstemp(dir=directory, prefix=".rolodex-update-", suffix=".sig")
+        fd, sig_tmp = tempfile.mkstemp(dir=directory, prefix=".rolodex-update-", suffix=".sig2")
         os.close(fd)
         fetch(info.asset_url, asset_tmp, MAX_UPDATE_BYTES)
         fetch(info.sig_url, sig_tmp, MAX_SIG_BYTES)
@@ -3152,13 +3165,15 @@ def download_and_verify(info: UpdateInfo, *,
             data = fh.read()
         with open(sig_tmp, "rb") as fh:
             signature = fh.read()
+        digest = hashlib.sha256(data).hexdigest()
         try:
-            release_public_key().verify(signature, data)
+            release_public_key().verify(
+                signature, update_statement(asset_name, info.version, digest))
         except InvalidSignature as exc:
             raise UpdateVerificationError(_("the update's signature did not verify")) from exc
         os.unlink(sig_tmp)
         sig_tmp = None
-        return StagedUpdate(asset_tmp, hashlib.sha256(data).hexdigest())
+        return StagedUpdate(asset_tmp, digest)
     except BaseException as exc:
         for tmp in (asset_tmp, sig_tmp):
             if tmp:

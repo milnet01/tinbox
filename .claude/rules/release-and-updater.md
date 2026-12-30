@@ -31,12 +31,16 @@ paths:
   cheapest way to make it pass is deleting it, which breaks TOTP. `urllib`, `socket` and `ssl`
   are all in `sys.modules` after import anyway, via that import and via GTK and cryptography.
 - **Auto-update asset matching is EQUALITY, never a prefix or suffix.** A release's required
-  `<asset>.sig` is a prefix match of the asset name, so a `startswith` predicate finds two
+  `<asset>.sig2` is a prefix match of the asset name, so a `startswith` predicate finds two
   matches on every well-formed release, the ambiguity guard fires, and no update is ever
   offered — while a synthetic duplicate-asset test still passes. `PLATFORM_ASSETS` is keyed on
   `(sys.platform, platform.machine())`, not on platform alone: an Intel Mac must not be offered
   the arm64 binary. Windows has one row, `("win32", "AMD64")`; native ARM64 Windows has none
   (ROLO-0042).
+- **A release carries two signatures per file: `.sig2` for the app, `.sig` for builds up to
+  2.5.0.** Dropping `.sig` strands those builds. The text `.sig2` signs is written in
+  `build.yml`, `scripts/verify-release-sigs.py` and `update_statement()`; change none of them
+  (spec ROLO-0037 D3, INV-18).
 - **Until ROLO-0110, every release also carries each binary under its old `rolodex-*` name.**
   Builds up to 2.2.0 find their update only by those names (spec ROLO-0037 D11, INV-16), so
   `build.yml`'s copy step stays until three Tinbox releases have shipped.

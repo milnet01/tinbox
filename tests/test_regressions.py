@@ -395,7 +395,7 @@ def test_download_and_verify_converts_a_non_update_error_to_update_error(tmp_pat
     def boom(url, dest, max_bytes):
         raise OSError("network unreachable")
 
-    info = rolodex.UpdateInfo("9.9.9", "https://e.invalid/a", "https://e.invalid/a.sig", "")
+    info = rolodex.UpdateInfo("9.9.9", "https://e.invalid/a", "https://e.invalid/a.sig2", "")
     with pytest.raises(rolodex.UpdateError) as excinfo:
         rolodex.download_and_verify(info, downloader=boom, target=target)
 

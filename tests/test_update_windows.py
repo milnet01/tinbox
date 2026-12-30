@@ -43,7 +43,7 @@ def frozen_windows(monkeypatch, tmp_path):
 
 
 def _release(asset=WIN_ASSET, extra=()):
-    names = [asset, asset + ".sig", *extra]
+    names = [asset, asset + ".sig2", *extra]
     return {
         "tag_name": "v9.9.9",
         "body": "",
@@ -59,13 +59,13 @@ def test_win32_asset_row(frozen_windows, tmp_path, monkeypatch):
     assert rolodex.platform_asset_name() == WIN_ASSET
     conf = tmp_path / ".conf"
     conf.write_text(json.dumps({"check_for_updates": True}))
-    # The .sig and a .zip of the same name are prefix matches; equality must ignore both.
+    # The .sig2 and a .zip of the same name are prefix matches; equality must ignore both.
     info = rolodex.check_for_update(
         fetcher=lambda: _release(extra=[WIN_ASSET + ".zip"]), current_version="1.0",
         config_path=str(conf))
     assert info is not None
     assert info.asset_url.endswith("/" + WIN_ASSET)
-    assert info.sig_url.endswith("/" + WIN_ASSET + ".sig")
+    assert info.sig_url.endswith("/" + WIN_ASSET + ".sig2")
 
     calls = []
     for machine in ("ARM64", "x86", "arm64", "amd64"):
@@ -127,16 +127,17 @@ def signing_key(monkeypatch):
 def _download(payload, signature):
     def fetch(url, dest, max_bytes):
         with open(dest, "wb") as fh:
-            fh.write(signature if url.endswith(".sig") else payload)
+            fh.write(signature if url.endswith(".sig2") else payload)
     return fetch
 
 
-INFO = rolodex.UpdateInfo("9.9.9", "https://e.invalid/a", "https://e.invalid/a.sig", "")
+INFO = rolodex.UpdateInfo("9.9.9", "https://e.invalid/a", "https://e.invalid/a.sig2", "")
 
 
 def test_staged_digest_and_tamper(frozen_windows, tmp_path, signing_key):
     payload = b"the new windows binary"
-    good_sig = signing_key.sign(payload)
+    good_sig = signing_key.sign(rolodex.update_statement(
+        WIN_ASSET, "9.9.9", hashlib.sha256(payload).hexdigest()))
     staged = rolodex.download_and_verify(
         INFO, downloader=_download(payload, good_sig), target=str(frozen_windows))
     assert isinstance(staged, rolodex.StagedUpdate)

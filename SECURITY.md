@@ -41,9 +41,10 @@ choosing *Check for updates...* from the menu checks once regardless of the sett
 an explicit request is its own consent. This is what that check does and does not do.
 
 **What it protects against.** A malicious or compromised download. Every update is verified
-against an Ed25519 public key compiled into your binary, over the exact bytes downloaded. A
-tampered binary, a wrong-key signature, or a missing signature all result in nothing being
-installed. TLS alone would not be enough here: it authenticates the host, not the artifact,
+against an Ed25519 public key compiled into your binary. The signature covers the exact bytes
+downloaded, the file's name and its version. A tampered binary, a wrong-key signature, a missing
+signature, an old release offered as a newer one, or another system's file all result in nothing
+being installed. Versions up to 2.5.0 check the bytes only, not the name or version. TLS alone would not be enough here: it authenticates the host, not the artifact,
 and would put the whole update path inside GitHub account security and the CA system.
 
 **What it does not protect against.** Loss of the release-signing private key. Anyone holding

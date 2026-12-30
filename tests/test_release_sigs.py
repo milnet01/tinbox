@@ -5,10 +5,12 @@ installs refuse every update such a release offers.
 """
 
 import base64
+import hashlib
 import os
 import subprocess
 import sys
 
+import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
@@ -17,7 +19,7 @@ SCRIPT = os.path.join(REPO, "scripts", "verify-release-sigs.py")
 
 
 def _run(source, out_dir):
-    return subprocess.run([sys.executable, SCRIPT, str(source), str(out_dir)],
+    return subprocess.run([sys.executable, SCRIPT, str(source), str(out_dir), "9.9.9"],
                           capture_output=True, text=True, check=False)
 
 
@@ -32,6 +34,9 @@ def _release(tmp_path, signer, shipped):
         data = name.encode() * 100
         (out / name).write_bytes(data)
         (out / (name + ".sig")).write_bytes(signer.sign(data))
+        digest = hashlib.sha256(data).hexdigest()
+        statement = f"tinbox-update-1\n{name}\n9.9.9\n{digest}\n".encode()
+        (out / (name + ".sig2")).write_bytes(signer.sign(statement))
     return source, out
 
 
@@ -39,7 +44,7 @@ def test_signatures_from_the_shipped_key_pass(tmp_path):
     key = Ed25519PrivateKey.generate()
     result = _run(*_release(tmp_path, key, key))
     assert result.returncode == 0, result.stderr
-    assert result.stdout.count("verified") == 2
+    assert result.stdout.count("verified") == 4
 
 
 def test_signatures_from_another_key_fail_the_release(tmp_path):
@@ -48,10 +53,11 @@ def test_signatures_from_another_key_fail_the_release(tmp_path):
     assert "BAD signature" in result.stderr
 
 
-def test_one_missing_signature_fails_the_release(tmp_path):
+@pytest.mark.parametrize("suffix", [".sig", ".sig2"])
+def test_one_missing_signature_fails_the_release(tmp_path, suffix):
     key = Ed25519PrivateKey.generate()
     source, out = _release(tmp_path, key, key)
-    (out / "rolodex.flatpak.sig").unlink()
+    (out / f"rolodex.flatpak{suffix}").unlink()
     result = _run(source, out)
     assert result.returncode == 1
     assert "MISSING signature" in result.stderr
@@ -60,7 +66,7 @@ def test_one_missing_signature_fails_the_release(tmp_path):
 def test_unsigned_release_is_left_to_the_signing_step_warning(tmp_path):
     key = Ed25519PrivateKey.generate()
     source, out = _release(tmp_path, key, key)
-    for sig in out.glob("*.sig"):
+    for sig in out.glob("*.sig*"):
         sig.unlink()
     assert _run(source, out).returncode == 0
 

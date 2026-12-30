@@ -93,13 +93,21 @@ installs out of process through ROLO-0042's helper.
 
 **Any other pair yields no asset and therefore no offer** — an Intel Mac is the live case, and
 matching on `sys.platform` alone would offer it the arm64 binary, which INV-10 would then
-`os.replace` over a working install. The signature asset is that name + `.sig`. The Linux and
+`os.replace` over a working install. The signature asset is that name + `.sig2` (D3). The Linux and
 macOS assets carry no file extension, so the staged temp has none either — harmless, because
 the file is `chmod +x`'d and `os.replace`d rather than opened by extension.
 
 **D3 — Ed25519 detached signatures, verified against a key baked into the binary.**
 `cryptography` is already Rolodex's one dependency and provides Ed25519, so this adds none. The
-signature is the raw 64 bytes over the exact asset bytes, published as `<asset>.sig`.
+updater checks `<asset>.sig2`: the raw 64 bytes over this text, one item per line, each line
+ended by a newline: `tinbox-update-1`, the asset's file name, the version without its `v`, and
+the asset's SHA-256 in lower-case hex.
+
+A signature over the bytes alone verifies under any name and version. Whoever can edit a release
+could then offer an old, signed build as the newest one, or another system's build as this one's.
+
+Every release also carries `<asset>.sig`, over the exact asset bytes. Builds up to 2.5.0 check
+that one and know no other, so it stays while any of them should still be able to update.
 
 **D4 — The private key never enters the repository.** `scripts/gen-signing-key.py` generates the
 pair. The private half becomes a GitHub Actions secret and lives nowhere else. **The public half
@@ -226,12 +234,12 @@ those users to download Tinbox by hand.
 - **INV-5** An update is offered only for a release that is **all** of: a well-formed version
   strictly greater than `__version__` (D10), not equal to `skipped_update_version`, and carrying
   exactly one asset whose name **equals** this build's asset name from D2's table, plus exactly
-  one whose name equals that name + `.sig`. Any of these failing yields `None`, as does a
+  one whose name equals that name + `.sig2`. Any of these failing yields `None`, as does a
   duplicate of either — ambiguity fails safe. **Matching is equality, never prefix or
-  substring**: under those the required `.sig` is itself a second match, so the ambiguity guard
+  substring**: under those the required `.sig2` is itself a second match, so the ambiguity guard
   would fire on every well-formed release and no update would ever be offered.
   *Test:* `tests/test_update.py` — a table over newer / equal / older / `"v1.2-rc1"` / `"latest"`
-  / `"1_0.0"` / `0.1` vs `0.1.0` / skipped / missing-`.sig` / duplicate-asset, each asserting the
+  / `"1_0.0"` / `0.1` vs `0.1.0` / skipped / missing-`.sig2` / duplicate-asset, each asserting the
   offer or its absence.
 - **INV-6** A manual "Check for updates" action bypasses INV-1's opt-in gate **and nothing
   else** — the version comparison, the skip check and the asset predicate all still apply.
@@ -246,7 +254,7 @@ those users to download Tinbox by hand.
   checkbox unchanged (ROLO-0063).
   *Test:* `tests/test_update.py` — skip `1.4.0`, re-check against `1.4.0` → `None`; re-check
   against `1.4.1` → offered. Assert the config file gained the key and the vault did not.
-- **INV-8** `download_and_verify` installs only bytes whose `.sig` verifies against the built-in
+- **INV-8** `download_and_verify` installs only bytes whose `.sig2` verifies against the built-in
   public key. A one-byte change to either the payload or the signature raises
   `UpdateVerificationError`, and every temp file is removed.
   *Test:* `tests/test_update.py` — a throwaway test key is monkeypatched in and signs a fixture;
@@ -324,7 +332,7 @@ those users to download Tinbox by hand.
   set; see § 10.
 - **INV-16** During D11's three releases, the release job publishes every `PLATFORM_ASSETS`
   binary a second time under its old name, `rolodex-` in place of `tinbox-`. The copy is
-  made before signing, so it carries its own `.sig` and passes the job's signature check.
+  made before signing, so it carries its own signatures and passes the job's signature check.
   *Breaks when:* `build.yml` drops the copy step or misses one asset, and that platform's
   Rolodex builds never see another update.
   *Test:* `tests/test_update.py::test_INV16_release_publishes_each_asset_under_its_old_name`.
@@ -336,6 +344,13 @@ those users to download Tinbox by hand.
   offline. Live, before each of D11's releases:
   `python3 -c 'import rolodex; print(rolodex.fetch_latest_release(repo="rolodex")["html_url"])'`
   prints a `github.com/milnet01/tinbox` URL.
+- **INV-18** The signature binds the bytes to the asset name and the version offered (D3). A
+  `.sig2` made for another version, another asset name, or over the bytes alone raises
+  `UpdateVerificationError`. `build.yml`, `scripts/verify-release-sigs.py` and `rolodex.py` each
+  build the signed text themselves, and must agree.
+  *Test:* `tests/test_update.py` — `test_INV18_a_real_signature_for_something_else_is_refused`,
+  and `test_INV18_the_release_job_signs_what_the_app_and_the_release_check_accept`, which runs
+  `build.yml`'s own signing step.
 
 ## 6. Failure modes
 
@@ -343,7 +358,7 @@ those users to download Tinbox by hand.
 |---------|-----------|-----------|
 | No network / DNS failure / TLS failure | Silent `None`; no dialog | INV-13 |
 | GitHub rate-limits the check | Silent `None`; no dialog, no retry storm | INV-13 |
-| Release has no `.sig` asset | No offer at all — never an unsigned install | INV-5 |
+| Release has no `.sig2` asset | No offer at all — never an unsigned install | INV-5 |
 | Signature does not verify | `UpdateVerificationError`, surfaced; temps removed; binary untouched | INV-8, INV-10 |
 | Download exceeds the byte cap | Aborted, partial file deleted | INV-9 |
 | Server redirects to `http://` | Refused before the hop is followed | INV-9 |
@@ -441,6 +456,7 @@ materially different mechanism. ROLO-0042 specifies it.
 | INV-15 | **nothing — verified by hand** |
 | INV-16 | `tests/test_update.py` — every `PLATFORM_ASSETS` name is copied to its old name in `build.yml` |
 | INV-17 | `tests/test_update.py` — the handler follows the 301; the live command before each D11 release |
+| INV-18 | `tests/test_update.py` — signatures for another version, another name and the bytes alone are refused; `build.yml`'s signing step is run and its output accepted by the app and the release check |
 | S2, S3 | **nothing — assumptions recorded in § 3, not put to the user** |
 | D9 relaunch, end to end | **nothing automated — empirical, needs two real signed releases** |
 
@@ -455,7 +471,7 @@ materially different mechanism. ROLO-0042 specifies it.
   would not run. The GTK layer is not under test in this project at all.
 - **The end-to-end path is still unproven.** The signing key exists as of 2026-09-21
   (ROLO-0041) and the public half is committed, so the install step is no longer non-functional
-  by construction. What no test can reach is the real path: a release whose `.sig` was produced
+  by construction. What no test can reach is the real path: a release whose signature was produced
   by `build.yml` from the repository secret, downloaded and installed by a shipped binary. That
   needs **two real signed releases** — one to install from, one to install — and remains
   unproven until they exist. The first release cut after this date is the first half of it.
@@ -471,7 +487,7 @@ materially different mechanism. ROLO-0042 specifies it.
 | `README.md` | Document the preference, where to set it, and that it is off by default |
 | `CLAUDE.md` | Record that `__version__` is now version-bearing, and that `urllib.request` is imported lazily inside the fetch functions while the module-scope `urllib.parse` is expected |
 | `.claude/bump.json` | Add `rolodex.py`'s `__version__` to `files[]` and extend `post_check` |
-| `.github/workflows/build.yml` | Sign each asset and attach its `.sig`; **add `certifi` to the build-time pip install** so PyInstaller bundles it (D7) |
+| `.github/workflows/build.yml` | Sign each asset and attach its signatures; **add `certifi` to the build-time pip install** so PyInstaller bundles it (D7) |
 | `requirements.txt` | **Unchanged** — `certifi` is build-time only (D7) |
 | `docs/specs/README.md` | Add this spec to the table **and qualify its opening sentence**, which currently says every entry is retroactive |
 
