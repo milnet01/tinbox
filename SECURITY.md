@@ -44,12 +44,15 @@ an explicit request is its own consent. This is what that check does and does no
 against an Ed25519 public key compiled into your binary. The signature covers the exact bytes
 downloaded, the file's name and its version. A tampered binary, a wrong-key signature, a missing
 signature, an old release offered as a newer one, or another system's file all result in nothing
-being installed. Versions up to 2.5.0 check the bytes only, not the name or version. TLS alone would not be enough here: it authenticates the host, not the artifact,
-and would put the whole update path inside GitHub account security and the CA system.
+being installed. Versions up to 2.5.0 check the bytes only, not the name or version. TLS alone
+would not be enough here: it authenticates the host, not the artifact.
 
 **What it does not protect against.** Loss of the release-signing private key. Anyone holding
 it can sign an update your binary will accept, so it lives in a repository secret and a backup
-and nowhere else. It also does not hide *that* you check: GitHub sees the request, which is
+and nowhere else. The release workflow signs with it, so someone who takes over the GitHub
+account that publishes Tinbox could have a build of their own signed. Someone able to edit the
+release page can also hide a new release, or offer a real one that is newer than yours but not
+the newest. It also does not hide *that* you check: GitHub sees the request, which is
 why the feature is opt-in rather than assumed.
 
 **What it never sends.** Nothing derived from your vault. The request carries a fixed

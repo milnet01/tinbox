@@ -5699,7 +5699,7 @@ class MainWindow(Adw.ApplicationWindow):
             GLib.idle_add(
                 self._show_message,
                 _("Update rejected"),
-                _("The downloaded update was not signed by the Tinbox release key, so it was "
+                _("The signature of the downloaded update did not match, so the update was "
                 "discarded and nothing was installed. Your current version is untouched."),
             )
             GLib.idle_add(self._set_update_busy, False)
@@ -8331,7 +8331,7 @@ class ManageCategoriesDialog(Adw.Dialog):
 
 
 class UpdateDialog(Adw.AlertDialog):
-    """Offers a verified update: Later / Skip this version / Update now (INV-7).
+    """Offers an update, which is verified once downloaded: Later / Skip this version / Update now (INV-7).
 
     Deliberately not auto-installing. A password manager replacing its own binary unattended
     is a lot of trust for a little convenience, and it removes the user's chance to read what
@@ -8340,7 +8340,7 @@ class UpdateDialog(Adw.AlertDialog):
 
     def __init__(self, main_win, info):
         # info.notes is the GitHub release body: fetched over TLS but NOT covered by the Ed25519
-        # signature, which per INV-8 protects only the asset bytes. So this is unauthenticated
+        # signature, which covers the asset's bytes, name and version (INV-18). So this is unauthenticated
         # remote text rendering inside a native-looking dialog in a password manager. Strip the
         # control and bidi-override characters that would let it disguise itself as app UI --
         # markup is already off, since AdwAlertDialog:body-use-markup defaults FALSE.

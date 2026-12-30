@@ -112,8 +112,10 @@ import rolodex
 from cryptography.hazmat.primitives import serialization
 key = serialization.load_pem_private_key(open(os.environ["SIGNING_KEY_FILE"], "rb").read(), None)
 path = sys.argv[1]
-digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
+data = open(path, "rb").read()
+digest = hashlib.sha256(data).hexdigest()
 statement = rolodex.update_statement(os.path.basename(path), sys.argv[2], digest)
+open(path + ".sig", "wb").write(key.sign(data))
 open(path + ".sig2", "wb").write(key.sign(statement))
 EOF
 done
@@ -191,7 +193,7 @@ cycle() {
     say "cycle $n: publishing v$version on $FEED"
     gh release create "v$version" -R "$FEED" --title "ROLO-0042 test $version" \
         --notes "Throwaway test release for the Rolodex Windows update test." \
-        "$art/$ASSET" "$art/$ASSET.sig2" >/dev/null || { say "FAIL: publish"; return 1; }
+        "$art/$ASSET" "$art/$ASSET.sig" "$art/$ASSET.sig2" >/dev/null || { say "FAIL: publish"; return 1; }
     for _ in $(seq 30); do
         [ "$(gh api "repos/$FEED/releases/latest" -q .tag_name 2>/dev/null)" = "v$version" ] && break
         sleep 2

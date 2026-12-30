@@ -795,8 +795,11 @@ def test_INV18_the_release_job_signs_what_the_app_and_the_release_check_accept(
     subprocess.run(["bash", "-eo", "pipefail", "-c", _build_step("Sign the binaries")[0]],
                    cwd=tmp_path, check=True, env={**os.environ, "SIGNING_KEY": pem, "TAG": "v9.9.9"})
 
+    # The version checked is the one check_for_update reads from the tag, not one written here.
+    info = rolodex.check_for_update(force=True, fetcher=lambda: release(tag="v9.9.9"),
+                                    current_version="1.0.0", config_path=str(tmp_path / ".conf"))
     staged = rolodex.download_and_verify(
-        _info(tmp_path), target=str(frozen),
+        info, target=str(frozen),
         downloader=_downloader(asset.read_bytes(), (out / f"{asset.name}.sig2").read_bytes()))
     assert staged.sha256 == hashlib.sha256(b"the new binary").hexdigest()
     # Builds up to 2.5.0 check this one, over the bytes alone.
@@ -804,11 +807,30 @@ def test_INV18_the_release_job_signs_what_the_app_and_the_release_check_accept(
 
     raw = key.public_key().public_bytes_raw()
     source = tmp_path / "source.py"
-    source.write_text(f'RELEASE_PUBLIC_KEY_B64 = "{base64.b64encode(raw).decode()}"\n')
     script = os.path.join(os.path.dirname(rolodex.__file__), "scripts", "verify-release-sigs.py")
     for version, code in (("9.9.9", 0), ("9.9.8", 1)):
+        source.write_text(f'__version__ = "{version}"\n'
+                          f'RELEASE_PUBLIC_KEY_B64 = "{base64.b64encode(raw).decode()}"\n')
         done = subprocess.run([PYTHON, script, str(source), str(out), version], check=False)
         assert done.returncode == code
+
+
+@pytest.mark.parametrize("signed,code", [(True, 0), (False, 1)])
+def test_an_unsigned_rerun_cannot_replace_a_published_releases_files(tmp_path, signed, code):
+    """The old signatures would stay beside the new files, and every copy refuse the update."""
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out" / "tinbox-linux-x86_64").write_bytes(b"rebuilt")
+    if signed:
+        (tmp_path / "out" / "tinbox-linux-x86_64.sig2").write_bytes(b"s")
+    gh = tmp_path / "bin" / "gh"  # answers every call with success, so the release exists
+    gh.parent.mkdir()
+    gh.write_text('#!/bin/sh\necho "$*" >> calls\n')
+    gh.chmod(0o755)
+    done = subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", _build_step("Publish the release")[0]], cwd=tmp_path,
+        check=False, env={**os.environ, "PATH": f"{gh.parent}:{os.environ['PATH']}", "TAG": "v9.9.9"})
+    assert done.returncode == code
+    assert ("release upload" in (tmp_path / "calls").read_text()) is signed
 
 
 def test_INV16_release_publishes_each_asset_under_its_old_name(tmp_path):

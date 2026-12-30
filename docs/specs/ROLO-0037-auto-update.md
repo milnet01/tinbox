@@ -108,6 +108,9 @@ could then offer an old, signed build as the newest one, or another system's bui
 
 Every release also carries `<asset>.sig`, over the exact asset bytes. Builds up to 2.5.0 check
 that one and know no other, so it stays while any of them should still be able to update.
+One key makes both, so such a build would also accept the text above, published as a file with its
+`.sig2` as the `.sig`. Accepted: that breaks the installed app but runs nothing of an attacker's,
+and only a second key would prevent it.
 
 **D4 — The private key never enters the repository.** `scripts/gen-signing-key.py` generates the
 pair. The private half becomes a GitHub Actions secret and lives nowhere else. **The public half
@@ -347,10 +350,13 @@ those users to download Tinbox by hand.
 - **INV-18** The signature binds the bytes to the asset name and the version offered (D3). A
   `.sig2` made for another version, another asset name, or over the bytes alone raises
   `UpdateVerificationError`. `build.yml`, `scripts/verify-release-sigs.py` and `rolodex.py` each
-  build the signed text themselves, and must agree.
+  build the signed text themselves, and must agree. The release check also refuses a tag that
+  differs from `__version__`, and the job never replaces a published release's files with
+  unsigned ones.
   *Test:* `tests/test_update.py` — `test_INV18_a_real_signature_for_something_else_is_refused`,
   and `test_INV18_the_release_job_signs_what_the_app_and_the_release_check_accept`, which runs
-  `build.yml`'s own signing step.
+  `build.yml`'s own signing step; `test_an_unsigned_rerun_cannot_replace_a_published_releases_files`;
+  and `tests/test_release_sigs.py`.
 
 ## 6. Failure modes
 

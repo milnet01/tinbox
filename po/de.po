@@ -885,12 +885,10 @@ msgstr "Aktualisierung abgelehnt"
 
 #: rolodex.py
 msgid ""
-"The downloaded update was not signed by the Tinbox release key, so it was "
+"The signature of the downloaded update did not match, so the update was "
 "discarded and nothing was installed. Your current version is untouched."
 msgstr ""
-"Die heruntergeladene Aktualisierung war nicht mit dem Tinbox-"
-"Veröffentlichungsschlüssel signiert. Sie wurde daher verworfen und nichts "
-"wurde installiert. Ihre aktuelle Version bleibt unverändert."
+"Die Signatur der heruntergeladenen Aktualisierung stimmte nicht. Die Aktualisierung wurde daher verworfen und nichts wurde installiert. Ihre aktuelle Version bleibt unverändert."
 
 #: rolodex.py
 msgid "Update failed"

@@ -309,6 +309,11 @@ jobs:
         shell: bash
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
+            # Rebuilt files beside the first run's signatures would make every copy refuse them.
+            if ! compgen -G "out/*.sig2" >/dev/null; then
+              echo "::error::$TAG is already published; not replacing its files with unsigned ones"
+              exit 1
+            fi
             gh release upload "$TAG" out/* --clobber
             # --draft=false: a run that died while uploading leaves an unpublished draft.
             gh release edit "$TAG" --notes-file release-notes.md --draft=false

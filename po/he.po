@@ -861,11 +861,10 @@ msgstr "העדכון נדחה"
 
 #: rolodex.py
 msgid ""
-"The downloaded update was not signed by the Tinbox release key, so it was "
+"The signature of the downloaded update did not match, so the update was "
 "discarded and nothing was installed. Your current version is untouched."
 msgstr ""
-"העדכון שהורד לא נחתם במפתח השחרור של Tinbox, ולכן הוא הושלך ושום דבר לא "
-"הותקן. הגרסה הנוכחית שלך לא השתנתה."
+"החתימה של העדכון שהורד לא תאמה, ולכן העדכון הושלך ושום דבר לא הותקן. הגרסה הנוכחית שלך לא השתנתה."
 
 #: rolodex.py
 msgid "Update failed"

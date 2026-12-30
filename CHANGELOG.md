@@ -13,8 +13,8 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 - **An update's signature now covers its version and file name.** (ROLO-0037)
   Before, it covered only the file's contents. Someone able to change the release page could
-  have offered an old Tinbox, signed at the time, as the newest one. They could not make Tinbox
-  accept a file of their own. This guards updates from this version on; updating to it is
+  have offered an old Tinbox, signed at the time, as the newest one, or the build for another
+  system. They could not make Tinbox accept a file of their own. This guards updates from this version on; updating to it is
   checked the old way.
 
 ### Fixed
