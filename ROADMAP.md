@@ -1471,8 +1471,8 @@ Wanted work not yet promised to any release.
   Seen on the Windows 10 test PC with 2.5.0. UnlockDialog put its header bar
   inside the content, so GTK added its own title bar above it.
   Built 2026-12-30. Test: tests/test_widgets.py,
-  test_ROLO0163_unlock_window_has_one_title_bar. Still to look at on
-  Windows with the next build.
+  test_ROLO0163_unlock_window_has_one_title_bar. Seen fixed on
+  the same PC the same day, in a test build of e31738e.
   **Layman:** On Windows the unlock window showed the title and its buttons twice. Now it shows them once.
   Kind: fix.
   Source: session-2026-12-30.
