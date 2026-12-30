@@ -9,6 +9,10 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-30
+
+**Theme:** Attach files to entries
+
 ### Added
 
 - **Attach files to an entry.** (ROLO-0121)
@@ -865,7 +869,8 @@ app reached this state, not a tagged release.)
 - Encrypted backup & restore, plaintext export, and master-password change.
 - Vault schema migration (v1 → v2) applied on load.
 
-[Unreleased]: https://github.com/milnet01/tinbox/compare/v2.5.1...HEAD
+[Unreleased]: https://github.com/milnet01/tinbox/compare/v2.6.0...HEAD
+[2.6.0]: https://github.com/milnet01/tinbox/releases/tag/v2.6.0
 [2.5.1]: https://github.com/milnet01/tinbox/releases/tag/v2.5.1
 [2.5.0]: https://github.com/milnet01/tinbox/releases/tag/v2.5.0
 [2.4.1]: https://github.com/milnet01/tinbox/releases/tag/v2.4.1

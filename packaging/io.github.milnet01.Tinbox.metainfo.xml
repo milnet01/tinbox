@@ -72,6 +72,15 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="2.6.0" date="2026-12-30">
+      <description>
+        <p>Attach files to entries.</p>
+        <ul>
+          <li>Keep recovery codes or a scan with the login they belong to, encrypted like everything else. A file can be up to 2 MiB, and a vault holds 10 MiB of them, the recycle bin included.</li>
+          <li>Rolodex 2.2.0 and older can no longer update themselves. Download Tinbox once by hand; your vault and settings stay where they are.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.5.1" date="2026-12-30">
       <description>
         <p>Updates are checked more strictly, and one title bar on Windows.</p>
