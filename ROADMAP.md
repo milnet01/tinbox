@@ -885,13 +885,15 @@ Wanted work not yet promised to any release.
   Source: user-request-2026-11-18.
   Blocked-by: ROLO-0106, ROLO-0107, ROLO-0108.
 
-- 📋 [ROLO-0110] **Stop publishing the old rolodex-* download names after the third Tinbox release.**
+- ✅ [ROLO-0110] **Stop publishing the old rolodex-* download names after the third Tinbox release.**
   ROLO-0106 spec D11 (docs/specs/ROLO-0037-auto-update.md): builds up to
   2.2.0 find their update only under rolodex-* names, so build.yml copies
   each binary to its old name for three releases, 2.3.0 first (user,
   2026-12-04). In the release after the third: remove the step "Publish
   each binary under its old rolodex-* name too" from build.yml, withdraw
   INV-16 and its test, and drop the README's note about the old names.
+  Done 2026-12-30, on the user's answer that day: 2.3.0 to 2.5.1 carried
+  the old names; 2.6.0 is the first release without them.
   **Layman:** After three Tinbox releases, stop putting copies under the old Rolodex download names.
   Kind: release.
   Source: user-decision-2026-12-04.

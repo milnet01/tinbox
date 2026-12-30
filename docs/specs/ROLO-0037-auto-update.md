@@ -205,10 +205,9 @@ No user data moves: `APP_DIR` keeps the `Rolodex` folder name, and `.rolodex.con
 `contacts.vault` keep theirs. The update offer shows the release notes, which say the app is
 now Tinbox.
 
-**The old names last three releases, starting with the first Tinbox release** (user,
-2026-12-04). Then `build.yml` stops publishing them and INV-16 is withdrawn. A Rolodex build
-that checks for none of those three finds no asset and stays silent (INV-5); the README tells
-those users to download Tinbox by hand.
+**The old names ended after 2.5.1** (user, 2026-12-30; ROLO-0110). Step 2 no longer happens, so
+a build up to 2.2.0 finds no asset and stays silent (INV-5). The README tells those users to
+download Tinbox by hand.
 
 ## 5. Invariants
 
@@ -333,20 +332,13 @@ those users to download Tinbox by hand.
   *Test:* `tests/test_update.py` — a second manual check while one runs starts no thread. The
   teardown half is driven through `_update_worker` and `_install_update` with the cancel flag
   set; see § 10.
-- **INV-16** During D11's three releases, the release job publishes every `PLATFORM_ASSETS`
-  binary a second time under its old name, `rolodex-` in place of `tinbox-`. The copy is
-  made before signing, so it carries its own signatures and passes the job's signature check.
-  *Breaks when:* `build.yml` drops the copy step or misses one asset, and that platform's
-  Rolodex builds never see another update.
-  *Test:* `tests/test_update.py::test_INV16_release_publishes_each_asset_under_its_old_name`.
+- **INV-16** *Withdrawn by ROLO-0110:* releases no longer carry the old names (D11).
 - **INV-17** A build up to 2.2.0 follows the old repository's redirect to the new one. The
   redirect handler accepts a 301 from `api.github.com/repos/milnet01/rolodex/...` to
   `api.github.com/repositories/<id>/...`.
   *Breaks when:* the redirect leaves the allowed hosts, or GitHub stops redirecting.
   *Test:* `tests/test_update.py::test_INV17_redirect_from_the_old_repository_is_followed`
-  offline. Live, before each of D11's releases:
-  `python3 -c 'import rolodex; print(rolodex.fetch_latest_release(repo="rolodex")["html_url"])'`
-  prints a `github.com/milnet01/tinbox` URL.
+  offline.
 - **INV-18** The signature binds the bytes to the asset name and the version offered (D3). A
   `.sig2` made for another version, another asset name, or over the bytes alone raises
   `UpdateVerificationError`. `build.yml`, `scripts/verify-release-sigs.py` and `rolodex.py` each
@@ -460,8 +452,7 @@ materially different mechanism. ROLO-0042 specifies it.
 | INV-13 | `tests/test_update.py` — raising fetcher yields `None`; verify failure propagates |
 | INV-14 | `tests/test_update.py` — ordering with `Popen` / `os._exit` monkeypatched |
 | INV-15 | **nothing — verified by hand** |
-| INV-16 | `tests/test_update.py` — every `PLATFORM_ASSETS` name is copied to its old name in `build.yml` |
-| INV-17 | `tests/test_update.py` — the handler follows the 301; the live command before each D11 release |
+| INV-17 | `tests/test_update.py` — the handler follows the 301 |
 | INV-18 | `tests/test_update.py` — signatures for another version, another name and the bytes alone are refused; `build.yml`'s signing step is run and its output accepted by the app and the release check |
 | S2, S3 | **nothing — assumptions recorded in § 3, not put to the user** |
 | D9 relaunch, end to end | **nothing automated — empirical, needs two real signed releases** |

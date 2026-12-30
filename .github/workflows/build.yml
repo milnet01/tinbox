@@ -188,16 +188,6 @@ jobs:
           path: out
           merge-multiple: true
 
-      # ROLO-0106 D11: builds up to 2.2.0 look for their update under the pre-rename names, so
-      # each binary goes out under both for three releases, starting with 2.3.0. Copied before
-      # signing, so each copy gets its own signatures. ROLO-0110 removes this step after the third.
-      - name: Publish each binary under its old rolodex-* name too
-        shell: bash
-        run: |
-          for asset in tinbox-linux-x86_64 tinbox-windows-x86_64.exe tinbox-macos-arm64; do
-            cp "out/$asset" "out/rolodex-${asset#tinbox-}"
-          done
-
       # Deliberately a SEPARATE step from the signing one, and every package pinned by hash: this
       # installs from the network, into the Python that is later given the signing key.
       - name: Install signing dependency (no secret in scope)

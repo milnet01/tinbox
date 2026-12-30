@@ -96,10 +96,7 @@ the download. The folder keeps the app's old name, Rolodex.
 Tinbox is Rolodex under a new name, from version 2.3.0. Your vault and settings stay where they
 are.
 
-- **Update checks on:** Rolodex offers the update like any other. After it, the app is Tinbox.
-- **Update checks off,** or a version older than 1.4.0: download Tinbox from the table above.
-  The same applies if you skip the first three Tinbox releases: Rolodex stops finding updates
-  after those.
+- **Download Tinbox** from the table above. Rolodex no longer finds updates by itself.
 - **Flatpak:** install `tinbox.flatpak` from the Releases page. It is a separate app, so move your
   vault across: *Backup vault…* in Rolodex, then *Use an Existing Vault File…* when Tinbox
   first opens.

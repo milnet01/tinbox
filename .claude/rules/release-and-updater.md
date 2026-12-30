@@ -41,9 +41,6 @@ paths:
   2.5.0.** Dropping `.sig` strands those builds. The text `.sig2` signs is written in
   `build.yml`, `scripts/verify-release-sigs.py` and `update_statement()`; change none of them
   (spec ROLO-0037 D3, INV-18).
-- **Until ROLO-0110, every release also carries each binary under its old `rolodex-*` name.**
-  Builds up to 2.2.0 find their update only by those names (spec ROLO-0037 D11, INV-16), so
-  `build.yml`'s copy step stays until three Tinbox releases have shipped.
 - **The Windows update helper never uses `Move-Item -Force`.** Measured on the test PC, it
   deletes the destination before moving, so a failed move leaves no `.exe`. The helper renames
   the old `.exe` aside, then the new one in, and its wait is capped by the clock, not a poll

@@ -9,6 +9,12 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ## [Unreleased]
 
+### Removed
+
+- **Downloads no longer come under their old rolodex-* names.** (ROLO-0110)
+  Rolodex 2.2.0 and older can no longer update themselves. Download Tinbox once by hand; your
+  vault and settings stay where they are.
+
 ## [2.5.1] - 2026-12-30
 
 **Theme:** Updates are checked more strictly, and one title bar on Windows

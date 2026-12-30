@@ -772,12 +772,6 @@ def _build_step(name):
     return "\n".join(lines), start
 
 
-def _old_name_step():
-    body, start = _build_step("Publish each binary under its old rolodex-* name too")
-    assert start < _build_step("Sign the binaries")[1], "the copies must be signed too"
-    return body
-
-
 def test_INV18_the_release_job_signs_what_the_app_and_the_release_check_accept(
         frozen, tmp_path, monkeypatch):
     """The signed text is written three times: build.yml, verify-release-sigs.py and
@@ -831,20 +825,6 @@ def test_an_unsigned_rerun_cannot_replace_a_published_releases_files(tmp_path, s
         check=False, env={**os.environ, "PATH": f"{gh.parent}:{os.environ['PATH']}", "TAG": "v9.9.9"})
     assert done.returncode == code
     assert ("release upload" in (tmp_path / "calls").read_text()) is signed
-
-
-def test_INV16_release_publishes_each_asset_under_its_old_name(tmp_path):
-    import subprocess
-
-    out = tmp_path / "out"
-    out.mkdir()
-    for name in rolodex.PLATFORM_ASSETS.values():
-        (out / name).write_bytes(name.encode() * 10)
-    subprocess.run(["bash", "-euo", "pipefail", "-c", _old_name_step()], cwd=tmp_path, check=True)
-    for name in rolodex.PLATFORM_ASSETS.values():
-        assert name.startswith("tinbox-"), name
-        old = out / ("rolodex-" + name[len("tinbox-"):])
-        assert old.read_bytes() == (out / name).read_bytes(), old.name
 
 
 def test_INV17_redirect_from_the_old_repository_is_followed():
