@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Tinbox 2.5.1\n"
+"Project-Id-Version: Tinbox 2.6.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:23+0200\n"
+"POT-Creation-Date: 2026-12-31 00:52+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -110,6 +110,22 @@ msgstr ""
 
 #: rolodex.py
 msgid "Strong"
+msgstr ""
+
+#: rolodex.py
+msgid "The list has a line that is not a SHA-1 hash and count."
+msgstr ""
+
+#: rolodex.py
+msgid "The leaked password list is empty."
+msgstr ""
+
+#: rolodex.py
+msgid "The leaked password list is incomplete."
+msgstr ""
+
+#: rolodex.py
+msgid "The leaked password list must be sorted by hash."
 msgstr ""
 
 #: rolodex.py
@@ -1972,6 +1988,27 @@ msgid "Password Health"
 msgstr ""
 
 #: rolodex.py
+msgid "Could not start the leaked password check."
+msgstr ""
+
+#: rolodex.py
+msgid "Could not read the leaked password list."
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Could not read the leaked password list ({reason})."
+msgstr ""
+
+#: rolodex.py
+msgid "The leaked password check failed unexpectedly."
+msgstr ""
+
+#: rolodex.py
+msgid "Choose a leaked password list"
+msgstr ""
+
+#: rolodex.py
 msgid "Hide them"
 msgstr ""
 
@@ -1983,6 +2020,13 @@ msgstr ""
 #, python-brace-format
 msgid "The {n} password looks strong."
 msgid_plural "All {n} passwords look strong."
+msgstr[0] ""
+msgstr[1] ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} leaked"
+msgid_plural "{n} leaked"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -2002,6 +2046,75 @@ msgstr[1] ""
 
 #: rolodex.py
 msgid "Reused"
+msgstr ""
+
+#: rolodex.py
+msgid "Leaked"
+msgstr ""
+
+#: rolodex.py
+msgid "Leaked passwords"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "{reason} Your passwords were not checked."
+msgstr ""
+
+#: rolodex.py
+msgid "Checking your passwords against the list…"
+msgstr ""
+
+#: rolodex.py
+msgid ""
+"Tinbox can compare your passwords with a list of known leaked ones. This "
+"happens on your computer, and nothing is sent anywhere."
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} password is on the list. Change it everywhere you use it."
+msgid_plural ""
+"{n} passwords are on the list. Change them everywhere you use them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: rolodex.py
+msgid "None of the passwords checked is on this list."
+msgstr ""
+
+#: rolodex.py
+msgid "No passwords to check."
+msgstr ""
+
+#: rolodex.py
+msgid "Could not save the leaked password list setting."
+msgstr ""
+
+#: rolodex.py
+msgid "Choose another list…"
+msgstr ""
+
+#: rolodex.py
+msgid "Choose the list…"
+msgstr ""
+
+#: rolodex.py
+msgid "Stop using the list"
+msgstr ""
+
+#: rolodex.py
+msgid "How to get the list"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The list is free from Have I Been Pwned and takes tens of gigabytes.\n"
+"1. Install Microsoft's .NET SDK.\n"
+"2. Run {install_command}\n"
+"3. Run {download_command}\n"
+"4. Choose the file {filename} here."
 msgstr ""
 
 #: rolodex.py

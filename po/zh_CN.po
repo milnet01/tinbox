@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:23+0200\n"
+"POT-Creation-Date: 2026-12-31 00:47+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -112,6 +112,22 @@ msgstr "良好"
 #: rolodex.py
 msgid "Strong"
 msgstr "强"
+
+#: rolodex.py
+msgid "The list has a line that is not a SHA-1 hash and count."
+msgstr "列表中有一行不是 SHA-1 哈希值加次数的格式。"
+
+#: rolodex.py
+msgid "The leaked password list is empty."
+msgstr "泄露密码列表为空。"
+
+#: rolodex.py
+msgid "The leaked password list is incomplete."
+msgstr "泄露密码列表不完整。"
+
+#: rolodex.py
+msgid "The leaked password list must be sorted by hash."
+msgstr "泄露密码列表必须按哈希值排序。"
 
 #: rolodex.py
 msgid "This attached file is damaged."
@@ -1976,6 +1992,27 @@ msgid "Password Health"
 msgstr "密码健康状况"
 
 #: rolodex.py
+msgid "Could not start the leaked password check."
+msgstr "无法开始检查泄露密码。"
+
+#: rolodex.py
+msgid "Could not read the leaked password list."
+msgstr "无法读取泄露密码列表。"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Could not read the leaked password list ({reason})."
+msgstr "无法读取泄露密码列表（{reason}）。"
+
+#: rolodex.py
+msgid "The leaked password check failed unexpectedly."
+msgstr "检查泄露密码时意外失败。"
+
+#: rolodex.py
+msgid "Choose a leaked password list"
+msgstr "选择泄露密码列表"
+
+#: rolodex.py
 msgid "Hide them"
 msgstr "全部隐藏"
 
@@ -1988,6 +2025,12 @@ msgstr "尚未存储任何密码。"
 msgid "The {n} password looks strong."
 msgid_plural "All {n} passwords look strong."
 msgstr[0] "全部 {n} 个密码看起来都很强。"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} leaked"
+msgid_plural "{n} leaked"
+msgstr[0] "{n} 个已泄露"
 
 #: rolodex.py
 #, python-brace-format
@@ -2004,6 +2047,81 @@ msgstr[0] "{n} 个重复使用"
 #: rolodex.py
 msgid "Reused"
 msgstr "重复使用"
+
+#: rolodex.py
+msgid "Leaked"
+msgstr "已泄露"
+
+#: rolodex.py
+msgid "Leaked passwords"
+msgstr "泄露的密码"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{reason} Your passwords were not checked."
+msgstr "{reason} 未检查您的密码。"
+
+#: rolodex.py
+msgid "Checking your passwords against the list…"
+msgstr "正在将您的密码与列表比对…"
+
+#: rolodex.py
+msgid ""
+"Tinbox can compare your passwords with a list of known leaked ones. This "
+"happens on your computer, and nothing is sent anywhere."
+msgstr ""
+"Tinbox 可以将您的密码与已知泄露密码的列表进行比对。比对在您的电脑上完成，不会"
+"向任何地方发送任何内容。"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} password is on the list. Change it everywhere you use it."
+msgid_plural ""
+"{n} passwords are on the list. Change them everywhere you use them."
+msgstr[0] "{n} 个密码在列表中。请在所有使用它的地方更改。"
+
+#: rolodex.py
+msgid "None of the passwords checked is on this list."
+msgstr "已检查的密码都不在此列表中。"
+
+#: rolodex.py
+msgid "No passwords to check."
+msgstr "没有可检查的密码。"
+
+#: rolodex.py
+msgid "Could not save the leaked password list setting."
+msgstr "无法保存泄露密码列表的设置。"
+
+#: rolodex.py
+msgid "Choose another list…"
+msgstr "选择其他列表…"
+
+#: rolodex.py
+msgid "Choose the list…"
+msgstr "选择列表…"
+
+#: rolodex.py
+msgid "Stop using the list"
+msgstr "停止使用此列表"
+
+#: rolodex.py
+msgid "How to get the list"
+msgstr "如何获取列表"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The list is free from Have I Been Pwned and takes tens of gigabytes.\n"
+"1. Install Microsoft's .NET SDK.\n"
+"2. Run {install_command}\n"
+"3. Run {download_command}\n"
+"4. Choose the file {filename} here."
+msgstr ""
+"该列表由 Have I Been Pwned 免费提供，占用数十 GB 空间。\n"
+"1. 安装 Microsoft 的 .NET SDK。\n"
+"2. 运行 {install_command}\n"
+"3. 运行 {download_command}\n"
+"4. 在此处选择文件 {filename}。"
 
 #: rolodex.py
 msgid "Passwords shown in the clear"

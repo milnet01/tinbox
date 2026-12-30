@@ -1040,7 +1040,7 @@ Wanted work not yet promised to any release.
   Kind: security.
   Source: user-request-2026-12-09 (password-manager feature survey).
 
-- 📋 [ROLO-0125] **Check passwords against a downloaded list of leaked passwords, offline.**
+- ✅ [ROLO-0125] **Check passwords against a downloaded list of leaked passwords, offline.**
   Seen in KeePassXC (`keepassxc-cli analyze -H`). The user downloads the
   Have I Been Pwned hash file (tens of GB); the check runs on a
   background thread with progress. Build step 6.

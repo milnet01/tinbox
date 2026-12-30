@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:23+0200\n"
+"POT-Creation-Date: 2026-12-31 00:47+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -114,6 +114,22 @@ msgstr "جيدة"
 #: rolodex.py
 msgid "Strong"
 msgstr "قوية"
+
+#: rolodex.py
+msgid "The list has a line that is not a SHA-1 hash and count."
+msgstr "تحتوي القائمة على سطر ليس بصيغة تجزئة SHA-1 مع عدد."
+
+#: rolodex.py
+msgid "The leaked password list is empty."
+msgstr "قائمة كلمات المرور المسرّبة فارغة."
+
+#: rolodex.py
+msgid "The leaked password list is incomplete."
+msgstr "قائمة كلمات المرور المسرّبة غير مكتملة."
+
+#: rolodex.py
+msgid "The leaked password list must be sorted by hash."
+msgstr "يجب أن تكون قائمة كلمات المرور المسرّبة مرتبة حسب التجزئة."
 
 #: rolodex.py
 msgid "This attached file is damaged."
@@ -2130,6 +2146,27 @@ msgid "Password Health"
 msgstr "سلامة كلمات المرور"
 
 #: rolodex.py
+msgid "Could not start the leaked password check."
+msgstr "تعذّر بدء فحص كلمات المرور المسرّبة."
+
+#: rolodex.py
+msgid "Could not read the leaked password list."
+msgstr "تعذّرت قراءة قائمة كلمات المرور المسرّبة."
+
+#: rolodex.py
+#, python-brace-format
+msgid "Could not read the leaked password list ({reason})."
+msgstr "تعذّرت قراءة قائمة كلمات المرور المسرّبة ({reason})."
+
+#: rolodex.py
+msgid "The leaked password check failed unexpectedly."
+msgstr "فشل فحص كلمات المرور المسرّبة على نحو غير متوقع."
+
+#: rolodex.py
+msgid "Choose a leaked password list"
+msgstr "اختيار قائمة كلمات مرور مسرّبة"
+
+#: rolodex.py
 msgid "Hide them"
 msgstr "إخفاؤها"
 
@@ -2147,6 +2184,17 @@ msgstr[2] "{n} كلمتا مرور، وكلتاهما تبدو قوية."
 msgstr[3] "{n} كلمات مرور، وكلها تبدو قوية."
 msgstr[4] "{n} كلمة مرور، وكلها تبدو قوية."
 msgstr[5] "{n} كلمة مرور، وكلها تبدو قوية."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} leaked"
+msgid_plural "{n} leaked"
+msgstr[0] "مسرّبة: {n}"
+msgstr[1] "مسرّبة: {n}"
+msgstr[2] "مسرّبة: {n}"
+msgstr[3] "مسرّبة: {n}"
+msgstr[4] "مسرّبة: {n}"
+msgstr[5] "مسرّبة: {n}"
 
 #: rolodex.py
 #, python-brace-format
@@ -2173,6 +2221,87 @@ msgstr[5] "مكررة: {n}"
 #: rolodex.py
 msgid "Reused"
 msgstr "مكررة"
+
+#: rolodex.py
+msgid "Leaked"
+msgstr "مسرّبة"
+
+#: rolodex.py
+msgid "Leaked passwords"
+msgstr "كلمات المرور المسرّبة"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{reason} Your passwords were not checked."
+msgstr "{reason} لم تُفحص كلمات مرورك."
+
+#: rolodex.py
+msgid "Checking your passwords against the list…"
+msgstr "جارٍ مقارنة كلمات مرورك بالقائمة…"
+
+#: rolodex.py
+msgid ""
+"Tinbox can compare your passwords with a list of known leaked ones. This "
+"happens on your computer, and nothing is sent anywhere."
+msgstr ""
+"يستطيع Tinbox مقارنة كلمات مرورك بقائمة من كلمات المرور المعروف تسريبها. "
+"يحدث ذلك على حاسوبك، ولا يُرسل شيء إلى أي مكان."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} password is on the list. Change it everywhere you use it."
+msgid_plural ""
+"{n} passwords are on the list. Change them everywhere you use them."
+msgstr[0] "{n} كلمة مرور موجودة في القائمة. غيّرها في كل مكان تستخدمها فيه."
+msgstr[1] "{n} كلمة مرور موجودة في القائمة. غيّرها في كل مكان تستخدمها فيه."
+msgstr[2] ""
+"{n} كلمتا مرور موجودتان في القائمة. غيّرهما في كل مكان تستخدمهما فيه."
+msgstr[3] "{n} كلمات مرور موجودة في القائمة. غيّرها في كل مكان تستخدمها فيه."
+msgstr[4] "{n} كلمة مرور موجودة في القائمة. غيّرها في كل مكان تستخدمها فيه."
+msgstr[5] "{n} كلمة مرور موجودة في القائمة. غيّرها في كل مكان تستخدمها فيه."
+
+#: rolodex.py
+msgid "None of the passwords checked is on this list."
+msgstr "لا توجد أي من كلمات المرور التي فُحصت في هذه القائمة."
+
+#: rolodex.py
+msgid "No passwords to check."
+msgstr "لا توجد كلمات مرور لفحصها."
+
+#: rolodex.py
+msgid "Could not save the leaked password list setting."
+msgstr "تعذّر حفظ إعداد قائمة كلمات المرور المسرّبة."
+
+#: rolodex.py
+msgid "Choose another list…"
+msgstr "اختيار قائمة أخرى…"
+
+#: rolodex.py
+msgid "Choose the list…"
+msgstr "اختيار القائمة…"
+
+#: rolodex.py
+msgid "Stop using the list"
+msgstr "إيقاف استخدام القائمة"
+
+#: rolodex.py
+msgid "How to get the list"
+msgstr "كيفية الحصول على القائمة"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The list is free from Have I Been Pwned and takes tens of gigabytes.\n"
+"1. Install Microsoft's .NET SDK.\n"
+"2. Run {install_command}\n"
+"3. Run {download_command}\n"
+"4. Choose the file {filename} here."
+msgstr ""
+"القائمة مجانية من Have I Been Pwned وتشغل عشرات الغيغابايت.\n"
+"1. ثبّت ‎.NET SDK من Microsoft.\n"
+"2. شغّل {install_command}\n"
+"3. شغّل {download_command}\n"
+"4. اختر الملف {filename} هنا."
 
 #: rolodex.py
 msgid "Passwords shown in the clear"

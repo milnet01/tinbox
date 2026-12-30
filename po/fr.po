@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:23+0200\n"
+"POT-Creation-Date: 2026-12-31 00:47+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -118,6 +118,24 @@ msgstr "Bon"
 #: rolodex.py
 msgid "Strong"
 msgstr "Fort"
+
+#: rolodex.py
+msgid "The list has a line that is not a SHA-1 hash and count."
+msgstr ""
+"La liste contient une ligne qui n’est pas une empreinte SHA-1 suivie d’un "
+"nombre."
+
+#: rolodex.py
+msgid "The leaked password list is empty."
+msgstr "La liste de mots de passe divulgués est vide."
+
+#: rolodex.py
+msgid "The leaked password list is incomplete."
+msgstr "La liste de mots de passe divulgués est incomplète."
+
+#: rolodex.py
+msgid "The leaked password list must be sorted by hash."
+msgstr "La liste de mots de passe divulgués doit être triée par empreinte."
 
 #: rolodex.py
 msgid "This attached file is damaged."
@@ -845,7 +863,9 @@ msgstr "Enregistrer une copie ?"
 msgid ""
 "The copy of \"{name}\" will not be encrypted. Anyone who can open it can "
 "read it."
-msgstr "La copie de « {name} » ne sera pas chiffrée. Quiconque peut l’ouvrir peut la lire."
+msgstr ""
+"La copie de « {name} » ne sera pas chiffrée. Quiconque peut l’ouvrir peut la "
+"lire."
 
 #: rolodex.py
 msgid "Delete the file once you no longer need it."
@@ -2062,6 +2082,27 @@ msgid "Password Health"
 msgstr "Santé des mots de passe"
 
 #: rolodex.py
+msgid "Could not start the leaked password check."
+msgstr "Impossible de lancer la recherche de mots de passe divulgués."
+
+#: rolodex.py
+msgid "Could not read the leaked password list."
+msgstr "Impossible de lire la liste de mots de passe divulgués."
+
+#: rolodex.py
+#, python-brace-format
+msgid "Could not read the leaked password list ({reason})."
+msgstr "Impossible de lire la liste de mots de passe divulgués ({reason})."
+
+#: rolodex.py
+msgid "The leaked password check failed unexpectedly."
+msgstr "La recherche de mots de passe divulgués a échoué de façon inattendue."
+
+#: rolodex.py
+msgid "Choose a leaked password list"
+msgstr "Choisir une liste de mots de passe divulgués"
+
+#: rolodex.py
 msgid "Hide them"
 msgstr "Les masquer"
 
@@ -2075,6 +2116,13 @@ msgid "The {n} password looks strong."
 msgid_plural "All {n} passwords look strong."
 msgstr[0] "{n} mot de passe : il semble fort."
 msgstr[1] "Les {n} mots de passe semblent forts."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} leaked"
+msgid_plural "{n} leaked"
+msgstr[0] "{n} divulgué"
+msgstr[1] "{n} divulgués"
 
 #: rolodex.py
 #, python-brace-format
@@ -2093,6 +2141,87 @@ msgstr[1] "{n} réutilisés"
 #: rolodex.py
 msgid "Reused"
 msgstr "Réutilisé"
+
+#: rolodex.py
+msgid "Leaked"
+msgstr "Divulgué"
+
+#: rolodex.py
+msgid "Leaked passwords"
+msgstr "Mots de passe divulgués"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{reason} Your passwords were not checked."
+msgstr "{reason} Vos mots de passe n’ont pas été vérifiés."
+
+#: rolodex.py
+msgid "Checking your passwords against the list…"
+msgstr "Comparaison de vos mots de passe avec la liste…"
+
+#: rolodex.py
+msgid ""
+"Tinbox can compare your passwords with a list of known leaked ones. This "
+"happens on your computer, and nothing is sent anywhere."
+msgstr ""
+"Tinbox peut comparer vos mots de passe à une liste de mots de passe "
+"divulgués connus. Tout se passe sur votre ordinateur et rien n’est envoyé."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} password is on the list. Change it everywhere you use it."
+msgid_plural ""
+"{n} passwords are on the list. Change them everywhere you use them."
+msgstr[0] ""
+"{n} mot de passe figure dans la liste. Changez-le partout où vous l’utilisez."
+msgstr[1] ""
+"{n} mots de passe figurent dans la liste. Changez-les partout où vous les "
+"utilisez."
+
+#: rolodex.py
+msgid "None of the passwords checked is on this list."
+msgstr "Aucun des mots de passe vérifiés ne figure dans cette liste."
+
+#: rolodex.py
+msgid "No passwords to check."
+msgstr "Aucun mot de passe à vérifier."
+
+#: rolodex.py
+msgid "Could not save the leaked password list setting."
+msgstr ""
+"Impossible d’enregistrer le paramètre de la liste de mots de passe divulgués."
+
+#: rolodex.py
+msgid "Choose another list…"
+msgstr "Choisir une autre liste…"
+
+#: rolodex.py
+msgid "Choose the list…"
+msgstr "Choisir la liste…"
+
+#: rolodex.py
+msgid "Stop using the list"
+msgstr "Ne plus utiliser la liste"
+
+#: rolodex.py
+msgid "How to get the list"
+msgstr "Comment obtenir la liste"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The list is free from Have I Been Pwned and takes tens of gigabytes.\n"
+"1. Install Microsoft's .NET SDK.\n"
+"2. Run {install_command}\n"
+"3. Run {download_command}\n"
+"4. Choose the file {filename} here."
+msgstr ""
+"La liste est gratuite, provient de Have I Been Pwned et occupe des dizaines "
+"de gigaoctets.\n"
+"1. Installez le SDK .NET de Microsoft.\n"
+"2. Exécutez {install_command}\n"
+"3. Exécutez {download_command}\n"
+"4. Choisissez ici le fichier {filename}."
 
 #: rolodex.py
 msgid "Passwords shown in the clear"

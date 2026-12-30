@@ -194,6 +194,7 @@ PASSPHRASE_MAX_WORDS = 12
 DEFAULT_CLIPBOARD_CLEAR_SECONDS = 20  # ROLO-0003: wipe a copied secret after this delay
 DEFAULT_IDLE_LOCK_SECONDS = 300  # ROLO-0002: auto-lock after this much inactivity
 ASK_AGAIN_KEY = "ask_password_again"  # ROLO-0123, in .rolodex.conf; false unless it is true
+LEAKED_LIST_KEY = "leaked_passwords_file"
 ASK_AGAIN_AFTER_SECONDS = 120  # how long a typed master password counts
 # ROLO-0130: the times Preferences offers; 0 is "Never".
 CLIPBOARD_CLEAR_CHOICES = (10, 20, 30, 60, 120, 0)
@@ -1191,15 +1192,105 @@ ISSUED_NUMBER_LABELS = {"pin", "security code", "cvv", "cvc", "card number", "do
                         "backup code", "backup codes", "recovery code", "recovery codes"}
 
 
-def audit_passwords(vault: dict) -> list[dict]:
-    """Analyse every non-empty sensitive field across the vault, worst first, leaving out what
-    was issued rather than chosen: ISSUED_NUMBER_LABELS, 2FA seeds, and keys unless reused (a
-    "Wi-Fi key" is chosen, and one secret for two accounts is a risk whoever made it).
+LEAKED_SEARCH_BLOCK = 64 * 1024
+LEAKED_LIST_SAMPLES = 32
+LEAKED_LIST_DRIFT = 0.02  # how far from its expected place a sample may be, as a share of the list
+# Allows more count digits than the downloader needs while bounding reads of malformed lines.
+LEAKED_LINE_LIMIT = 128
+LEAKED_LINE = re.compile(rb"([0-9A-Fa-f]{40}):[0-9]+(?:\r?\n)?")
 
-    Returns one finding per field: {entry_id, entry_name, label, strength, strength_label,
-    reused, reuse_count}. `reuse_count` is the number of distinct ENTRIES sharing this value and
-    `reused` is True when that exceeds one. Pure — nothing leaves the process.
+
+class LeakedListError(ValueError):
+    """The file does not look like a complete, hash-sorted Pwned Passwords list."""
+
+
+def password_sha1(password: str) -> str:
+    """Return the uppercase digest used by Pwned Passwords."""
+    return hashlib.sha1(password.encode("utf-8", errors="surrogatepass"),
+                        usedforsecurity=False).hexdigest().upper()
+
+
+def _leaked_line_hash(line: bytes) -> bytes:
+    match = LEAKED_LINE.fullmatch(line) if len(line) <= LEAKED_LINE_LIMIT else None
+    if match is None:
+        raise LeakedListError(_("The list has a line that is not a SHA-1 hash and count."))
+    return match[1].upper()
+
+
+def _leaked_line_at(file: IO[bytes], offset: int, size: int) -> tuple[int, int, bytes]:
+    """Return the start, end and hash of the line containing this byte."""
+    start = max(0, offset - LEAKED_LINE_LIMIT)
+    file.seek(start)
+    data = file.read(min(size - start, 2 * LEAKED_LINE_LIMIT))
+    middle = offset - start
+    previous = data.rfind(b"\n", 0, middle)
+    following = data.find(b"\n", middle)
+    if (previous < 0 and start) or (following < 0 and start + len(data) != size):
+        raise LeakedListError(_("The list has a line that is not a SHA-1 hash and count."))
+    end = following + 1 if following >= 0 else len(data)
+    return start + previous + 1, start + end, _leaked_line_hash(data[previous + 1:end])
+
+
+def find_leaked_hashes(path: str | os.PathLike[str], hashes: Collection[str],
+                       stop: threading.Event | None = None) -> set[str]:
+    """Find uppercase SHA-1 hashes in a local Pwned Passwords file using bounded reads.
+
+    Raises LeakedListError for an unusable list and propagates OSError. A stop request can
+    return partial results.
     """
+    with open(path, "rb") as file:
+        size = os.fstat(file.fileno()).st_size
+        if not size:
+            raise LeakedListError(_("The leaked password list is empty."))
+        samples = [_leaked_line_at(file, i * (size - 1) // (LEAKED_LIST_SAMPLES - 1), size)
+                   for i in range(LEAKED_LIST_SAMPLES)]
+        if not samples[0][2].startswith(b"00000") or not samples[-1][2].startswith(b"FFFFF"):
+            raise LeakedListError(_("The leaked password list is incomplete."))
+        unsorted = _("The leaked password list must be sorted by hash.")
+        for left, right in zip(samples, samples[1:]):
+            if left[0] != right[0] and left[2] >= right[2]:
+                raise LeakedListError(unsorted)
+        # Hashes spread evenly, so one far from its expected place means lines are missing.
+        if any(abs(int(digest, 16) / 16**40 - start / size) > LEAKED_LIST_DRIFT
+               for start, _end, digest in samples):
+            raise LeakedListError(_("The leaked password list is incomplete."))
+
+        found = set()
+        for digest in hashes:
+            if stop is not None and stop.is_set():
+                break
+            wanted = digest.encode("ascii")
+            low, high = 0, size
+            lower_hash, upper_hash = b"", b"G"
+            while high - low > LEAKED_SEARCH_BLOCK:
+                start, end, current = _leaked_line_at(file, (low + high) // 2, size)
+                if not lower_hash < current < upper_hash:
+                    raise LeakedListError(unsorted)
+                if wanted == current:
+                    found.add(digest)
+                    break
+                if wanted < current:
+                    high, upper_hash = start, current
+                else:
+                    low, lower_hash = end, current
+            else:
+                file.seek(low)
+                block = file.read(high - low)
+                if len(block) != high - low:
+                    raise LeakedListError(_("The leaked password list is incomplete."))
+                for line in io.BytesIO(block):
+                    current = _leaked_line_hash(line)
+                    if not lower_hash < current < upper_hash:
+                        raise LeakedListError(unsorted)
+                    if current == wanted:
+                        found.add(digest)
+                    lower_hash = current
+        return found
+
+
+def _password_fields(
+    vault: dict, also_visible: Collection[int] = (),
+) -> Iterable[tuple[str, dict, dict, int]]:
     # Reuse is counted across entries, not fields, because the risk it names is one secret
     # protecting two different accounts. Two sensitive fields inside a single entry -- a password
     # and its backup password, say -- are one account, and flagging those is noise that teaches
@@ -1207,31 +1298,43 @@ def audit_passwords(vault: dict) -> list[dict]:
     entry_ids: dict[str, set[str]] = {}
     for eid, entry in vault["entries"].items():
         for f in entry["fields"]:
-            if f.get("sensitive") and f.get("value"):
+            if (f.get("sensitive") or id(f) in also_visible) and f.get("value"):
                 entry_ids.setdefault(f["value"], set()).add(eid)
 
-    findings = []
     for eid, entry in vault["entries"].items():
         for f in entry["fields"]:
             value = f.get("value", "")
-            if (not f.get("sensitive") or not value
+            if ((not f.get("sensitive") and id(f) not in also_visible) or not value
                     or name_key(f.get("label", "")) in ISSUED_NUMBER_LABELS
                     or (field_category(f.get("label", "")) == "key"
                         and len(entry_ids[value]) < 2)
                     or parse_totp_field(f.get("label", ""), value) is not None):
                 continue
-            score = password_strength(value)
-            reuse_count = len(entry_ids.get(value, ()))
-            findings.append({
-                "entry_id": eid,
-                "entry_name": entry["name"],
-                "label": f.get("label", ""),
-                "strength": score,
-                "strength_label": STRENGTH_LABELS[score],
-                "reused": reuse_count > 1,
-                "reuse_count": reuse_count,
-            })
-    findings.sort(key=lambda x: (x["strength"], not x["reused"],
+            yield eid, entry, f, len(entry_ids[value])
+
+
+def audit_passwords(vault: dict, leaked: Collection[str] = frozenset()) -> list[dict]:
+    """Analyse non-empty sensitive fields, with leaked passwords first, then weakest first.
+
+    Leaves out issued numbers, 2FA seeds and keys used in only one entry. Each finding has
+    entry_id, entry_name, label, strength, strength_label, reused, reuse_count (distinct
+    entries), and leaked (the field's SHA-1 hash is in the supplied collection).
+    """
+    findings = []
+    for eid, entry, f, reuse_count in _password_fields(vault):
+        value = f["value"]
+        score = password_strength(value)
+        findings.append({
+            "entry_id": eid,
+            "entry_name": entry["name"],
+            "label": f.get("label", ""),
+            "strength": score,
+            "strength_label": STRENGTH_LABELS[score],
+            "reused": reuse_count > 1,
+            "reuse_count": reuse_count,
+            "leaked": bool(leaked) and password_sha1(value) in leaked,
+        })
+    findings.sort(key=lambda x: (not x["leaked"], x["strength"], not x["reused"],
                                  x["entry_name"].lower(), x["label"].lower()))
     return findings
 
@@ -9333,10 +9436,9 @@ class HistoryDialog(Adw.Dialog):
 
 
 class PasswordHealthDialog(Adw.Dialog):
-    """Checkup listing weak or reused secrets, worst first (ROLO-0008). It changes nothing but
-    what its "Hide them" button says (ROLO-0160).
+    """Show password and entry health, with an optional offline check on a worker thread.
 
-    All scoring happens in audit_passwords() over the in-memory vault; nothing leaves the process.
+    The dialog can hide visible passwords and save the user's choice of leaked password list.
     """
 
     def __init__(self, main_win):
@@ -9345,7 +9447,94 @@ class PasswordHealthDialog(Adw.Dialog):
             self, _("Password Health"), width=460, height=520, clamp_max=440, margin=16)
         self.main_win = main_win
         self._clamp = clamp
+        self._closed = False
+        self._leaked_stop: threading.Event | None = None
+        self._leaked_hashes: set[str] = set()
+        self._leaked_error = ""
+        self._leaked_save_failed = False
+        self._leaked_remember = False  # a newly chosen list, saved once it proves usable
+        self.connect("closed", self._on_closed)
+        path = load_config().get(LEAKED_LIST_KEY)
+        self._use_leaked_list(path if isinstance(path, str) and path else None)
+
+    def _on_closed(self, *_args):
+        self._closed = True
+        if self._leaked_stop is not None:
+            self._leaked_stop.set()
+
+    def _use_leaked_list(self, path, *, remember=False):
+        if self._leaked_stop is not None:
+            self._leaked_stop.set()
+        self._leaked_path = path
+        self._leaked_hashes.clear()
+        self._leaked_error = ""
+        self._leaked_remember = remember
+        self._leaked_save_failed = False
+        stop = self._leaked_stop = threading.Event() if path else None
         self._fill()
+        if stop is not None:
+            vault = self.main_win.vault
+            # "Hide them" can add findings without starting a second search.
+            visible = {id(field) for _eid, field in visible_passwords(vault)}
+            hashes = {password_sha1(field["value"])
+                      for _eid, _entry, field, _count in _password_fields(vault, visible)}
+            try:
+                threading.Thread(target=self._check_leaked_worker, daemon=True,
+                                 args=(path, hashes, stop)).start()
+            except RuntimeError:
+                self._finish_leaked_check(stop, set(),
+                                          _("Could not start the leaked password check."))
+
+    def _check_leaked_worker(self, path, hashes, stop):
+        found = set()
+        error = ""
+        try:
+            found = find_leaked_hashes(path, hashes, stop)
+        except LeakedListError as exc:
+            error = str(exc)
+        except OSError as exc:
+            error = _("Could not read the leaked password list.")
+            if exc.strerror:
+                error = _("Could not read the leaked password list ({reason}).").format(
+                    reason=exc.strerror)
+        except Exception:  # noqa: BLE001 - a worker failure must leave the checking state
+            error = _("The leaked password check failed unexpectedly.")
+        GLib.idle_add(self._finish_leaked_check, stop, found, error)
+
+    def _finish_leaked_check(self, stop, found, error):
+        if stop is not self._leaked_stop:
+            return
+        # Also once the window is closed, so closing it early does not lose the choice.
+        if self._leaked_remember and not error:
+            self._leaked_save_failed = not save_config({LEAKED_LIST_KEY: self._leaked_path})
+        if self._closed or self.main_win.vault is None:
+            return
+        self._leaked_stop = None
+        self._leaked_hashes = found
+        self._leaked_error = error
+        self._fill()
+
+    def _choose_leaked_list(self, _btn):
+        chooser = make_file_dialog(_("Choose a leaked password list"), _("Text files"),
+                                   pattern="*.txt")
+        self.main_win._pick_file(chooser.open, self._leaked_list_chosen)
+
+    def _leaked_list_chosen(self, chooser, result):
+        if self._closed or self.main_win.vault is None:
+            return
+        try:
+            gfile = chooser.open_finish(result)
+        except GLib.Error:
+            return
+        path = self.main_win._local_path(gfile)
+        if path and not self._closed and self.main_win.vault is not None:
+            self._use_leaked_list(path, remember=True)
+
+    def _stop_using_leaked_list(self, _btn):
+        self._use_leaked_list(None)
+        if not save_config({LEAKED_LIST_KEY: None}):
+            self._leaked_save_failed = True
+            self._fill()
 
     def _hide_passwords(self, _btn):
         hide_visible_passwords(self.main_win.vault)
@@ -9356,13 +9545,26 @@ class PasswordHealthDialog(Adw.Dialog):
 
     def _fill(self):
         main_win = self.main_win
-        findings = audit_passwords(main_win.vault)
+        findings = audit_passwords(main_win.vault, self._leaked_hashes)
         weak = [f for f in findings if f["strength"] <= 2]
         reused = [f for f in findings if f["reused"]]
 
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        found = dict.fromkeys((eid, f["label"]) for eid, f in visible_passwords(main_win.vault))
-        visible = [{"entry_name": main_win.vault["entries"][eid]["name"], "detail": label}
+        visible_fields = visible_passwords(main_win.vault)
+        found = dict.fromkeys((eid, f["label"]) for eid, f in visible_fields)
+        checked_visible = []
+        if (visible_fields and self._leaked_path and self._leaked_stop is None
+                and not self._leaked_error):
+            visible_ids = {id(f) for _eid, f in visible_fields}
+            checked_visible = [(eid, f) for eid, _entry, f, _count
+                               in _password_fields(main_win.vault, visible_ids)
+                               if id(f) in visible_ids]
+        leaked_visible = [(eid, f["label"]) for eid, f in checked_visible
+                          if password_sha1(f["value"]) in self._leaked_hashes]
+        leaked = sum(f["leaked"] for f in findings) + len(leaked_visible)
+        leaked_rows = set(leaked_visible)
+        visible = [{"entry_name": main_win.vault["entries"][eid]["name"], "detail": label,
+                    "leaked": (eid, label) in leaked_rows}
                    for eid, label in found]
         self._append_entry_checks(vbox, {"visible": visible})
         if visible:
@@ -9373,13 +9575,15 @@ class PasswordHealthDialog(Adw.Dialog):
             {"entry_name": entry["name"], "detail": entry["expires"]}
             for _eid, entry in expiring_entries(main_win.vault, today())]})
 
-        if not findings:
+        if not findings and not leaked:
             summary = _("No passwords stored yet.")
-        elif not weak and not reused:
+        elif not leaked and not weak and not reused:
             summary = ngettext("The {n} password looks strong.", "All {n} passwords look strong.",
                                len(findings)).format(n=len(findings))
         else:
             parts = []
+            if leaked:
+                parts.append(ngettext("{n} leaked", "{n} leaked", leaked).format(n=leaked))
             if weak:
                 parts.append(ngettext("{n} weak or fair", "{n} weak or fair",
                                       len(weak)).format(n=len(weak)))
@@ -9389,6 +9593,7 @@ class PasswordHealthDialog(Adw.Dialog):
         summary_lbl = Gtk.Label(label=summary, xalign=0, wrap=True)
         summary_lbl.add_css_class("title-4")
         vbox.append(summary_lbl)
+        self._append_leaked_section(vbox, leaked, bool(findings or checked_visible))
 
         if findings:
             listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
@@ -9409,12 +9614,74 @@ class PasswordHealthDialog(Adw.Dialog):
                     reuse_chip.add_css_class("caption")
                     reuse_chip.add_css_class("warning")
                     chips.append(reuse_chip)
+                if f["leaked"]:
+                    chips.append(self._leaked_chip())
                 row.add_suffix(wrapping_line(*chips, spacing=6, valign=Gtk.Align.CENTER))
                 listbox.append(row)
             vbox.append(listbox)
 
         self._append_entry_checks(vbox, audit_entries(main_win.vault))
         self._clamp.set_child(vbox)
+
+    @staticmethod
+    def _leaked_chip():
+        chip = Gtk.Label(label=_("Leaked"), valign=Gtk.Align.CENTER)
+        chip.add_css_class("caption")
+        chip.add_css_class("error")
+        return chip
+
+    def _append_leaked_section(self, vbox, leaked, has_passwords):
+        heading = Gtk.Label(label=_("Leaked passwords"), xalign=0, wrap=True, margin_top=12)
+        heading.add_css_class("heading")
+        vbox.append(heading)
+        if self._leaked_error:
+            status = _("{reason} Your passwords were not checked.").format(reason=self._leaked_error)
+        elif self._leaked_stop is not None:
+            status = _("Checking your passwords against the list…")
+        elif not self._leaked_path:
+            status = _("Tinbox can compare your passwords with a list of known leaked ones. "
+                       "This happens on your computer, and nothing is sent anywhere.")
+        elif leaked:
+            status = ngettext("{n} password is on the list. Change it everywhere you use it.",
+                              "{n} passwords are on the list. Change them everywhere you use them.",
+                              leaked).format(n=leaked)
+        elif has_passwords:
+            status = _("None of the passwords checked is on this list.")
+        else:
+            status = _("No passwords to check.")
+        hint = Gtk.Label(label=status, xalign=0, wrap=True)
+        hint.add_css_class("dim-label")
+        vbox.append(hint)
+        if self._leaked_save_failed:
+            warning = Gtk.Label(label=_("Could not save the leaked password list setting."),
+                                xalign=0, wrap=True)
+            warning.add_css_class("error")
+            vbox.append(warning)
+
+        choose = Gtk.Button(label=(_("Choose another list…") if self._leaked_path
+                                   else _("Choose the list…")))
+        choose.connect("clicked", self._choose_leaked_list)
+        if self._leaked_path:
+            stop = Gtk.Button(label=_("Stop using the list"))
+            stop.connect("clicked", self._stop_using_leaked_list)
+            vbox.append(wrapping_line(choose, stop, spacing=6))
+        else:
+            help_btn = Gtk.Button(label=_("How to get the list"))
+            vbox.append(wrapping_line(help_btn, choose, spacing=6))
+            instructions = Gtk.Label(label=_(
+                "The list is free from Have I Been Pwned and takes tens of gigabytes.\n"
+                "1. Install Microsoft's .NET SDK.\n"
+                "2. Run {install_command}\n"
+                "3. Run {download_command}\n"
+                "4. Choose the file {filename} here.").format(
+                    install_command="dotnet tool install --global haveibeenpwned-downloader",
+                    download_command="haveibeenpwned-downloader pwnedpasswords --single",
+                    filename="pwnedpasswords.txt"), xalign=0, wrap=True, selectable=True,
+                visible=False)
+            instructions.add_css_class("dim-label")
+            help_btn.connect("clicked", lambda _btn: instructions.set_visible(
+                not instructions.get_visible()))
+            vbox.append(instructions)
 
     @staticmethod
     def _append_entry_checks(vbox, checks):
@@ -9455,6 +9722,8 @@ class PasswordHealthDialog(Adw.Dialog):
                 detail = item["detail"][:10] if kind == "stale" else item["detail"]
                 row = Adw.ActionRow(title=GLib.markup_escape_text(item["entry_name"]),
                                     subtitle=GLib.markup_escape_text(detail))
+                if item.get("leaked"):
+                    row.add_suffix(PasswordHealthDialog._leaked_chip())
                 listbox.append(row)
             vbox.append(listbox)
 

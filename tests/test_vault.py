@@ -9,6 +9,7 @@ Run with: pytest tests/
 
 import errno
 import os
+import threading
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -496,6 +497,110 @@ def test_audit_passwords_ignores_non_sensitive_and_empty_fields():
     ])
     # Non-sensitive duplicate usernames and the empty password produce no findings.
     assert rolodex.audit_passwords(vault) == []
+
+
+def _leaked_list(path, *hashes):
+    """Write a made-up list spread evenly like the real one, holding *hashes* too."""
+    even = {f"{i * (16**40 - 1) // 1999:040X}" for i in range(2000)}
+    path.write_text("\n".join(f"{digest}:1" for digest in sorted(even | set(hashes))),
+                    encoding="ascii")
+    return path
+
+
+def test_ROLO0125_password_hash():
+    assert rolodex.password_sha1("café") == "F424452A9673918C6F09B0CDD35B20BE8E6AE7D7"
+    assert len(rolodex.password_sha1("\ud800")) == 40
+
+
+@pytest.mark.parametrize("newline", [b"\n", b"\r\n"])
+@pytest.mark.parametrize("final_newline", [True, False])
+def test_ROLO0125_searches_large_list(tmp_path, newline, final_newline):
+    numbers = [i * (16**40 - 1) // 5999 for i in range(6000)]
+    hashes = [f"{number:040X}" for number in numbers]
+    path = tmp_path / "pwnedpasswords.txt"
+    path.write_bytes(newline.join(f"{digest}:{i + 1}".encode()
+                                  for i, digest in enumerate(hashes))
+                     + (newline if final_newline else b""))
+    assert path.stat().st_size > 4 * 65536
+    middle = len(hashes) // 2
+    expected = {hashes[0], hashes[middle], hashes[-1]}
+    adjacent = f"{numbers[middle] + 1:040X}"
+    absent = "A" * 40
+    assert rolodex.find_leaked_hashes(path, expected | {adjacent, absent}) == expected
+
+
+@pytest.mark.parametrize(("lines", "reason"), [
+    ([], "empty"),
+    (["0" * 32 + ":1", "F" * 32 + ":1"], "SHA-1"),
+    (["0" * 40 + ":1", "F" * 40 + ":x"], "SHA-1"),
+    (["Z" * 300000], "SHA-1"),
+    (["1" * 40 + ":1", "F" * 40 + ":1"], "incomplete"),
+    (["0" * 40 + ":1", "E" * 40 + ":1"], "incomplete"),
+    (["0" * 40 + ":4", "A" * 40 + ":3", "1" * 40 + ":2", "F" * 40 + ":1"], "sorted"),
+    (["0" * 40 + ":1", "F" * 40 + ":1"], "incomplete"),
+    ([f"{i * (16**40 - 1) // 1999:040X}:1" for i in range(2000) if not 900 < i < 1100],
+     "incomplete"),
+])
+def test_ROLO0125_refuses_unusable_list(tmp_path, lines, reason):
+    path = tmp_path / "bad.txt"
+    path.write_bytes("\n".join(lines).encode())
+    with pytest.raises(rolodex.LeakedListError, match=reason):
+        rolodex.find_leaked_hashes(path, {"2" * 40})
+
+
+def test_ROLO0125_refuses_malformed_line_during_search(tmp_path):
+    path = _leaked_list(tmp_path / "bad.txt")
+    lines = path.read_text(encoding="ascii").split("\n")
+    wanted = lines[101][:40]
+    path.write_text("\n".join([*lines[:101], lines[101][:-1] + "x", *lines[102:]]),
+                    encoding="ascii")
+    with pytest.raises(rolodex.LeakedListError, match="SHA-1"):
+        rolodex.find_leaked_hashes(path, {wanted})
+
+
+def test_ROLO0125_refuses_swapped_lines_met_during_search(tmp_path):
+    path = _leaked_list(tmp_path / "bad.txt")
+    lines = path.read_text(encoding="ascii").split("\n")
+    lines[101], lines[103] = lines[103], lines[101]
+    path.write_text("\n".join(lines), encoding="ascii")
+    with pytest.raises(rolodex.LeakedListError, match="sorted"):
+        rolodex.find_leaked_hashes(path, {lines[102][:40]})
+
+
+def test_ROLO0125_stops_between_hashes(tmp_path):
+    path = _leaked_list(tmp_path / "list.txt")
+    first, last = "0" * 40, "F" * 40
+    stop = threading.Event()
+
+    class Hashes(list):
+        def __iter__(self):
+            yield first
+            stop.set()
+            yield last
+
+    assert rolodex.find_leaked_hashes(path, Hashes([first, last]), stop) == {first}
+
+
+def test_ROLO0125_missing_list_passes_oserror_through(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        rolodex.find_leaked_hashes(tmp_path / "missing.txt", {"0" * 40})
+
+
+def test_ROLO0125_audit_marks_leaks_first_and_excludes_pin():
+    password, pin = "K4!r0v-Snow+kite", "0123"
+    vault = _vault_with([
+        ("Strong", [_sensitive("Password", password)], "", ""),
+        ("Weak", [_sensitive("Password", "abc")], "", ""),
+        ("Other", [_sensitive("Password", "hello")], "", ""),
+        ("PIN", [_sensitive("PIN", pin)], "", ""),
+    ])
+    before = rolodex.audit_passwords(vault)
+    assert [f.get("leaked") for f in before] == [False, False, False], before
+    leaked = {rolodex.password_sha1(value) for value in (password, pin)}
+    after = rolodex.audit_passwords(vault, leaked)
+    expected = ["Strong"] + [f["entry_name"] for f in before if f["entry_name"] != "Strong"]
+    assert [(f["entry_name"], f["leaked"]) for f in after] == [
+        (name, name == "Strong") for name in expected]
 
 
 # --- Vault format guards (ROLO-0001 scope) ------------------------------------------------

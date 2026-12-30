@@ -32,7 +32,8 @@ your machine. It runs on Linux, Windows, and macOS.
   over its length and which kinds of characters to include. Or make one from words, like
   `maple-river-cloud-seven`, which is easier to type and remember.
 - **Password health check.** See your passwords listed from weakest to strongest, with any you
-  have used more than once marked.
+  have used more than once marked. It can also mark passwords known from data leaks, using a
+  [list you download](#check-for-leaked-passwords).
 - **Expiry dates.** Give a card, password or document an expiry date, and Tinbox shows a warning
   above your list from 30 days before.
 - **Live two-factor (2FA) codes.** These are the short login codes that change every 30 seconds
@@ -144,6 +145,23 @@ setting and the entry's dates. The file is not encrypted: anyone who can read it
 every password. Tinbox warns you first, and warns again if the file will be too big to
 import back in one go.
 
+## Check for leaked passwords
+
+*Password health* can compare your passwords with Have I Been Pwned's list of passwords found in
+data leaks. The comparison happens on your computer. Tinbox sends nothing, and does not download
+the list for you.
+
+1. Make sure you have tens of gigabytes free.
+2. Install Microsoft's [.NET SDK](https://dotnet.microsoft.com/download), which the list's
+   [download tool](https://github.com/HaveIBeenPwned/PwnedPasswordsDownloader) needs.
+3. In a terminal, run `dotnet tool install --global haveibeenpwned-downloader`.
+4. Go to the folder that should hold the list, and run
+   `haveibeenpwned-downloader pwnedpasswords --single`.
+5. In Tinbox, open *Password health...*, choose *Choose the list…* and pick `pwnedpasswords.txt`.
+
+From then on the check runs each time you open *Password health...*. A password that is not on the
+list can still be a weak one. New leaks reach you only when you download the list again.
+
 ## Where your things are kept
 
 | File | What it is |
@@ -170,7 +188,8 @@ import back in one go.
   for your master password again before it shows, copies or exports a secret. The timers are stored
   in `.rolodex.conf` (plain text, no secrets) as `idle_lock_seconds` and
   `clipboard_clear_seconds`, where you can set any other number of seconds. The theme, accent
-  and text size are stored there too (`theme`, `accent`, `text_size`).
+  and text size are stored there too (`theme`, `accent`, `text_size`), and so is where your list
+  of leaked passwords is (`leaked_passwords_file`).
 - **Tinbox works offline, with one optional exception.** It can check GitHub for a newer
   version, and it **never does so on its own unless you turn it on** — tick *Check for updates
   automatically* in the app menu, or set `check_for_updates` to `true` in `.rolodex.conf`.

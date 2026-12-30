@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:23+0200\n"
+"POT-Creation-Date: 2026-12-31 00:47+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -117,6 +117,22 @@ msgstr "Buena"
 #: rolodex.py
 msgid "Strong"
 msgstr "Fuerte"
+
+#: rolodex.py
+msgid "The list has a line that is not a SHA-1 hash and count."
+msgstr "La lista tiene una línea que no es un hash SHA-1 con su recuento."
+
+#: rolodex.py
+msgid "The leaked password list is empty."
+msgstr "La lista de contraseñas filtradas está vacía."
+
+#: rolodex.py
+msgid "The leaked password list is incomplete."
+msgstr "La lista de contraseñas filtradas está incompleta."
+
+#: rolodex.py
+msgid "The leaked password list must be sorted by hash."
+msgstr "La lista de contraseñas filtradas debe estar ordenada por hash."
 
 #: rolodex.py
 msgid "This attached file is damaged."
@@ -838,7 +854,9 @@ msgstr "¿Guardar una copia?"
 msgid ""
 "The copy of \"{name}\" will not be encrypted. Anyone who can open it can "
 "read it."
-msgstr "La copia de «{name}» no estará cifrada. Cualquiera que pueda abrirla podrá leerla."
+msgstr ""
+"La copia de «{name}» no estará cifrada. Cualquiera que pueda abrirla podrá "
+"leerla."
 
 #: rolodex.py
 msgid "Delete the file once you no longer need it."
@@ -2048,6 +2066,27 @@ msgid "Password Health"
 msgstr "Salud de las contraseñas"
 
 #: rolodex.py
+msgid "Could not start the leaked password check."
+msgstr "No se pudo iniciar la comprobación de contraseñas filtradas."
+
+#: rolodex.py
+msgid "Could not read the leaked password list."
+msgstr "No se pudo leer la lista de contraseñas filtradas."
+
+#: rolodex.py
+#, python-brace-format
+msgid "Could not read the leaked password list ({reason})."
+msgstr "No se pudo leer la lista de contraseñas filtradas ({reason})."
+
+#: rolodex.py
+msgid "The leaked password check failed unexpectedly."
+msgstr "La comprobación de contraseñas filtradas falló de forma inesperada."
+
+#: rolodex.py
+msgid "Choose a leaked password list"
+msgstr "Elegir una lista de contraseñas filtradas"
+
+#: rolodex.py
 msgid "Hide them"
 msgstr "Ocultarlas"
 
@@ -2061,6 +2100,13 @@ msgid "The {n} password looks strong."
 msgid_plural "All {n} passwords look strong."
 msgstr[0] "{n} contraseña parece fuerte."
 msgstr[1] "Las {n} contraseñas parecen fuertes."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} leaked"
+msgid_plural "{n} leaked"
+msgstr[0] "{n} filtrada"
+msgstr[1] "{n} filtradas"
 
 #: rolodex.py
 #, python-brace-format
@@ -2079,6 +2125,87 @@ msgstr[1] "{n} reutilizadas"
 #: rolodex.py
 msgid "Reused"
 msgstr "Reutilizada"
+
+#: rolodex.py
+msgid "Leaked"
+msgstr "Filtrada"
+
+#: rolodex.py
+msgid "Leaked passwords"
+msgstr "Contraseñas filtradas"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{reason} Your passwords were not checked."
+msgstr "{reason} No se comprobaron las contraseñas."
+
+#: rolodex.py
+msgid "Checking your passwords against the list…"
+msgstr "Comparando las contraseñas con la lista…"
+
+#: rolodex.py
+msgid ""
+"Tinbox can compare your passwords with a list of known leaked ones. This "
+"happens on your computer, and nothing is sent anywhere."
+msgstr ""
+"Tinbox puede comparar las contraseñas con una lista de contraseñas filtradas "
+"conocidas. Esto ocurre en este ordenador y no se envía nada a ningún sitio."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} password is on the list. Change it everywhere you use it."
+msgid_plural ""
+"{n} passwords are on the list. Change them everywhere you use them."
+msgstr[0] ""
+"{n} contraseña está en la lista. Conviene cambiarla en todos los sitios "
+"donde se use."
+msgstr[1] ""
+"{n} contraseñas están en la lista. Conviene cambiarlas en todos los sitios "
+"donde se usen."
+
+#: rolodex.py
+msgid "None of the passwords checked is on this list."
+msgstr "Ninguna de las contraseñas comprobadas está en esta lista."
+
+#: rolodex.py
+msgid "No passwords to check."
+msgstr "No hay contraseñas que comprobar."
+
+#: rolodex.py
+msgid "Could not save the leaked password list setting."
+msgstr "No se pudo guardar el ajuste de la lista de contraseñas filtradas."
+
+#: rolodex.py
+msgid "Choose another list…"
+msgstr "Elegir otra lista…"
+
+#: rolodex.py
+msgid "Choose the list…"
+msgstr "Elegir la lista…"
+
+#: rolodex.py
+msgid "Stop using the list"
+msgstr "Dejar de usar la lista"
+
+#: rolodex.py
+msgid "How to get the list"
+msgstr "Cómo obtener la lista"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The list is free from Have I Been Pwned and takes tens of gigabytes.\n"
+"1. Install Microsoft's .NET SDK.\n"
+"2. Run {install_command}\n"
+"3. Run {download_command}\n"
+"4. Choose the file {filename} here."
+msgstr ""
+"La lista es gratuita, procede de Have I Been Pwned y ocupa decenas de "
+"gigabytes.\n"
+"1. Instalar el SDK de .NET de Microsoft.\n"
+"2. Ejecutar {install_command}\n"
+"3. Ejecutar {download_command}\n"
+"4. Elegir aquí el archivo {filename}."
 
 #: rolodex.py
 msgid "Passwords shown in the clear"

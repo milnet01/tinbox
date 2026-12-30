@@ -3413,6 +3413,191 @@ def test_ROLO0123_password_health_asks_first(app, tmp_path, monkeypatch):
     assert len(asked) == 1 and not opened
 
 
+def _leaked_list(path, *hashes):
+    """Write a made-up list spread evenly like the real one, holding *hashes* too."""
+    even = {f"{i * (16**40 - 1) // 1999:040X}" for i in range(2000)}
+    path.write_text("\n".join(f"{digest}:1" for digest in sorted(even | set(hashes))),
+                    encoding="ascii")
+    return path
+
+
+@pytest.fixture
+def leaked_health(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    password = "K4!r0v-Snow+kite"
+    rolodex.add_entry(win.vault, "AT&T",
+                      [{"label": "Password", "value": password, "sensitive": True}])
+    digest = hashlib.sha1(password.encode(), usedforsecurity=False).hexdigest().upper()
+    path = _leaked_list(tmp_path / "pwnedpasswords.txt", digest)
+    pending = []
+
+    class Thread:
+        def __init__(self, *, target, args, daemon):
+            self.target, self.args = target, args
+
+        def start(self):
+            self.target(*self.args)
+
+    monkeypatch.setattr(rolodex.threading, "Thread", Thread)
+    monkeypatch.setattr(rolodex.GLib, "idle_add", lambda fn, *args: pending.append((fn, args)))
+    return win, path, pending
+
+
+def _health_text(dialog):
+    return [label.get_text() for label in _labels(dialog.get_child())]
+
+
+def _health_button(dialog, text):
+    return next(widget for widget in _walk(dialog.get_child())
+                if isinstance(widget, rolodex.Gtk.Button) and widget.get_label() == text)
+
+
+def _finish_leaked_check(pending):
+    callback, args = pending.pop(0)
+    callback(*args)
+
+
+@pytest.mark.parametrize("value", [None, "", 7])
+def test_ROLO0125_health_without_a_list(leaked_health, value):
+    win, path, pending = leaked_health
+    rolodex.save_config({"leaked_passwords_file": value})
+    dialog = rolodex.PasswordHealthDialog(win)
+    assert "Leaked passwords" in _health_text(dialog)
+    assert _health_button(dialog, "Choose the list…")
+    instructions = next(label for label in _labels(dialog.get_child())
+                        if "haveibeenpwned-downloader pwnedpasswords --single"
+                        in label.get_text())
+    assert not instructions.get_visible()
+    _health_button(dialog, "How to get the list").emit("clicked")
+    assert instructions.get_visible()
+    assert instructions.get_selectable() and instructions.get_wrap()
+    assert not pending, pending
+
+
+def test_ROLO0125_health_marks_leaked_row_and_keeps_result(leaked_health):
+    win, path, pending = leaked_health
+    visible = "T4!l0v-Rain+kite"
+    rolodex.add_entry(win.vault, "Visible",
+                      [{"label": "Contraseña", "value": visible, "sensitive": False}])
+    _leaked_list(path, *map(rolodex.password_sha1, ("K4!r0v-Snow+kite", visible)))
+    rolodex.save_config({"leaked_passwords_file": str(path)})
+    dialog = rolodex.PasswordHealthDialog(win)
+    assert "The 1 password looks strong." in _health_text(dialog)
+    assert "Checking your passwords against the list…" in _health_text(dialog)
+    _finish_leaked_check(pending)
+    chip = next(label for label in _labels(dialog.get_child()) if label.get_text() == "Leaked")
+    assert {"caption", "error"} <= set(chip.get_css_classes()), chip.get_css_classes()
+    assert "2 leaked" in _health_text(dialog)
+    assert _health_text(dialog).count("Leaked") == 2, _health_text(dialog)
+    assert "The 1 password looks strong." not in _health_text(dialog)
+    _health_button(dialog, "Hide them").emit("clicked")
+    assert any("2 leaked" in text for text in _health_text(dialog)) and not pending, _health_text(dialog)
+
+
+@pytest.mark.parametrize("has_passwords", [True, False])
+def test_ROLO0125_health_shows_no_matches_only_with_passwords(leaked_health, has_passwords):
+    win, path, pending = leaked_health
+    if not has_passwords:
+        win.vault["entries"].clear()
+    _leaked_list(path)
+    rolodex.save_config({"leaked_passwords_file": str(path)})
+    dialog = rolodex.PasswordHealthDialog(win)
+    _finish_leaked_check(pending)
+    labels = _health_text(dialog)
+    assert ("None of the passwords checked is on this list." in labels) == has_passwords, labels
+    assert ("No passwords to check." in labels) != has_passwords, labels
+
+
+@pytest.mark.parametrize("failure", ["empty", "missing", "unexpected"])
+def test_ROLO0125_health_shows_failed_check(leaked_health, monkeypatch, failure):
+    win, path, pending = leaked_health
+    if failure == "empty":
+        path.write_bytes(b"")
+    elif failure == "missing":
+        path = path.with_name("missing.txt")
+    else:
+        def fail(*args):
+            raise RuntimeError("simulated failure")
+
+        monkeypatch.setattr(rolodex, "find_leaked_hashes", fail)
+    rolodex.save_config({"leaked_passwords_file": str(path)})
+    dialog = rolodex.PasswordHealthDialog(win)
+    _finish_leaked_check(pending)
+    labels = _health_text(dialog)
+    assert any("Your passwords were not checked." in label for label in labels), labels
+    assert "None of the passwords checked is on this list." not in labels, labels
+    if failure == "empty":
+        assert any("empty" in label for label in labels), labels
+    assert rolodex.load_config()["leaked_passwords_file"] == str(path)
+
+
+def _choose_list(win, dialog, monkeypatch, path):
+    monkeypatch.setattr(win, "_pick_file", lambda show, chosen: chosen(
+        types.SimpleNamespace(open_finish=lambda result: Gio.File.new_for_path(str(path))), None))
+    _health_button(dialog, "Choose another list…").emit("clicked")
+
+
+def test_ROLO0125_health_saves_a_choice_only_once_it_proves_usable(leaked_health, monkeypatch):
+    win, path, pending = leaked_health
+    rolodex.save_config({"leaked_passwords_file": str(path)})
+    dialog = rolodex.PasswordHealthDialog(win)
+    _finish_leaked_check(pending)
+    bad = path.with_name("bad.txt")
+    bad.write_text("not a list", encoding="ascii")
+    _choose_list(win, dialog, monkeypatch, bad)
+    _finish_leaked_check(pending)
+    assert any("were not checked" in text for text in _health_text(dialog)), _health_text(dialog)
+    assert rolodex.load_config()["leaked_passwords_file"] == str(path), "the working list stays"
+
+    good = _leaked_list(path.with_name("good.txt"))
+    _choose_list(win, dialog, monkeypatch, good)
+    dialog.emit("closed")
+    _finish_leaked_check(pending)
+    assert rolodex.load_config()["leaked_passwords_file"] == str(good), "saved after closing too"
+
+
+@pytest.mark.parametrize("closed", [True, False])
+def test_ROLO0125_health_drops_results_after_close_or_lock(leaked_health, closed):
+    win, path, pending = leaked_health
+    rolodex.save_config({"leaked_passwords_file": str(path)})
+    dialog = rolodex.PasswordHealthDialog(win)
+    if closed:
+        dialog.emit("closed")
+    else:
+        win.vault = None
+    _finish_leaked_check(pending)
+    assert "Leaked" not in _health_text(dialog), _health_text(dialog)
+
+
+def test_ROLO0125_health_stops_using_list(leaked_health):
+    win, path, pending = leaked_health
+    original = path.read_bytes()
+    rolodex.save_config({"leaked_passwords_file": str(path), "theme": "dark"})
+    dialog = rolodex.PasswordHealthDialog(win)
+    _health_button(dialog, "Stop using the list").emit("clicked")
+    _finish_leaked_check(pending)
+    assert not rolodex.load_config().get("leaked_passwords_file")
+    assert rolodex.load_config()["theme"] == "dark"
+    assert path.read_bytes() == original
+    assert "Leaked" not in _health_text(dialog), _health_text(dialog)
+    assert _health_button(dialog, "Choose the list…")
+
+
+def test_ROLO0125_health_new_choice_wins_when_config_write_fails(leaked_health, monkeypatch):
+    win, path, pending = leaked_health
+    bad = path.with_name("bad.txt")
+    bad.touch()
+    rolodex.save_config({"leaked_passwords_file": str(bad)})
+    dialog = rolodex.PasswordHealthDialog(win)
+    monkeypatch.setattr(rolodex, "save_config", lambda *args: False)
+    _choose_list(win, dialog, monkeypatch, path)
+    _finish_leaked_check(pending)
+    assert "Checking your passwords against the list…" in _health_text(dialog)
+    _finish_leaked_check(pending)
+    assert "Leaked" in _health_text(dialog), _health_text(dialog)
+    assert "Could not save the leaked password list setting." in _health_text(dialog)
+
+
 # --- Sleep and screen lock without a signal (ROLO-0144) --------------------------------------
 
 

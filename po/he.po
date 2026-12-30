@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:23+0200\n"
+"POT-Creation-Date: 2026-12-31 00:47+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -113,6 +113,22 @@ msgstr "טובה"
 #: rolodex.py
 msgid "Strong"
 msgstr "חזקה"
+
+#: rolodex.py
+msgid "The list has a line that is not a SHA-1 hash and count."
+msgstr "ברשימה יש שורה שאינה גיבוב SHA-1 ומספר."
+
+#: rolodex.py
+msgid "The leaked password list is empty."
+msgstr "רשימת הסיסמאות שדלפו ריקה."
+
+#: rolodex.py
+msgid "The leaked password list is incomplete."
+msgstr "רשימת הסיסמאות שדלפו אינה שלמה."
+
+#: rolodex.py
+msgid "The leaked password list must be sorted by hash."
+msgstr "רשימת הסיסמאות שדלפו חייבת להיות ממוינת לפי גיבוב."
 
 #: rolodex.py
 msgid "This attached file is damaged."
@@ -823,7 +839,8 @@ msgstr "לשמור עותק?"
 msgid ""
 "The copy of \"{name}\" will not be encrypted. Anyone who can open it can "
 "read it."
-msgstr "העותק של \"{name}\" לא יהיה מוצפן. כל מי שיכול לפתוח אותו יוכל לקרוא אותו."
+msgstr ""
+"העותק של \"{name}\" לא יהיה מוצפן. כל מי שיכול לפתוח אותו יוכל לקרוא אותו."
 
 #: rolodex.py
 msgid "Delete the file once you no longer need it."
@@ -2015,6 +2032,27 @@ msgid "Password Health"
 msgstr "בריאות הסיסמאות"
 
 #: rolodex.py
+msgid "Could not start the leaked password check."
+msgstr "לא ניתן להתחיל את בדיקת הסיסמאות שדלפו."
+
+#: rolodex.py
+msgid "Could not read the leaked password list."
+msgstr "לא ניתן לקרוא את רשימת הסיסמאות שדלפו."
+
+#: rolodex.py
+#, python-brace-format
+msgid "Could not read the leaked password list ({reason})."
+msgstr "לא ניתן לקרוא את רשימת הסיסמאות שדלפו ({reason})."
+
+#: rolodex.py
+msgid "The leaked password check failed unexpectedly."
+msgstr "בדיקת הסיסמאות שדלפו נכשלה באופן בלתי צפוי."
+
+#: rolodex.py
+msgid "Choose a leaked password list"
+msgstr "בחירת רשימה של סיסמאות שדלפו"
+
+#: rolodex.py
 msgid "Hide them"
 msgstr "הסתרתן"
 
@@ -2028,6 +2066,13 @@ msgid "The {n} password looks strong."
 msgid_plural "All {n} passwords look strong."
 msgstr[0] "{n} סיסמה נראית חזקה."
 msgstr[1] "כל {n} הסיסמאות נראות חזקות."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} leaked"
+msgid_plural "{n} leaked"
+msgstr[0] "{n} דלפה"
+msgstr[1] "{n} דלפו"
 
 #: rolodex.py
 #, python-brace-format
@@ -2046,6 +2091,82 @@ msgstr[1] "{n} בשימוש חוזר"
 #: rolodex.py
 msgid "Reused"
 msgstr "בשימוש חוזר"
+
+#: rolodex.py
+msgid "Leaked"
+msgstr "דלפה"
+
+#: rolodex.py
+msgid "Leaked passwords"
+msgstr "סיסמאות שדלפו"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{reason} Your passwords were not checked."
+msgstr "{reason} הסיסמאות שלך לא נבדקו."
+
+#: rolodex.py
+msgid "Checking your passwords against the list…"
+msgstr "הסיסמאות שלך נבדקות מול הרשימה…"
+
+#: rolodex.py
+msgid ""
+"Tinbox can compare your passwords with a list of known leaked ones. This "
+"happens on your computer, and nothing is sent anywhere."
+msgstr ""
+"Tinbox יכול להשוות את הסיסמאות שלך לרשימה של סיסמאות שידוע שדלפו. ההשוואה "
+"נעשית במחשב שלך, ודבר אינו נשלח לשום מקום."
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} password is on the list. Change it everywhere you use it."
+msgid_plural ""
+"{n} passwords are on the list. Change them everywhere you use them."
+msgstr[0] "{n} סיסמה מופיעה ברשימה. כדאי לשנות אותה בכל מקום שבו היא בשימוש."
+msgstr[1] "{n} סיסמאות מופיעות ברשימה. כדאי לשנות אותן בכל מקום שבו הן בשימוש."
+
+#: rolodex.py
+msgid "None of the passwords checked is on this list."
+msgstr "אף אחת מהסיסמאות שנבדקו אינה מופיעה ברשימה הזאת."
+
+#: rolodex.py
+msgid "No passwords to check."
+msgstr "אין סיסמאות לבדיקה."
+
+#: rolodex.py
+msgid "Could not save the leaked password list setting."
+msgstr "לא ניתן לשמור את ההגדרה של רשימת הסיסמאות שדלפו."
+
+#: rolodex.py
+msgid "Choose another list…"
+msgstr "בחירת רשימה אחרת…"
+
+#: rolodex.py
+msgid "Choose the list…"
+msgstr "בחירת הרשימה…"
+
+#: rolodex.py
+msgid "Stop using the list"
+msgstr "הפסקת השימוש ברשימה"
+
+#: rolodex.py
+msgid "How to get the list"
+msgstr "איך משיגים את הרשימה"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The list is free from Have I Been Pwned and takes tens of gigabytes.\n"
+"1. Install Microsoft's .NET SDK.\n"
+"2. Run {install_command}\n"
+"3. Run {download_command}\n"
+"4. Choose the file {filename} here."
+msgstr ""
+"הרשימה ניתנת בחינם מ-Have I Been Pwned ותופסת עשרות גיגה-בייט.\n"
+"1. התקינו את ‎.NET SDK של Microsoft.\n"
+"2. הריצו {install_command}\n"
+"3. הריצו {download_command}\n"
+"4. בחרו כאן את הקובץ {filename}."
 
 #: rolodex.py
 msgid "Passwords shown in the clear"

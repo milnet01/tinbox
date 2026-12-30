@@ -9,6 +9,13 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ## [Unreleased]
 
+### Added
+
+- **Check for leaked passwords, offline.** (ROLO-0125)
+  *Password health* can compare your passwords with Have I Been Pwned's list of passwords found
+  in data leaks, and marks the ones on it. You download the list yourself; it takes tens of
+  gigabytes. The comparison happens on your computer, and nothing is sent. The README says how.
+
 ## [2.6.0] - 2026-12-30
 
 **Theme:** Attach files to entries

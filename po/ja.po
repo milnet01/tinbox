@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:23+0200\n"
+"POT-Creation-Date: 2026-12-31 00:47+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -119,6 +119,22 @@ msgstr "良い"
 #: rolodex.py
 msgid "Strong"
 msgstr "強い"
+
+#: rolodex.py
+msgid "The list has a line that is not a SHA-1 hash and count."
+msgstr "一覧に、SHA-1 ハッシュと件数の形式ではない行があります。"
+
+#: rolodex.py
+msgid "The leaked password list is empty."
+msgstr "漏えいパスワードの一覧が空です。"
+
+#: rolodex.py
+msgid "The leaked password list is incomplete."
+msgstr "漏えいパスワードの一覧が不完全です。"
+
+#: rolodex.py
+msgid "The leaked password list must be sorted by hash."
+msgstr "漏えいパスワードの一覧はハッシュ順に並んでいる必要があります。"
 
 #: rolodex.py
 msgid "This attached file is damaged."
@@ -834,7 +850,9 @@ msgstr "コピーを保存しますか？"
 msgid ""
 "The copy of \"{name}\" will not be encrypted. Anyone who can open it can "
 "read it."
-msgstr "「{name}」のコピーは暗号化されません。開ける人は誰でも内容を読むことができます。"
+msgstr ""
+"「{name}」のコピーは暗号化されません。開ける人は誰でも内容を読むことができま"
+"す。"
 
 #: rolodex.py
 msgid "Delete the file once you no longer need it."
@@ -2019,6 +2037,27 @@ msgid "Password Health"
 msgstr "パスワードの健全性"
 
 #: rolodex.py
+msgid "Could not start the leaked password check."
+msgstr "漏えいパスワードの確認を開始できませんでした。"
+
+#: rolodex.py
+msgid "Could not read the leaked password list."
+msgstr "漏えいパスワードの一覧を読み取れませんでした。"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Could not read the leaked password list ({reason})."
+msgstr "漏えいパスワードの一覧を読み取れませんでした ({reason})。"
+
+#: rolodex.py
+msgid "The leaked password check failed unexpectedly."
+msgstr "漏えいパスワードの確認が予期せず失敗しました。"
+
+#: rolodex.py
+msgid "Choose a leaked password list"
+msgstr "漏えいパスワードの一覧を選択"
+
+#: rolodex.py
 msgid "Hide them"
 msgstr "隠す"
 
@@ -2031,6 +2070,12 @@ msgstr "まだパスワードが保存されていません。"
 msgid "The {n} password looks strong."
 msgid_plural "All {n} passwords look strong."
 msgstr[0] "{n} 件のパスワードはすべて強力です。"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} leaked"
+msgid_plural "{n} leaked"
+msgstr[0] "漏えい: {n} 件"
 
 #: rolodex.py
 #, python-brace-format
@@ -2047,6 +2092,84 @@ msgstr[0] "使い回し: {n} 件"
 #: rolodex.py
 msgid "Reused"
 msgstr "使い回し"
+
+#: rolodex.py
+msgid "Leaked"
+msgstr "漏えい"
+
+#: rolodex.py
+msgid "Leaked passwords"
+msgstr "漏えいしたパスワード"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{reason} Your passwords were not checked."
+msgstr "{reason} パスワードは確認されていません。"
+
+#: rolodex.py
+msgid "Checking your passwords against the list…"
+msgstr "パスワードを一覧と照合しています…"
+
+#: rolodex.py
+msgid ""
+"Tinbox can compare your passwords with a list of known leaked ones. This "
+"happens on your computer, and nothing is sent anywhere."
+msgstr ""
+"Tinbox は、パスワードを既知の漏えいパスワードの一覧と照合できます。照合はこの"
+"コンピューター上で行われ、どこにも送信されません。"
+
+#: rolodex.py
+#, python-brace-format
+msgid "{n} password is on the list. Change it everywhere you use it."
+msgid_plural ""
+"{n} passwords are on the list. Change them everywhere you use them."
+msgstr[0] ""
+"{n} 件のパスワードが一覧にあります。使用しているすべての場所で変更してくださ"
+"い。"
+
+#: rolodex.py
+msgid "None of the passwords checked is on this list."
+msgstr "確認したパスワードの中に、この一覧に載っているものはありません。"
+
+#: rolodex.py
+msgid "No passwords to check."
+msgstr "確認するパスワードがありません。"
+
+#: rolodex.py
+msgid "Could not save the leaked password list setting."
+msgstr "漏えいパスワードの一覧の設定を保存できませんでした。"
+
+#: rolodex.py
+msgid "Choose another list…"
+msgstr "別の一覧を選択…"
+
+#: rolodex.py
+msgid "Choose the list…"
+msgstr "一覧を選択…"
+
+#: rolodex.py
+msgid "Stop using the list"
+msgstr "一覧の使用をやめる"
+
+#: rolodex.py
+msgid "How to get the list"
+msgstr "一覧の入手方法"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The list is free from Have I Been Pwned and takes tens of gigabytes.\n"
+"1. Install Microsoft's .NET SDK.\n"
+"2. Run {install_command}\n"
+"3. Run {download_command}\n"
+"4. Choose the file {filename} here."
+msgstr ""
+"一覧は Have I Been Pwned から無料で入手でき、数十ギガバイトの容量が必要で"
+"す。\n"
+"1. Microsoft の .NET SDK をインストールします。\n"
+"2. {install_command} を実行します\n"
+"3. {download_command} を実行します\n"
+"4. ここでファイル {filename} を選びます。"
 
 #: rolodex.py
 msgid "Passwords shown in the clear"
