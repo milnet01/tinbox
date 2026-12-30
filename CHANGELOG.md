@@ -9,6 +9,10 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ## [Unreleased]
 
+### Fixed
+
+- **The unlock window shows one title bar on Windows, not two.** (ROLO-0163)
+
 ## [2.5.0] - 2026-12-24
 
 **Theme:** Restoring backups works again, with tags, expiry dates, QR codes and encrypted exports

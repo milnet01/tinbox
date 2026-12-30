@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: ROLO=162 -->
+<!-- ants-roadmap-id-high-water: ROLO=163 -->
 
 # Rolodex Roadmap
 
@@ -1449,7 +1449,7 @@ Wanted work not yet promised to any release.
   Source: review-code-2026-12-24.
   Priority: 4 — small faults in rare setups.
 
-- 📋 [ROLO-0162] **Check that the mouse works in Tinbox on Windows.**
+- ✅ [ROLO-0162] **Check that the mouse works in Tinbox on Windows.**
   Measured 2026-12-24 on the Windows 10 test PC. A simulated click
   (SetCursorPos, then mouse_event) reaches Tinbox's window, by
   WindowFromPoint, but no button reacts, and GetForegroundWindow
@@ -1457,10 +1457,26 @@ Wanted work not yet promised to any release.
   works in Tinbox. 2.1.0, 2.3.0, 2.4.1 and the 2.5.0 code all do it.
   Not known: whether a real mouse does. One real click settles it. If
   it works, this is the test method and the item closes.
+  Resolved (2026-12-30): the mouse works. Measured on the Windows 10 test PC with 2.5.0
+  and a made-up vault. Both SendInput clicks (stepped movement, 90 ms press) and the
+  older SetCursorPos + mouse_event clicks worked: Create Vault, the show-password eye,
+  the close button, list entries, the menu and Add entry. The 2026-12-24 failure did not
+  recur and its cause was not found; no code changed.
   **Layman:** On the Windows test PC, simulated mouse clicks do nothing in Tinbox. Check whether a real mouse does the same.
   Kind: investigate.
   Source: session-2026-12-24.
   Priority: 1 — if a real mouse does the same, Tinbox is hard to use on that PC.
+
+- ✅ [ROLO-0163] **Show one title bar on the unlock window, not two.**
+  Seen on the Windows 10 test PC with 2.5.0. UnlockDialog put its header bar
+  inside the content, so GTK added its own title bar above it.
+  Built 2026-12-30. Test: tests/test_widgets.py,
+  test_ROLO0163_unlock_window_has_one_title_bar. Still to look at on
+  Windows with the next build.
+  **Layman:** On Windows the unlock window showed the title and its buttons twice. Now it shows them once.
+  Kind: fix.
+  Source: session-2026-12-30.
+  Priority: 4 — cosmetic.
 
 ## High priority
 

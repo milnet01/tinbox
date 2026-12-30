@@ -3973,13 +3973,9 @@ class UnlockDialog(Gtk.Window):
         self.set_default_size(380, -1)
         self.set_resizable(False)
 
-        # Header bar
-        header = Adw.HeaderBar()
-        header.set_show_end_title_buttons(True)
-
-        # Main layout
-        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        outer.append(header)
+        # The window's own title bar, not part of the content: GTK adds a second one above a
+        # header in the content where it draws the window frame itself, as on Windows (ROLO-0163).
+        self.set_titlebar(Adw.HeaderBar())
 
         clamp = Adw.Clamp(maximum_size=340)
         clamp.set_margin_top(24)
@@ -4061,8 +4057,7 @@ class UnlockDialog(Gtk.Window):
         vbox.append(self.recover_box)
 
         clamp.set_child(vbox)
-        outer.append(clamp)
-        self.set_child(outer)
+        self.set_child(clamp)
 
     def _on_key_pressed(self, controller, keyval, keycode, state):
         if (keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter)

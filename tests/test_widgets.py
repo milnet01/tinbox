@@ -157,6 +157,22 @@ def test_ROLO0059_unlock_dialog_keeps_the_password_after_a_failed_unlock(app, tm
     assert dlg.pw_entry.get_text() == PW
 
 
+def test_ROLO0163_unlock_window_has_one_title_bar(app, tmp_path):
+    """The header sat inside the content, so where GTK draws the window frame itself (Windows)
+    it added a second title bar above it."""
+    dlg = rolodex.UnlockDialog(app, str(tmp_path / "v.vault"), is_new=True)
+    assert isinstance(dlg.get_titlebar(), Adw.HeaderBar)
+
+    def headers(widget):
+        found = [widget] if isinstance(widget, Adw.HeaderBar) else []
+        child = widget.get_first_child()
+        while child:
+            found += headers(child)
+            child = child.get_next_sibling()
+        return found
+    assert headers(dlg.get_child()) == []
+
+
 # --- RestorePasswordDialog ----------------------------------------------------------------
 
 
