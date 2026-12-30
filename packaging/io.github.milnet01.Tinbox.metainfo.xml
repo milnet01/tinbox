@@ -72,6 +72,15 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="2.5.1" date="2026-12-30">
+      <description>
+        <p>Updates are checked more strictly, and one title bar on Windows.</p>
+        <ul>
+          <li>An update's signature now covers its version and file name, so an old Tinbox cannot be passed off as the newest one.</li>
+          <li>The unlock window shows one title bar on Windows, not two.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.5.0" date="2026-12-24">
       <description>
         <p>Restoring backups works again, with tags, expiry dates, QR codes and encrypted exports.</p>

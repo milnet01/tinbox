@@ -9,6 +9,10 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ## [Unreleased]
 
+## [2.5.1] - 2026-12-30
+
+**Theme:** Updates are checked more strictly, and one title bar on Windows
+
 ### Security
 
 - **An update's signature now covers its version and file name.** (ROLO-0037)
@@ -847,7 +851,8 @@ app reached this state, not a tagged release.)
 - Encrypted backup & restore, plaintext export, and master-password change.
 - Vault schema migration (v1 → v2) applied on load.
 
-[Unreleased]: https://github.com/milnet01/tinbox/compare/v2.5.0...HEAD
+[Unreleased]: https://github.com/milnet01/tinbox/compare/v2.5.1...HEAD
+[2.5.1]: https://github.com/milnet01/tinbox/releases/tag/v2.5.1
 [2.5.0]: https://github.com/milnet01/tinbox/releases/tag/v2.5.0
 [2.4.1]: https://github.com/milnet01/tinbox/releases/tag/v2.4.1
 [2.4.0]: https://github.com/milnet01/tinbox/releases/tag/v2.4.0
