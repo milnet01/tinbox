@@ -87,8 +87,13 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
 
 - **INV-15** The detail view shows name, fields (each with a type icon and a copy button, and
   a web address with a button that opens it, INV-22),
-  notes (only if present), Reveal/Edit/Delete actions, created/modified timestamps, and, when
-  the entry has earlier versions, a button that opens them (INV-21).
+  notes (only if present), Reveal/Edit/Attach/Delete actions, created/modified timestamps, and, when
+  the entry has earlier versions, a button that opens them (INV-21). It lists each attached file
+  with its size, a button that saves a copy, never over the open vault, and one that removes it;
+  each asks first (ROLO-0121; limits and stored name: `ROLO-0116-vault-v3-layout.md` § 4.7). Tests:
+  `test_ROLO0121_a_file_is_attached_saved_out_and_removed`,
+  `test_ROLO0121_a_file_that_is_too_large_or_damaged_is_reported`,
+  `test_ROLO0121_a_locked_window_attaches_and_removes_nothing`.
 - **INV-16** Copying a field puts its raw value on the clipboard and shows a "Copied <label>"
   toast, which also says when the clipboard clears if auto-clear is on; if no clipboard tool is available it shows "Clipboard not available".
 - **INV-17** Delete requires confirmation via an `Adw.AlertDialog`; on confirm the entry moves
@@ -151,8 +156,10 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
   `test_ROLO0132_every_window_shortcut_is_listed_with_its_own_keys`.
 - **INV-24** `duplicate_entry` adds a new entry holding a deep copy of the original's fields,
   notes, category, tags, expiry and attachments. It is named "{name} (copy)", gets its own
-  stamps, is not pinned and has no earlier versions (ROLO-0133). Test:
-  `test_ROLO0133_a_copy_is_a_new_entry_that_shares_nothing`.
+  stamps, is not pinned and has no earlier versions (ROLO-0133). When the copied attachments would
+  not fit the vault, no copy is made and the user is told (ROLO-0121). Tests:
+  `test_ROLO0133_a_copy_is_a_new_entry_that_shares_nothing`,
+  `test_ROLO0121_a_copy_that_would_not_fit_is_not_made`.
 - **INV-25** `LargeTypeDialog` shows one value a character at a time, each numbered, with a solid
   line under a digit and a dashed one under a symbol, so colour is never the only cue
   (ROLO-0128). It is offered for a value of 1 to `LARGE_TYPE_MAX` characters and for a live 2FA

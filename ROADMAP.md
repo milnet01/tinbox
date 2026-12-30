@@ -1006,9 +1006,11 @@ Wanted work not yet promised to any release.
   Source: user-request-2026-12-09 (password-manager feature survey).
   Blocked-by: ROLO-0116.
 
-- 📋 [ROLO-0121] **Attach files to an entry inside the encrypted vault.**
+- ✅ [ROLO-0121] **Attach files to an entry inside the encrypted vault.**
   Seen in KeePassXC, Bitwarden and Proton Pass. Needs a size cap, since
   every save re-encrypts the whole vault. Build step 4.
+  Built 2026-12-30 to docs/specs/ROLO-0116-vault-v3-layout.md § 4.7:
+  2 MiB per file, 10 MiB per vault, the bin included.
   **Layman:** Keep recovery-code files or scans with the login they belong to, encrypted.
   Kind: feature.
   Source: user-request-2026-12-09 (password-manager feature survey).

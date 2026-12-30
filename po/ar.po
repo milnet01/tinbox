@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 04:00+0200\n"
+"POT-Creation-Date: 2026-12-30 23:23+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -21,6 +21,14 @@ msgstr ""
 #: rolodex.py
 msgid "That file is too large to import (the limit is 10 MB)."
 msgstr "هذا الملف أكبر من أن يُستورد (الحد الأقصى 10 MB)."
+
+#: rolodex.py
+msgid ""
+"Pins, tags, expiry dates, earlier versions and attached files are not in the "
+"file."
+msgstr ""
+"التثبيت والوسوم وتواريخ الانتهاء والإصدارات السابقة والملفات المرفقة ليست في "
+"الملف."
 
 #: rolodex.py
 msgid ""
@@ -106,6 +114,10 @@ msgstr "جيدة"
 #: rolodex.py
 msgid "Strong"
 msgstr "قوية"
+
+#: rolodex.py
+msgid "This attached file is damaged."
+msgstr "هذا الملف المرفق تالف."
 
 #. Translators: the name given to a copy of an entry.
 #: rolodex.py
@@ -782,6 +794,10 @@ msgid "Edit"
 msgstr "تحرير"
 
 #: rolodex.py
+msgid "Attach file"
+msgstr "إرفاق ملف"
+
+#: rolodex.py
 #, python-brace-format
 msgid "Created: {date}"
 msgstr "أُنشئ: {date}"
@@ -801,6 +817,86 @@ msgstr[2] "{n} إصداران سابقان"
 msgstr[3] "{n} إصدارات سابقة"
 msgstr[4] "{n} إصدارًا سابقًا"
 msgstr[5] "{n} إصدار سابق"
+
+#: rolodex.py
+msgid "Attached files"
+msgstr "الملفات المرفقة"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Save a copy of {name}"
+msgstr "حفظ نسخة من {name}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Remove {name}"
+msgstr "إزالة {name}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "An attached file can be at most {limit}."
+msgstr "يمكن أن يبلغ حجم الملف المرفق {limit} كحد أقصى."
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"A vault holds at most {limit} of attached files, the recycle bin included. "
+"There is {free} left."
+msgstr ""
+"تتسع الخزنة لما لا يزيد على {limit} من الملفات المرفقة، بما فيها سلة "
+"المحذوفات. المتبقي {free}."
+
+#: rolodex.py
+msgid "The File Was Not Attached"
+msgstr "لم يُرفق الملف"
+
+#: rolodex.py
+msgid "File attached. The original is still where it was."
+msgstr "أُرفق الملف. لا يزال الأصل في مكانه."
+
+#: rolodex.py
+msgid "Save a copy?"
+msgstr "أتريد حفظ نسخة؟"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The copy of \"{name}\" will not be encrypted. Anyone who can open it can "
+"read it."
+msgstr "لن تكون نسخة «{name}» مشفرة. أي شخص يستطيع فتحها يستطيع قراءتها."
+
+#: rolodex.py
+msgid "Delete the file once you no longer need it."
+msgstr "احذف الملف عندما لا تعود بحاجة إليه."
+
+#: rolodex.py
+msgid "Save"
+msgstr "حفظ"
+
+#: rolodex.py
+msgid "Save a copy"
+msgstr "حفظ نسخة"
+
+#: rolodex.py
+msgid "The File Was Not Saved"
+msgstr "لم يُحفظ الملف"
+
+#: rolodex.py
+msgid "Copy saved. It is not encrypted."
+msgstr "حُفظت النسخة. وهي غير مشفرة."
+
+#: rolodex.py
+msgid "Remove the attached file?"
+msgstr "إزالة الملف المرفق؟"
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" will be removed from this entry. This cannot be undone."
+msgstr "سيُزال «{name}» من هذا المدخل. لا يمكن التراجع عن هذا."
+
+#: rolodex.py
+msgid "Remove"
+msgstr "إزالة"
 
 #: rolodex.py
 #, python-brace-format
@@ -901,7 +997,8 @@ msgid ""
 "The signature of the downloaded update did not match, so the update was "
 "discarded and nothing was installed. Your current version is untouched."
 msgstr ""
-"توقيع التحديث المنزَّل غير مطابق، لذا تم تجاهل التحديث ولم يُثبَّت شيء. إصدارك الحالي لم يُمس."
+"توقيع التحديث المنزَّل غير مطابق، لذا تم تجاهل التحديث ولم يُثبَّت شيء. إصدارك "
+"الحالي لم يُمس."
 
 #: rolodex.py
 msgid "Update failed"
@@ -940,6 +1037,10 @@ msgstr "تم تثبيت «{name}» في الأعلى"
 #, python-brace-format
 msgid "Unpinned \"{name}\""
 msgstr "أُلغي تثبيت «{name}»"
+
+#: rolodex.py
+msgid "The Entry Was Not Duplicated"
+msgstr "لم يُكرَّر المدخل"
 
 #: rolodex.py
 #, python-brace-format
@@ -1237,10 +1338,6 @@ msgid "This will export all entries in plaintext. Continue?"
 msgstr "سيُصدّر هذا كل المدخلات نصًا صريحًا. أتتابع؟"
 
 #: rolodex.py
-msgid "Delete the file once you no longer need it."
-msgstr "احذف الملف عندما لا تعود بحاجة إليه."
-
-#: rolodex.py
 msgid "Export"
 msgstr "تصدير"
 
@@ -1290,10 +1387,6 @@ msgid ""
 msgstr ""
 "سيُصدّر هذا كل المدخلات إلى ملف CSV غير مشفر. أي شخص يستطيع قراءة الملف يستطيع "
 "قراءة كل كلمات المرور. أتتابع؟"
-
-#: rolodex.py
-msgid "Pins, tags, expiry dates and earlier versions are not in the file."
-msgstr "التثبيت والوسوم وتواريخ الانتهاء والإصدارات السابقة ليست في الملف."
 
 #: rolodex.py
 msgid "Export as CSV"
@@ -1511,10 +1604,6 @@ msgstr "حساب مصرفي"
 #: rolodex.py
 msgid "ID document"
 msgstr "وثيقة هوية"
-
-#: rolodex.py
-msgid "Save"
-msgstr "حفظ"
 
 #: rolodex.py
 msgid "Name"
@@ -2286,6 +2375,10 @@ msgstr "تعذّر حفظ هذا الإعداد. سيبقى ساريًا حتى 
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "تعذّر حفظ هذا الإعداد. سيبقى ساريًا حتى يُغلق Tinbox."
+
+#, python-brace-format
+#~ msgid "\"{name}\" will be gone from this vault for good."
+#~ msgstr "سيُزال «{name}» من هذه الخزنة نهائيًا."
 
 #~ msgid "Show"
 #~ msgstr "عرض"

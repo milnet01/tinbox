@@ -326,3 +326,90 @@ def test_INV13_tags_are_searchable_and_listed_once():
     assert [e["name"] for _eid, e in rolodex.search_entries(vault, "zoo")] == ["Bank"]
     assert [e["name"] for _eid, e in rolodex.search_entries(vault, "", tag="work")] == ["Bank", "Mail"]
     assert [t.casefold() for t in rolodex.all_tags(vault)] == ["apple", "work", "zoo"]
+
+
+def _vault_with(*names):
+    vault = {"version": rolodex.VAULT_VERSION, "categories": [], "entries": {}, "trash": {}}
+    return vault, [rolodex.add_entry(vault, name, []) for name in names]
+
+
+def test_INV16_attachment_caps_count_the_bin():
+    mib = 1024 * 1024
+    vault, (live, binned) = _vault_with("Live", "Binned")
+    with pytest.raises(rolodex.AttachmentTooLargeError):
+        rolodex.add_attachment(vault, live, "big", b"x" * (2 * mib + 1))
+    for size in (2, 2, 2, 2, 1):
+        rolodex.add_attachment(vault, binned, "part", b"x" * (size * mib))
+    rolodex.trash_entries(vault, [binned])
+    before = copy.deepcopy(vault)
+    with pytest.raises(rolodex.AttachmentTooLargeError):
+        rolodex.add_attachment(vault, live, "over", b"x" * (mib + 1))
+    assert vault == before, "a refused file changes nothing"
+    rolodex.add_attachment(vault, live, "fits", b"x" * mib)
+    assert rolodex.attachments_total_bytes(vault) == 10 * mib
+
+
+def test_INV16_a_copy_of_an_entry_counts_towards_the_cap(monkeypatch):
+    monkeypatch.setattr(rolodex, "MAX_ATTACHMENTS_TOTAL_BYTES", 15)
+    vault, (eid,) = _vault_with("Mail")
+    rolodex.add_attachment(vault, eid, "codes", b"x" * 7)
+    rolodex.duplicate_entry(vault, eid)
+    before = copy.deepcopy(vault)
+    with pytest.raises(rolodex.AttachmentTooLargeError):
+        rolodex.duplicate_entry(vault, eid)
+    assert vault == before
+
+
+def test_INV17_attachments_round_trip_and_stay_out_of_history(tmp_path):
+    data = bytes(range(256)) * 5 + b"\xfb\xff\xfe"  # holds the characters url-safe base64 changes
+    vault, (eid,) = _vault_with("Mail")
+    aid = rolodex.add_attachment(vault, eid, "codes.bin", data)
+    rolodex.update_entry(vault, eid, notes="changed")
+    path = str(tmp_path / "v.vault")
+    rolodex.save_vault(vault, PW, b"\x01" * 16, path)
+    entry = rolodex.migrate_vault(rolodex.load_vault(PW, path)[0])["entries"][eid]
+    [attachment] = entry["attachments"]
+    assert attachment["id"] == aid and attachment["size"] == len(data)
+    assert rolodex.attachment_bytes(attachment) == data
+    assert "attachments" not in entry["history"][0]
+    for damage in ({"size": len(data) + 1}, {"data": "not base64!"}, {"data": None}):
+        with pytest.raises(ValueError):
+            rolodex.attachment_bytes({**attachment, **damage})
+    rolodex.remove_attachment(vault, eid, aid)
+    assert vault["entries"][eid]["attachments"] == []
+
+
+def test_INV18_attachment_names_carry_no_path():
+    vault, (eid,) = _vault_with("Mail")
+    for name in ("../../.bashrc", "/home/me/scan.pdf", "a\\b", "/", ""):
+        rolodex.add_attachment(vault, eid, name, b"x")
+    assert [a["name"] for a in vault["entries"][eid]["attachments"]] == [
+        ".bashrc", "scan.pdf", "ab", "attachment", "attachment"]
+
+
+def test_ROLO0121_a_file_name_that_is_not_utf8_can_be_shown():
+    """Linux allows such names. Python reads the odd byte as a lone surrogate, which GTK refuses,
+    so the entry could not be shown again."""
+    vault, (eid,) = _vault_with("Mail")
+    rolodex.add_attachment(vault, eid, os.fsdecode(b"/home/me/caf\xe9.txt"), b"x")
+    vault["entries"][eid]["attachments"][0]["name"].encode("utf-8")
+
+
+def test_ROLO0121_migrate_repairs_hand_edited_attachments():
+    """Two files without an id were both removed when the user removed one, and a size GTK
+    cannot format left the entry's page blank."""
+    vault = _v2_vault()
+    good = {"id": "g", "name": "codes.txt", "size": 1, "added": "", "data": "eA=="}
+    vault["entries"]["a"]["attachments"] = [
+        good, {**good, "name": "../../.bashrc"}, {"size": 2 ** 64}, {"size": "9", "name": None}]
+    before = copy.deepcopy(good)
+    rolodex.migrate_vault(vault)
+    fixed = vault["entries"]["a"]["attachments"]
+    assert fixed[0] == before, "a sound one is left alone"
+    assert len({a["id"] for a in fixed}) == 4
+    assert [a["name"] for a in fixed] == ["codes.txt", ".bashrc", "attachment", "attachment"]
+    assert [a["size"] for a in fixed] == [1, 1, 0, 0]
+    once = copy.deepcopy(vault)
+    assert rolodex.migrate_vault(vault) == once
+    rolodex.remove_attachment(vault, "a", fixed[2]["id"])
+    assert len(vault["entries"]["a"]["attachments"]) == 3

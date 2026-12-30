@@ -12,7 +12,8 @@ Cold-review history for this document is kept in `review-2026-09-02-security-sta
 ## Non-negotiables
 
 1. **Secrets never touch disk unencrypted — except where the user explicitly asks.** The only
-   plaintext-writing path is the *Export* feature, which is gated behind a confirmation dialog.
+   plaintext-writing paths are the *Export* feature and saving a copy of an attached file
+   (ROLO-0121), each gated behind a confirmation dialog.
    Do not add logging, temp files, crash dumps, or caches that contain field values or the
    master password. The `0600` temp that `write_private_file()` stages is not such a temp file —
    rule 2 requires it, and `os.replace` moves it into place within the same call.
@@ -69,7 +70,7 @@ Cold-review history for this document is kept in `review-2026-09-02-security-sta
 Before merging anything that touches crypto, file I/O, import/export, the clipboard,
 subprocesses, or the network and update code:
 
-- [ ] No new code path writes a secret to disk in plaintext (outside the gated export).
+- [ ] No new code path writes a secret to disk in plaintext (outside rule 1's two gated paths).
 - [ ] Every new or overwritten secret-bearing write routes through `write_private_file()` —
       `0600` from creation, `fsync` + `os.replace`. A trailing `chmod` does not satisfy this,
       because the file is readable until it runs. A signing key is the one exception:

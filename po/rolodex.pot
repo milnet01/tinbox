@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Tinbox 2.5.0\n"
+"Project-Id-Version: Tinbox 2.5.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 21:44+0200\n"
+"POT-Creation-Date: 2026-12-30 23:23+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,6 +20,12 @@ msgstr ""
 
 #: rolodex.py
 msgid "That file is too large to import (the limit is 10 MB)."
+msgstr ""
+
+#: rolodex.py
+msgid ""
+"Pins, tags, expiry dates, earlier versions and attached files are not in the "
+"file."
 msgstr ""
 
 #: rolodex.py
@@ -104,6 +110,10 @@ msgstr ""
 
 #: rolodex.py
 msgid "Strong"
+msgstr ""
+
+#: rolodex.py
+msgid "This attached file is damaged."
 msgstr ""
 
 #. Translators: the name given to a copy of an entry.
@@ -731,6 +741,10 @@ msgid "Edit"
 msgstr ""
 
 #: rolodex.py
+msgid "Attach file"
+msgstr ""
+
+#: rolodex.py
 #, python-brace-format
 msgid "Created: {date}"
 msgstr ""
@@ -746,6 +760,84 @@ msgid "{n} earlier version"
 msgid_plural "{n} earlier versions"
 msgstr[0] ""
 msgstr[1] ""
+
+#: rolodex.py
+msgid "Attached files"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Save a copy of {name}"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "Remove {name}"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "An attached file can be at most {limit}."
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"A vault holds at most {limit} of attached files, the recycle bin included. "
+"There is {free} left."
+msgstr ""
+
+#: rolodex.py
+msgid "The File Was Not Attached"
+msgstr ""
+
+#: rolodex.py
+msgid "File attached. The original is still where it was."
+msgstr ""
+
+#: rolodex.py
+msgid "Save a copy?"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The copy of \"{name}\" will not be encrypted. Anyone who can open it can "
+"read it."
+msgstr ""
+
+#: rolodex.py
+msgid "Delete the file once you no longer need it."
+msgstr ""
+
+#: rolodex.py
+msgid "Save"
+msgstr ""
+
+#: rolodex.py
+msgid "Save a copy"
+msgstr ""
+
+#: rolodex.py
+msgid "The File Was Not Saved"
+msgstr ""
+
+#: rolodex.py
+msgid "Copy saved. It is not encrypted."
+msgstr ""
+
+#: rolodex.py
+msgid "Remove the attached file?"
+msgstr ""
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" will be removed from this entry. This cannot be undone."
+msgstr ""
+
+#: rolodex.py
+msgid "Remove"
+msgstr ""
 
 #: rolodex.py
 #, python-brace-format
@@ -879,6 +971,10 @@ msgstr ""
 #: rolodex.py
 #, python-brace-format
 msgid "Unpinned \"{name}\""
+msgstr ""
+
+#: rolodex.py
+msgid "The Entry Was Not Duplicated"
 msgstr ""
 
 #: rolodex.py
@@ -1131,10 +1227,6 @@ msgid "This will export all entries in plaintext. Continue?"
 msgstr ""
 
 #: rolodex.py
-msgid "Delete the file once you no longer need it."
-msgstr ""
-
-#: rolodex.py
 msgid "Export"
 msgstr ""
 
@@ -1178,10 +1270,6 @@ msgstr ""
 msgid ""
 "This will export all entries to an unencrypted CSV file. Anyone who can read "
 "the file can read every password. Continue?"
-msgstr ""
-
-#: rolodex.py
-msgid "Pins, tags, expiry dates and earlier versions are not in the file."
 msgstr ""
 
 #: rolodex.py
@@ -1393,10 +1481,6 @@ msgstr ""
 
 #: rolodex.py
 msgid "ID document"
-msgstr ""
-
-#: rolodex.py
-msgid "Save"
 msgstr ""
 
 #: rolodex.py

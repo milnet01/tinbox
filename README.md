@@ -23,6 +23,8 @@ your machine. It runs on Linux, Windows, and macOS.
   several entries to move or delete them together.
 - **Tags.** Give an entry several tags, such as Work and Banking, and list everything with one
   of them.
+- **Attached files.** Keep recovery codes or a scan with the login they belong to, encrypted like
+  everything else. A file can be up to 2 MiB, and a vault holds 10 MiB of them.
 - **Find anything fast.** Search as you type across names, fields, tags and notes.
 - **Secrets stay hidden.** Passwords and keys are masked behind dots and reveal only when you
   ask. Tinbox recognises sensitive-looking fields on its own.
@@ -57,7 +59,8 @@ your machine. It runs on Linux, Windows, and macOS.
   KeePassXC, Chrome, Edge, Brave, Firefox or 1Password exported — with a preview and a
   skip-duplicates step.
 - **Backup & restore**, plus a plain-text or CSV export if you ever want to move your data
-  elsewhere. Tinbox reads its own CSV export back with nothing lost.
+  elsewhere. Tinbox reads its own CSV export back. Pins, tags, expiry dates, earlier versions and
+  attached files are not in either export.
 - **Automatic backups.** Each time you unlock and make a change, Tinbox first copies your
   vault into an `auto-backups` folder beside it, keeping the five newest. Each copy opens with
   the master password the vault had when it was copied.

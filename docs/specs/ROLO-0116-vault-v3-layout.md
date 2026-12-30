@@ -122,7 +122,9 @@ Each kept version gets the entry's own backfill of `name`, `notes` and `fields`
 (`_fill_text_and_fields`), and a missing `modified` becomes `""`, so restoring a hand-edited
 version cannot break the editor.
 A string `expires` is left as stored; `entry_expiry` (§ 4.6) decides what it means.
-Migration does not decode attachments.
+Each attachment gets a new `id` where its own is missing or repeated within the entry, its
+`name` goes through § 4.7's cleaning, and a `size` that is not an int from 0 to 2^63 - 1
+becomes 0. Migration does not decode attachments.
 
 ### 4.4 Recycle bin (ROLO-0117)
 
@@ -189,7 +191,10 @@ def attachments_total_bytes(vault) -> int    # sum of "size" over entries and tr
 ```
 
 `add_attachment` checks both caps before it changes anything. It stores
-`os.path.basename` of `name` with `/` and `\\` removed, `""` becoming `"attachment"`.
+`os.path.basename` of `name` with `/` and `\\` removed, `""` becoming `"attachment"`
+and each character UTF-8 cannot hold becoming `?`. Attaching and removing update `modified`.
+`duplicate_entry` raises the same error when the copied attachments would not fit.
+The error's `free` is the room left in bytes, or `None` for the per-file cap; the window words it.
 `attachment_bytes` decodes `data` and raises `ValueError` when the decoded length is not
 `size`. Writing an attachment to disk goes through `write_private_file`, to a path the user
 picks in a save dialog; the stored name is only the suggested filename.

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 04:00+0200\n"
+"POT-Creation-Date: 2026-12-30 23:23+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -21,6 +21,14 @@ msgstr ""
 #: rolodex.py
 msgid "That file is too large to import (the limit is 10 MB)."
 msgstr "Diese Datei ist zu groß für den Import (die Grenze liegt bei 10 MB)."
+
+#: rolodex.py
+msgid ""
+"Pins, tags, expiry dates, earlier versions and attached files are not in the "
+"file."
+msgstr ""
+"Angeheftete Einträge, Tags, Ablaufdaten, frühere Versionen und angehängte "
+"Dateien sind nicht in der Datei."
 
 #: rolodex.py
 msgid ""
@@ -111,6 +119,10 @@ msgstr "Gut"
 #: rolodex.py
 msgid "Strong"
 msgstr "Stark"
+
+#: rolodex.py
+msgid "This attached file is damaged."
+msgstr "Diese angehängte Datei ist beschädigt."
 
 #. Translators: the name given to a copy of an entry.
 #: rolodex.py
@@ -345,7 +357,9 @@ msgstr "Aktualisierung konnte nicht installiert werden: {error}"
 
 #: rolodex.py
 msgid "Scan this with an authenticator app to get the same codes there."
-msgstr "Scannen Sie dies mit einer Authenticator-App, um dort dieselben Codes zu erhalten."
+msgstr ""
+"Scannen Sie dies mit einer Authenticator-App, um dort dieselben Codes zu "
+"erhalten."
 
 #: rolodex.py
 #, python-brace-format
@@ -769,6 +783,10 @@ msgid "Edit"
 msgstr "Bearbeiten"
 
 #: rolodex.py
+msgid "Attach file"
+msgstr "Datei anhängen"
+
+#: rolodex.py
 #, python-brace-format
 msgid "Created: {date}"
 msgstr "Erstellt: {date}"
@@ -784,6 +802,86 @@ msgid "{n} earlier version"
 msgid_plural "{n} earlier versions"
 msgstr[0] "{n} frühere Version"
 msgstr[1] "{n} frühere Versionen"
+
+#: rolodex.py
+msgid "Attached files"
+msgstr "Angehängte Dateien"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Save a copy of {name}"
+msgstr "Kopie von {name} speichern"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Remove {name}"
+msgstr "{name} entfernen"
+
+#: rolodex.py
+#, python-brace-format
+msgid "An attached file can be at most {limit}."
+msgstr "Eine angehängte Datei darf höchstens {limit} groß sein."
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"A vault holds at most {limit} of attached files, the recycle bin included. "
+"There is {free} left."
+msgstr ""
+"Ein Tresor fasst höchstens {limit} an angehängten Dateien, den Papierkorb "
+"eingeschlossen. Es sind noch {free} frei."
+
+#: rolodex.py
+msgid "The File Was Not Attached"
+msgstr "Die Datei wurde nicht angehängt"
+
+#: rolodex.py
+msgid "File attached. The original is still where it was."
+msgstr "Datei angehängt. Das Original liegt noch an seinem Ort."
+
+#: rolodex.py
+msgid "Save a copy?"
+msgstr "Kopie speichern?"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The copy of \"{name}\" will not be encrypted. Anyone who can open it can "
+"read it."
+msgstr "Die Kopie von „{name}“ wird nicht verschlüsselt. Wer sie öffnen kann, kann sie lesen."
+
+#: rolodex.py
+msgid "Delete the file once you no longer need it."
+msgstr "Löschen Sie die Datei, sobald Sie sie nicht mehr brauchen."
+
+#: rolodex.py
+msgid "Save"
+msgstr "Speichern"
+
+#: rolodex.py
+msgid "Save a copy"
+msgstr "Kopie speichern"
+
+#: rolodex.py
+msgid "The File Was Not Saved"
+msgstr "Die Datei wurde nicht gespeichert"
+
+#: rolodex.py
+msgid "Copy saved. It is not encrypted."
+msgstr "Kopie gespeichert. Sie ist nicht verschlüsselt."
+
+#: rolodex.py
+msgid "Remove the attached file?"
+msgstr "Angehängte Datei entfernen?"
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" will be removed from this entry. This cannot be undone."
+msgstr "„{name}“ wird aus diesem Eintrag entfernt. Dies kann nicht rückgängig gemacht werden."
+
+#: rolodex.py
+msgid "Remove"
+msgstr "Entfernen"
 
 #: rolodex.py
 #, python-brace-format
@@ -888,7 +986,9 @@ msgid ""
 "The signature of the downloaded update did not match, so the update was "
 "discarded and nothing was installed. Your current version is untouched."
 msgstr ""
-"Die Signatur der heruntergeladenen Aktualisierung stimmte nicht. Die Aktualisierung wurde daher verworfen und nichts wurde installiert. Ihre aktuelle Version bleibt unverändert."
+"Die Signatur der heruntergeladenen Aktualisierung stimmte nicht. Die "
+"Aktualisierung wurde daher verworfen und nichts wurde installiert. Ihre "
+"aktuelle Version bleibt unverändert."
 
 #: rolodex.py
 msgid "Update failed"
@@ -927,6 +1027,10 @@ msgstr "„{name}“ oben angeheftet"
 #, python-brace-format
 msgid "Unpinned \"{name}\""
 msgstr "„{name}“ gelöst"
+
+#: rolodex.py
+msgid "The Entry Was Not Duplicated"
+msgstr "Der Eintrag wurde nicht dupliziert"
 
 #: rolodex.py
 #, python-brace-format
@@ -1188,10 +1292,6 @@ msgid "This will export all entries in plaintext. Continue?"
 msgstr "Dadurch werden alle Einträge im Klartext exportiert. Fortfahren?"
 
 #: rolodex.py
-msgid "Delete the file once you no longer need it."
-msgstr "Löschen Sie die Datei, sobald Sie sie nicht mehr brauchen."
-
-#: rolodex.py
 msgid "Export"
 msgstr "Exportieren"
 
@@ -1243,12 +1343,6 @@ msgid ""
 msgstr ""
 "Dadurch werden alle Einträge in eine unverschlüsselte CSV-Datei exportiert. "
 "Wer die Datei lesen kann, kann jedes Passwort lesen. Fortfahren?"
-
-#: rolodex.py
-msgid "Pins, tags, expiry dates and earlier versions are not in the file."
-msgstr ""
-"Angeheftete Einträge, Tags, Ablaufdaten und frühere Versionen sind nicht in "
-"der Datei."
 
 #: rolodex.py
 msgid "Export as CSV"
@@ -1466,10 +1560,6 @@ msgstr "Bankkonto"
 #: rolodex.py
 msgid "ID document"
 msgstr "Ausweisdokument"
-
-#: rolodex.py
-msgid "Save"
-msgstr "Speichern"
 
 #: rolodex.py
 msgid "Name"
@@ -2209,6 +2299,10 @@ msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr ""
 "Diese Einstellung konnte nicht gespeichert werden. Sie gilt, bis Tinbox "
 "beendet wird."
+
+#, python-brace-format
+#~ msgid "\"{name}\" will be gone from this vault for good."
+#~ msgstr "„{name}“ wird endgültig aus diesem Tresor entfernt."
 
 #~ msgid "Show"
 #~ msgstr "Anzeigen"

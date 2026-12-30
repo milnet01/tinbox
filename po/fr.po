@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 04:00+0200\n"
+"POT-Creation-Date: 2026-12-30 23:23+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -22,6 +22,14 @@ msgstr ""
 msgid "That file is too large to import (the limit is 10 MB)."
 msgstr ""
 "Ce fichier est trop volumineux pour être importé (la limite est de 10 Mo)."
+
+#: rolodex.py
+msgid ""
+"Pins, tags, expiry dates, earlier versions and attached files are not in the "
+"file."
+msgstr ""
+"Les épingles, les étiquettes, les dates d’expiration, les versions "
+"précédentes et les fichiers joints ne sont pas dans le fichier."
 
 #: rolodex.py
 msgid ""
@@ -110,6 +118,10 @@ msgstr "Bon"
 #: rolodex.py
 msgid "Strong"
 msgstr "Fort"
+
+#: rolodex.py
+msgid "This attached file is damaged."
+msgstr "Ce fichier joint est endommagé."
 
 #. Translators: the name given to a copy of an entry.
 #: rolodex.py
@@ -342,12 +354,15 @@ msgstr "impossible d’installer la mise à jour : {error}"
 
 #: rolodex.py
 msgid "Scan this with an authenticator app to get the same codes there."
-msgstr "Scannez ceci avec une application d’authentification pour y obtenir les mêmes codes."
+msgstr ""
+"Scannez ceci avec une application d’authentification pour y obtenir les "
+"mêmes codes."
 
 #: rolodex.py
 #, python-brace-format
 msgid "Scan this with a phone to join the Wi-Fi network “{name}”."
-msgstr "Scannez ceci avec un téléphone pour rejoindre le réseau Wi-Fi « {name} »."
+msgstr ""
+"Scannez ceci avec un téléphone pour rejoindre le réseau Wi-Fi « {name} »."
 
 #: rolodex.py
 msgid "Scan this with a phone to get the text there."
@@ -765,6 +780,10 @@ msgid "Edit"
 msgstr "Modifier"
 
 #: rolodex.py
+msgid "Attach file"
+msgstr "Joindre un fichier"
+
+#: rolodex.py
 #, python-brace-format
 msgid "Created: {date}"
 msgstr "Créée le : {date}"
@@ -780,6 +799,86 @@ msgid "{n} earlier version"
 msgid_plural "{n} earlier versions"
 msgstr[0] "{n} version antérieure"
 msgstr[1] "{n} versions antérieures"
+
+#: rolodex.py
+msgid "Attached files"
+msgstr "Fichiers joints"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Save a copy of {name}"
+msgstr "Enregistrer une copie de {name}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Remove {name}"
+msgstr "Retirer {name}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "An attached file can be at most {limit}."
+msgstr "Un fichier joint peut faire au plus {limit}."
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"A vault holds at most {limit} of attached files, the recycle bin included. "
+"There is {free} left."
+msgstr ""
+"Un coffre contient au plus {limit} de fichiers joints, corbeille comprise. "
+"Il reste {free}."
+
+#: rolodex.py
+msgid "The File Was Not Attached"
+msgstr "Le fichier n’a pas été joint"
+
+#: rolodex.py
+msgid "File attached. The original is still where it was."
+msgstr "Fichier joint. L’original est toujours à sa place."
+
+#: rolodex.py
+msgid "Save a copy?"
+msgstr "Enregistrer une copie ?"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The copy of \"{name}\" will not be encrypted. Anyone who can open it can "
+"read it."
+msgstr "La copie de « {name} » ne sera pas chiffrée. Quiconque peut l’ouvrir peut la lire."
+
+#: rolodex.py
+msgid "Delete the file once you no longer need it."
+msgstr "Supprimez le fichier dès que vous n’en avez plus besoin."
+
+#: rolodex.py
+msgid "Save"
+msgstr "Enregistrer"
+
+#: rolodex.py
+msgid "Save a copy"
+msgstr "Enregistrer une copie"
+
+#: rolodex.py
+msgid "The File Was Not Saved"
+msgstr "Le fichier n’a pas été enregistré"
+
+#: rolodex.py
+msgid "Copy saved. It is not encrypted."
+msgstr "Copie enregistrée. Elle n’est pas chiffrée."
+
+#: rolodex.py
+msgid "Remove the attached file?"
+msgstr "Retirer le fichier joint ?"
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" will be removed from this entry. This cannot be undone."
+msgstr "« {name} » sera retiré de cette entrée. Cette action est irréversible."
+
+#: rolodex.py
+msgid "Remove"
+msgstr "Retirer"
 
 #: rolodex.py
 #, python-brace-format
@@ -883,7 +982,9 @@ msgid ""
 "The signature of the downloaded update did not match, so the update was "
 "discarded and nothing was installed. Your current version is untouched."
 msgstr ""
-"La signature de la mise à jour téléchargée ne correspondait pas ; la mise à jour a donc été supprimée et rien n’a été installé. Votre version actuelle est intacte."
+"La signature de la mise à jour téléchargée ne correspondait pas ; la mise à "
+"jour a donc été supprimée et rien n’a été installé. Votre version actuelle "
+"est intacte."
 
 #: rolodex.py
 msgid "Update failed"
@@ -922,6 +1023,10 @@ msgstr "« {name} » épinglée en haut"
 #, python-brace-format
 msgid "Unpinned \"{name}\""
 msgstr "« {name} » désépinglée"
+
+#: rolodex.py
+msgid "The Entry Was Not Duplicated"
+msgstr "L’entrée n’a pas été dupliquée"
 
 #: rolodex.py
 #, python-brace-format
@@ -1184,10 +1289,6 @@ msgid "This will export all entries in plaintext. Continue?"
 msgstr "Toutes les entrées seront exportées en texte clair. Continuer ?"
 
 #: rolodex.py
-msgid "Delete the file once you no longer need it."
-msgstr "Supprimez le fichier dès que vous n’en avez plus besoin."
-
-#: rolodex.py
 msgid "Export"
 msgstr "Exporter"
 
@@ -1240,12 +1341,6 @@ msgid ""
 msgstr ""
 "Toutes les entrées seront exportées dans un fichier CSV non chiffré. "
 "Quiconque peut lire le fichier peut lire tous les mots de passe. Continuer ?"
-
-#: rolodex.py
-msgid "Pins, tags, expiry dates and earlier versions are not in the file."
-msgstr ""
-"Les épingles, les étiquettes, les dates d’expiration et les versions "
-"précédentes ne sont pas dans le fichier."
 
 #: rolodex.py
 msgid "Export as CSV"
@@ -1462,10 +1557,6 @@ msgstr "Compte bancaire"
 #: rolodex.py
 msgid "ID document"
 msgstr "Pièce d’identité"
-
-#: rolodex.py
-msgid "Save"
-msgstr "Enregistrer"
 
 #: rolodex.py
 msgid "Name"
@@ -2205,6 +2296,10 @@ msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr ""
 "Impossible d’enregistrer ce paramètre. Il s’applique jusqu’à la fermeture de "
 "Tinbox."
+
+#, python-brace-format
+#~ msgid "\"{name}\" will be gone from this vault for good."
+#~ msgstr "« {name} » sera retiré définitivement de ce coffre."
 
 #~ msgid "Show"
 #~ msgstr "Afficher"

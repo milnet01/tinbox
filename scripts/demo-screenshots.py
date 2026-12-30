@@ -8,7 +8,8 @@ temporary directory that is removed on exit. Run it under a private display, e.g
         python3 scripts/demo-screenshots.py detail
 
 Scenes: detail (an entry with a live 2FA code), health, health-checks (the same report, scrolled
-to its end), edit, history, bin, qr (a 2FA seed as a QR code, ROLO-0138), unlock, preferences, and narrow and narrow-detail, the list and
+to its end), edit, history, bin, qr (a 2FA seed as a QR code, ROLO-0138), attached (an entry with attached files,
+ROLO-0121), unlock, preferences, and narrow and narrow-detail, the list and
 the entry page of a phone-width window (ROLO-0024), and select and narrow-select, every entry
 selected with the bulk bar showing (ROLO-0025).
 Optional second and third arguments pick the theme and the accent (ROLO-0015), e.g.
@@ -16,7 +17,7 @@ Optional second and third arguments pick the theme and the accent (ROLO-0015), e
 
 `demoreel shot` takes the picture as soon as the main window draws, which is before any scene
 that opens something on a timer has opened it. For those (health, health-checks, edit, history,
-bin, qr, preferences, narrow-detail, select, narrow-select) add `-a 'wait 6'`: at two seconds the
+bin, qr, attached, preferences, narrow-detail, select, narrow-select) add `-a 'wait 6'`: at two seconds the
 edit dialog was still fading in. The narrow scenes also need a narrow display, `-s 400x800`.
 """
 import os
@@ -161,6 +162,10 @@ def main():
                     dialog.present(win)
                     dialog.qr_button.emit("clicked")
                 GLib.timeout_add(500, open_qr)
+            elif scene == "attached":
+                rolodex.add_attachment(vault, first, "recovery-codes.txt", b"x" * 412)
+                rolodex.add_attachment(vault, first, "passport-scan.pdf", b"x" * 734_003)
+                win._show_detail(first)
             elif scene == "preferences":
                 GLib.timeout_add(500, lambda: win._on_preferences())
 

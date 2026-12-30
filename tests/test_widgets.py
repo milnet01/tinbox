@@ -3537,3 +3537,128 @@ def test_ROLO0159_a_line_wraps_where_it_must(app, mirrored):
     spots = [part.compute_bounds(line)[1].origin for part in parts]
     assert [(s.x, s.y) for s in spots] == (
         [(70, 0), (0, 0), (110, 30)] if mirrored else [(0, 0), (110, 0), (0, 30)])
+
+
+# --- Attached files (ROLO-0121) ------------------------------------------------------------
+
+
+class _Chosen:
+    """A file window the user answered with *path*."""
+
+    def __init__(self, path):
+        self.path = str(path)
+
+    def open_finish(self, _result):
+        return Gio.File.new_for_path(self.path)
+
+    save_finish = open_finish
+
+
+def _window_with_a_file(app, tmp_path, monkeypatch, data=b"code-1 code-2"):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    eid = next(i for i, e in win.vault["entries"].items() if e["name"] == "Steam")
+    source = tmp_path / "R&D codes.txt"
+    source.write_bytes(data)
+    win._on_attach_file_chosen(_Chosen(source), None, eid)
+    return win, eid
+
+
+def _button(root, tooltip):
+    from gi.repository import Gtk
+    return next(w for w in _walk(root) if isinstance(w, Gtk.Button) and w.get_tooltip_text() == tooltip)
+
+
+def test_ROLO0121_a_file_is_attached_saved_out_and_removed(app, tmp_path, monkeypatch):
+    win, eid = _window_with_a_file(app, tmp_path, monkeypatch)
+    assert "R&D codes.txt" in _texts(win.detail_box)
+    on_disk = rolodex.load_vault_with_key(PW, win.vault_path)[0]["entries"][eid]
+    assert rolodex.attachment_bytes(on_disk["attachments"][0]) == b"code-1 code-2"
+
+    picks = []
+    monkeypatch.setattr(win, "_pick_file", lambda _show, on_chosen, *data: picks.append((on_chosen, data)))
+    _button(win.detail_box, "Save a copy of R&D codes.txt").emit("clicked")
+    assert picks == [], "it is asked first: the copy is plain text"
+    attachment = win.vault["entries"][eid]["attachments"][0]
+    ids = (eid, attachment["id"])
+    win._on_save_attachment_response(None, "cancel", attachment["name"], *ids)
+    assert picks == []
+    win._on_save_attachment_response(None, "save", attachment["name"], *ids)
+    [(on_chosen, data)] = picks
+    assert data == ids, "an open file window must not keep the file itself past a lock"
+    out = tmp_path / "out.txt"
+    on_chosen(_Chosen(out), None, *data)
+    assert out.read_bytes() == b"code-1 code-2"
+    if os.name == "posix":
+        assert out.stat().st_mode & 0o777 == 0o600
+
+    # The open vault is never a target: the file would replace it.
+    before = open(win.vault_path, "rb").read()
+    monkeypatch.setattr(win, "_show_message", lambda *_a: None)
+    on_chosen(_Chosen(win.vault_path), None, *data)
+    assert open(win.vault_path, "rb").read() == before
+
+    win._on_remove_attachment_response(None, "cancel", *ids)
+    assert win.vault["entries"][eid]["attachments"] == [attachment]
+    win._on_remove_attachment_response(None, "remove", *ids)
+    assert "R&D codes.txt" not in _texts(win.detail_box)
+    assert rolodex.load_vault_with_key(PW, win.vault_path)[0]["entries"][eid]["attachments"] == []
+
+
+def test_ROLO0121_a_file_that_is_too_large_or_damaged_is_reported(app, tmp_path, monkeypatch):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    eid = next(iter(win.vault["entries"]))
+    said, why = [], []
+    monkeypatch.setattr(win, "_show_message", lambda title, body: (said.append(title), why.append(body)))
+    big = tmp_path / "big"
+    big.write_bytes(b"x" * (rolodex.MAX_ATTACHMENT_BYTES + 1))
+    for path in (big, tmp_path / "missing"):
+        win._on_attach_file_chosen(_Chosen(path), None, eid)
+    assert said == ["The File Was Not Attached"] * 2
+    assert "MiB" in why[0] and "missing" in why[1]
+    assert win.vault["entries"][eid]["attachments"] == []
+    win.vault["entries"][eid]["attachments"] = [{"id": "1", "name": "x", "size": 9, "data": "eA=="}]
+    out = tmp_path / "out"
+    win._on_attachment_path_chosen(_Chosen(out), None, eid, "1")
+    assert said[2:] == ["The File Was Not Saved"] and not out.exists()
+
+
+def test_ROLO0121_a_copy_that_would_not_fit_is_not_made(app, tmp_path, monkeypatch):
+    win, eid = _window_with_a_file(app, tmp_path, monkeypatch)
+    monkeypatch.setattr(rolodex, "MAX_ATTACHMENTS_TOTAL_BYTES", 20)
+    said = []
+    monkeypatch.setattr(win, "_show_message", lambda title, *_a: said.append(title))
+    before = len(win.vault["entries"])
+    win._duplicate(eid)
+    assert len(said) == 1 and len(win.vault["entries"]) == before
+
+
+def test_ROLO0121_a_locked_window_attaches_and_removes_nothing(app, tmp_path, monkeypatch):
+    win, eid = _window_with_a_file(app, tmp_path, monkeypatch)
+    ids = (eid, win.vault["entries"][eid]["attachments"][0]["id"])
+    win.vault = None  # what the idle lock leaves while a file window is open
+    win._on_attach_file_chosen(_Chosen(tmp_path / "R&D codes.txt"), None, eid)
+    win._on_remove_attachment_response(None, "remove", *ids)
+    out = tmp_path / "out"
+    win._on_attachment_path_chosen(_Chosen(out), None, *ids)
+    assert not out.exists()
+
+
+def test_ROLO0121_saving_a_copy_asks_for_the_password_where_wanted(app, tmp_path, monkeypatch):
+    win, eid = _window_with_a_file(app, tmp_path, monkeypatch)
+    asked, questions = [], []
+    monkeypatch.setattr(rolodex.AskAgainDialog, "present", lambda self, _win: asked.append(self))
+    monkeypatch.setattr(win, "_confirm_destructive", lambda *a: questions.append(a))
+    win.ask_again = True
+    win._password_typed_at = -10_000.0
+    _button(win.detail_box, "Save a copy of R&D codes.txt").emit("clicked")
+    assert len(asked) == 1 and questions == []
+
+
+@pytest.mark.parametrize("export", ["_on_export", "_on_export_csv"])
+def test_ROLO0121_a_plain_export_says_attached_files_are_not_in_it(app, tmp_path, monkeypatch,
+                                                                   export):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    bodies = []
+    monkeypatch.setattr(win, "_confirm_destructive", lambda _h, body, *_a: bodies.append(body))
+    getattr(win, export)()
+    assert "attached files are not in the file" in bodies[0]

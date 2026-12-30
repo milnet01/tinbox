@@ -9,6 +9,14 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ## [Unreleased]
 
+### Added
+
+- **Attach files to an entry.** (ROLO-0121)
+  Keep recovery codes or a scan with the login they belong to, encrypted like everything else.
+  Choose *Attach file* on the entry. A file can be up to 2 MiB, and a vault holds 10 MiB of them,
+  the recycle bin included. Exports with their own password hold them; plain-text and CSV exports
+  do not, and now say so.
+
 ### Removed
 
 - **Downloads no longer come under their old rolodex-* names.** (ROLO-0110)

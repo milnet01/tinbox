@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 04:00+0200\n"
+"POT-Creation-Date: 2026-12-30 23:23+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -21,6 +21,14 @@ msgstr ""
 msgid "That file is too large to import (the limit is 10 MB)."
 msgstr ""
 "このファイルは大きすぎるためインポートできません（上限は 10 MB です）。"
+
+#: rolodex.py
+msgid ""
+"Pins, tags, expiry dates, earlier versions and attached files are not in the "
+"file."
+msgstr ""
+"ピン留め、タグ、有効期限、以前のバージョン、添付ファイルはファイルに含まれま"
+"せん。"
 
 #: rolodex.py
 msgid ""
@@ -111,6 +119,10 @@ msgstr "良い"
 #: rolodex.py
 msgid "Strong"
 msgstr "強い"
+
+#: rolodex.py
+msgid "This attached file is damaged."
+msgstr "この添付ファイルは破損しています。"
 
 #. Translators: the name given to a copy of an entry.
 #: rolodex.py
@@ -340,12 +352,15 @@ msgstr "アップデートをインストールできませんでした: {error}
 
 #: rolodex.py
 msgid "Scan this with an authenticator app to get the same codes there."
-msgstr "認証アプリでこれをスキャンすると、同じコードが表示されるようになります。"
+msgstr ""
+"認証アプリでこれをスキャンすると、同じコードが表示されるようになります。"
 
 #: rolodex.py
 #, python-brace-format
 msgid "Scan this with a phone to join the Wi-Fi network “{name}”."
-msgstr "スマートフォンでこれをスキャンすると、Wi-Fi ネットワーク「{name}」に接続します。"
+msgstr ""
+"スマートフォンでこれをスキャンすると、Wi-Fi ネットワーク「{name}」に接続しま"
+"す。"
 
 #: rolodex.py
 msgid "Scan this with a phone to get the text there."
@@ -755,6 +770,10 @@ msgid "Edit"
 msgstr "編集"
 
 #: rolodex.py
+msgid "Attach file"
+msgstr "ファイルを添付"
+
+#: rolodex.py
 #, python-brace-format
 msgid "Created: {date}"
 msgstr "作成日時: {date}"
@@ -769,6 +788,86 @@ msgstr "変更日時: {date}"
 msgid "{n} earlier version"
 msgid_plural "{n} earlier versions"
 msgstr[0] "以前のバージョン {n} 件"
+
+#: rolodex.py
+msgid "Attached files"
+msgstr "添付ファイル"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Save a copy of {name}"
+msgstr "{name} のコピーを保存"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Remove {name}"
+msgstr "{name} を削除"
+
+#: rolodex.py
+#, python-brace-format
+msgid "An attached file can be at most {limit}."
+msgstr "添付ファイルの上限は {limit} です。"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"A vault holds at most {limit} of attached files, the recycle bin included. "
+"There is {free} left."
+msgstr ""
+"保管庫に添付できるファイルは、ごみ箱の分も含めて合計 {limit} までです。残り"
+"は {free} です。"
+
+#: rolodex.py
+msgid "The File Was Not Attached"
+msgstr "ファイルは添付されませんでした"
+
+#: rolodex.py
+msgid "File attached. The original is still where it was."
+msgstr "ファイルを添付しました。元のファイルはそのまま残っています。"
+
+#: rolodex.py
+msgid "Save a copy?"
+msgstr "コピーを保存しますか？"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The copy of \"{name}\" will not be encrypted. Anyone who can open it can "
+"read it."
+msgstr "「{name}」のコピーは暗号化されません。開ける人は誰でも内容を読むことができます。"
+
+#: rolodex.py
+msgid "Delete the file once you no longer need it."
+msgstr "不要になったらファイルを削除してください。"
+
+#: rolodex.py
+msgid "Save"
+msgstr "保存"
+
+#: rolodex.py
+msgid "Save a copy"
+msgstr "コピーを保存"
+
+#: rolodex.py
+msgid "The File Was Not Saved"
+msgstr "ファイルは保存されませんでした"
+
+#: rolodex.py
+msgid "Copy saved. It is not encrypted."
+msgstr "コピーを保存しました。暗号化されていません。"
+
+#: rolodex.py
+msgid "Remove the attached file?"
+msgstr "添付ファイルを削除しますか？"
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" will be removed from this entry. This cannot be undone."
+msgstr "「{name}」をこのエントリーから削除します。この操作は元に戻せません。"
+
+#: rolodex.py
+msgid "Remove"
+msgstr "削除"
 
 #: rolodex.py
 #, python-brace-format
@@ -870,7 +969,8 @@ msgid ""
 "The signature of the downloaded update did not match, so the update was "
 "discarded and nothing was installed. Your current version is untouched."
 msgstr ""
-"ダウンロードしたアップデートの署名が一致しなかったため、破棄しました。何もインストールされていません。現在のバージョンはそのままです。"
+"ダウンロードしたアップデートの署名が一致しなかったため、破棄しました。何もイ"
+"ンストールされていません。現在のバージョンはそのままです。"
 
 #: rolodex.py
 msgid "Update failed"
@@ -909,6 +1009,10 @@ msgstr "「{name}」を一番上にピン留めしました"
 #, python-brace-format
 msgid "Unpinned \"{name}\""
 msgstr "「{name}」のピン留めを外しました"
+
+#: rolodex.py
+msgid "The Entry Was Not Duplicated"
+msgstr "エントリーは複製されませんでした"
 
 #: rolodex.py
 #, python-brace-format
@@ -1159,10 +1263,6 @@ msgid "This will export all entries in plaintext. Continue?"
 msgstr "すべてのエントリーを平文でエクスポートします。続行しますか？"
 
 #: rolodex.py
-msgid "Delete the file once you no longer need it."
-msgstr "不要になったらファイルを削除してください。"
-
-#: rolodex.py
 msgid "Export"
 msgstr "エクスポート"
 
@@ -1214,10 +1314,6 @@ msgid ""
 msgstr ""
 "すべてのエントリーを暗号化されていない CSV ファイルにエクスポートします。この"
 "ファイルを読める人は、すべてのパスワードを読むことができます。続行しますか？"
-
-#: rolodex.py
-msgid "Pins, tags, expiry dates and earlier versions are not in the file."
-msgstr "ピン留め、タグ、有効期限、以前のバージョンはファイルに含まれません。"
 
 #: rolodex.py
 msgid "Export as CSV"
@@ -1431,10 +1527,6 @@ msgstr "銀行口座"
 #: rolodex.py
 msgid "ID document"
 msgstr "身分証明書"
-
-#: rolodex.py
-msgid "Save"
-msgstr "保存"
 
 #: rolodex.py
 msgid "Name"
@@ -2151,6 +2243,10 @@ msgstr ""
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "この設定を保存できませんでした。Tinbox を閉じるまでは適用されます。"
+
+#, python-brace-format
+#~ msgid "\"{name}\" will be gone from this vault for good."
+#~ msgstr "「{name}」はこの保管庫から完全に削除されます。"
 
 #~ msgid "Show"
 #~ msgstr "表示"

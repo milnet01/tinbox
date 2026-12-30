@@ -31,7 +31,8 @@ describes both how it protects data and how to report a problem.
   convention skip them; others may not. On X11 and WSL there is no mark, and a clipboard history
   can keep a copied secret after the wipe.
 - **Plaintext export.** The *Export (decrypted plaintext)* feature writes an unencrypted file
-  by design. Treat that output as radioactive.
+  by design. Treat that output as radioactive. Saving a copy of an attached file does the same for
+  that file; Tinbox says so and asks first.
 
 ### The update check (ROLO-0037)
 

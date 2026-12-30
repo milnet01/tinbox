@@ -212,6 +212,10 @@ MAX_IMPORT_BYTES = 10 * 1024 * 1024
 MAX_IMPORT_ENTRIES = 2000  # ROLO-0070: rows the import preview will build in one go
 _IMPORT_TOO_LARGE = _("That file is too large to import (the limit is 10 MB).")
 
+# Said before a text or a CSV export.
+_PLAIN_EXPORT_LEAVES_OUT = _(
+    "Pins, tags, expiry dates, earlier versions and attached files are not in the file.")
+
 # ---------------------------------------------------------------------------
 # Encryption layer
 # ---------------------------------------------------------------------------
@@ -658,6 +662,9 @@ def adopt_vault_file(source: str, path: str) -> str | None:
 VAULT_VERSION = 3  # the decrypted vault's layout (docs/specs/ROLO-0116-vault-v3-layout.md)
 HISTORY_KEEP = 10  # earlier versions kept per entry (ROLO-0118)
 EXPIRY_WARN_DAYS = 30  # an entry is reported this long before it expires (ROLO-0120)
+# ROLO-0121: every save writes the whole vault again, so attached files are kept small.
+MAX_ATTACHMENT_BYTES = 2 * 1024 * 1024
+MAX_ATTACHMENTS_TOTAL_BYTES = 10 * 1024 * 1024  # in the whole vault, recycle bin included
 
 
 def layout_version(vault: Any) -> int:
@@ -749,6 +756,7 @@ def migrate_vault(vault: dict) -> dict:
         attachments = entry.get("attachments")
         entry["attachments"] = ([a for a in attachments if isinstance(a, dict)]
                                 if isinstance(attachments, list) else [])
+        _repair_attachments(entry["attachments"])
     vault["version"] = VAULT_VERSION
     return vault
 
@@ -1375,6 +1383,86 @@ def expiring_entries(vault: dict, on: date,
     return [(eid, entry) for _expiry, eid, entry in sorted(dated, key=lambda d: d[0])]
 
 
+class AttachmentTooLargeError(ValueError):
+    """The file is over the limit for one file, or the vault has too little room left for it;
+    *free* is that room in bytes, or None where the one-file limit is the reason."""
+
+    def __init__(self, free: int | None = None) -> None:
+        super().__init__(free)
+        self.free = free
+
+
+def _attached_bytes(entries: Iterable[dict]) -> int:
+    return sum(a["size"] for entry in entries for a in entry["attachments"])
+
+
+def attachments_total_bytes(vault: dict) -> int:
+    """The size of every attached file, those in the recycle bin included (ROLO-0121)."""
+    return _attached_bytes([*vault["entries"].values(), *vault["trash"].values()])
+
+
+def _check_attachment_room(vault: dict, size: int) -> None:
+    free = max(MAX_ATTACHMENTS_TOTAL_BYTES - attachments_total_bytes(vault), 0)
+    if size > free:
+        raise AttachmentTooLargeError(free)
+
+
+def _attachment_name(name: str) -> str:
+    """The last part of *name*, fit to show and to suggest as a file name."""
+    base = os.path.basename(name).replace("/", "").replace("\\", "")
+    # "replace": a file name on Linux need not be valid UTF-8, and GTK cannot show one that isn't.
+    return base.encode("utf-8", "replace").decode("utf-8") or "attachment"
+
+
+def _repair_attachments(attachments: list[dict]) -> None:
+    """Give each attached file of one entry an id of its own, a safe name and a size that can be
+    added up: a hand-edited vault can lack them, and removing goes by the id. The data is not
+    read here; attachment_bytes reports a file whose size does not fit it."""
+    seen = set()
+    for attachment in attachments:
+        if not isinstance(attachment.get("id"), str) or attachment["id"] in seen:
+            attachment["id"] = str(uuid.uuid4())
+        seen.add(attachment["id"])
+        attachment["name"] = _attachment_name(str(attachment.get("name") or ""))
+        size = attachment.get("size")
+        if not isinstance(size, int) or not 0 <= size < 2 ** 63:
+            attachment["size"] = 0
+
+
+def add_attachment(vault: dict, entry_id: str, name: str, data: bytes) -> str:
+    """Attach *data* to an entry under the last part of *name*, and return the attachment's id.
+    Raises AttachmentTooLargeError, changing nothing, over either limit."""
+    if len(data) > MAX_ATTACHMENT_BYTES:
+        raise AttachmentTooLargeError
+    _check_attachment_room(vault, len(data))
+    entry = vault["entries"][entry_id]
+    attachment_id = str(uuid.uuid4())
+    now = now_iso()
+    entry["attachments"].append({
+        "id": attachment_id, "name": _attachment_name(name), "size": len(data), "added": now,
+        "data": base64.b64encode(data).decode("ascii")})
+    entry["modified"] = now
+    return attachment_id
+
+
+def attachment_bytes(attachment: dict) -> bytes:
+    """The attached file as it was. Raises ValueError when it is damaged."""
+    try:
+        data = base64.b64decode(attachment["data"], validate=True)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(_("This attached file is damaged.")) from exc
+    if len(data) != attachment.get("size"):
+        raise ValueError(_("This attached file is damaged."))
+    return data
+
+
+def remove_attachment(vault: dict, entry_id: str, attachment_id: str) -> None:
+    """Drop one attached file from an entry, for good: history keeps no attachments."""
+    entry = vault["entries"][entry_id]
+    entry["attachments"] = [a for a in entry["attachments"] if a.get("id") != attachment_id]
+    entry["modified"] = now_iso()
+
+
 def set_pinned(vault: dict, entry_id: str, pinned: bool) -> None:
     """Pin an entry to the top of the list, or unpin it (ROLO-0014). Not an edit of the entry,
     so `modified` stays."""
@@ -1383,8 +1471,10 @@ def set_pinned(vault: dict, entry_id: str, pinned: bool) -> None:
 
 def duplicate_entry(vault: dict, entry_id: str) -> str:
     """Add a copy of an entry and return its id (ROLO-0133). The copy is a new entry: its own
-    stamps, not pinned, and none of the original's earlier versions."""
+    stamps, not pinned, and none of the original's earlier versions. Raises
+    AttachmentTooLargeError, adding nothing, when its attached files do not fit twice."""
     entry = copy.deepcopy(vault["entries"][entry_id])
+    _check_attachment_room(vault, _attached_bytes([entry]))
     # Translators: the name given to a copy of an entry.
     new_id = add_entry(vault, _("{name} (copy)").format(name=entry["name"]), entry["fields"],
                        entry["notes"], entry["category"])
@@ -5319,6 +5409,9 @@ class MainWindow(Adw.ApplicationWindow):
             notes_frame.set_child(notes_text)
             vbox.append(notes_frame)
 
+        if entry["attachments"]:
+            vbox.append(self._attachments_box(entry_id, entry["attachments"]))
+
         if entry["tags"]:
             tags_label = Gtk.Label(label=_("Tags: {tags}").format(tags=", ".join(entry["tags"])),
                                    xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR)
@@ -5350,7 +5443,10 @@ class MainWindow(Adw.ApplicationWindow):
         delete_btn.add_css_class("destructive-action")
         delete_btn.connect("clicked", self._on_delete, entry_id)
 
-        vbox.append(wrapping_line(reveal_btn, edit_btn, delete_btn, margin_top=12,
+        attach_btn = Gtk.Button(label=_("Attach file"))
+        attach_btn.connect("clicked", self._on_attach, entry_id)
+
+        vbox.append(wrapping_line(reveal_btn, edit_btn, attach_btn, delete_btn, margin_top=12,
                                   halign=Gtk.Align.START))
 
         # Timestamps
@@ -5397,6 +5493,121 @@ class MainWindow(Adw.ApplicationWindow):
         if synced is False and self._totp_widgets and self._current_entry_id:
             self._show_detail(self._current_entry_id)  # add the warning to rows already drawn
         return False
+
+    # ------------------------------------------------------------------
+    # Attached files (ROLO-0121)
+    # ------------------------------------------------------------------
+
+    def _attachments_box(self, entry_id, attachments):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        heading = Gtk.Label(label=_("Attached files"), xalign=0)
+        heading.add_css_class("heading")
+        box.append(heading)
+        listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        listbox.add_css_class("boxed-list")
+        for attachment in attachments:
+            name = attachment["name"]
+            row = Adw.ActionRow(title=GLib.markup_escape_text(name),
+                                subtitle=self._size_text(attachment["size"]))
+            for icon, text, act in (
+                    ("document-save-symbolic", _("Save a copy of {name}"), self._on_save_attachment),
+                    ("user-trash-symbolic", _("Remove {name}"), self._on_remove_attachment)):
+                tip = text.format(name=name)
+                btn = a11y_label(Gtk.Button(icon_name=icon, tooltip_text=tip,
+                                            valign=Gtk.Align.CENTER), tip)
+                btn.add_css_class("flat")
+                btn.connect("clicked", act, entry_id, attachment["id"])
+                row.add_suffix(btn)
+            listbox.append(row)
+        box.append(listbox)
+        return box
+
+    @staticmethod
+    def _size_text(size):
+        """*size* as 2.0 MiB: the plain format counts in thousands and calls the limit 2.1 MB."""
+        return GLib.format_size_full(size, GLib.FormatSizeFlags.IEC_UNITS)
+
+    def _no_room_text(self, exc):
+        """Why an AttachmentTooLargeError was raised, for the user."""
+        if exc.free is None:
+            return _("An attached file can be at most {limit}.").format(
+                limit=self._size_text(MAX_ATTACHMENT_BYTES))
+        return _("A vault holds at most {limit} of attached files, the recycle bin included. "
+                 "There is {free} left.").format(
+            limit=self._size_text(MAX_ATTACHMENTS_TOTAL_BYTES), free=self._size_text(exc.free))
+
+    def _attachment(self, entry_id, attachment_id):
+        """The attached file, or None once it is gone or the vault is locked. A file window or a
+        question keeps the ids and not the file, which a lock must let go of."""
+        entry = self.vault["entries"].get(entry_id) if self.vault is not None else None
+        return next((a for a in entry["attachments"] if a["id"] == attachment_id), None) if entry else None
+
+    def _on_attach(self, _btn, entry_id):
+        chooser = Gtk.FileDialog(title=_("Attach file"))
+        self._pick_file(chooser.open, self._on_attach_file_chosen, entry_id)
+
+    def _on_attach_file_chosen(self, chooser, result, entry_id):
+        try:
+            gfile = chooser.open_finish(result)
+        except GLib.Error:
+            return
+        # The idle lock can fire while the file window is open.
+        if self.vault is None or entry_id not in self.vault["entries"]:
+            return
+        path = self._local_path(gfile)
+        if not path:
+            return
+        try:
+            with open(path, "rb") as fp:
+                data = fp.read(MAX_ATTACHMENT_BYTES + 1)  # one over is enough to refuse it
+            add_attachment(self.vault, entry_id, path, data)
+        except (OSError, AttachmentTooLargeError) as exc:
+            why = self._no_room_text(exc) if isinstance(exc, AttachmentTooLargeError) else str(exc)
+            self._show_message(_("The File Was Not Attached"), why)
+            return
+        saved = self._save()
+        self._show_detail(entry_id)
+        if saved:
+            self._toast(_("File attached. The original is still where it was."))
+
+    def _on_save_attachment(self, _btn, entry_id, attachment_id):
+        name = self._attachment(entry_id, attachment_id)["name"]
+        self._with_password(lambda: self._confirm_destructive(
+            _("Save a copy?"),
+            _('The copy of "{name}" will not be encrypted. Anyone who can open it can read it.')
+            .format(name=name) + "\n\n" + _("Delete the file once you no longer need it."),
+            "save", _("Save"), self._on_save_attachment_response, name, entry_id, attachment_id))
+
+    def _on_save_attachment_response(self, _dialog, response, name, entry_id, attachment_id):
+        if response == "save":
+            dialog = Gtk.FileDialog(title=_("Save a copy"), initial_name=name)
+            self._pick_file(dialog.save, self._on_attachment_path_chosen, entry_id, attachment_id)
+
+    def _on_attachment_path_chosen(self, chooser, result, entry_id, attachment_id):
+        path = self._export_path(chooser, result)
+        attachment = self._attachment(entry_id, attachment_id)
+        if not path or attachment is None:
+            return
+        try:
+            write_private_file(path, attachment_bytes(attachment))
+        except (OSError, ValueError) as exc:
+            self._show_message(_("The File Was Not Saved"), str(exc))
+            return
+        self._toast(_("Copy saved. It is not encrypted."))
+
+    def _on_remove_attachment(self, _btn, entry_id, attachment_id):
+        self._confirm_destructive(
+            _("Remove the attached file?"),
+            _('"{name}" will be removed from this entry. This cannot be undone.').format(
+                name=self._attachment(entry_id, attachment_id)["name"]),
+            "remove", _("Remove"), self._on_remove_attachment_response, entry_id, attachment_id)
+
+    def _on_remove_attachment_response(self, _dialog, response, entry_id, attachment_id):
+        if response != "remove" or self._attachment(entry_id, attachment_id) is None:
+            return
+        remove_attachment(self.vault, entry_id, attachment_id)
+        self._save()
+        self._show_detail(entry_id)
 
     def _large_type_button(self, label, value="", totp_cfg=None, hidden=False, qr=("", "")):
         name = _("Show {label} in large type").format(label=label)
@@ -5879,7 +6090,11 @@ class MainWindow(Adw.ApplicationWindow):
             self._toast(text.format(name=entry["name"]))
 
     def _duplicate(self, entry_id):
-        new_id = duplicate_entry(self.vault, entry_id)
+        try:
+            new_id = duplicate_entry(self.vault, entry_id)
+        except AttachmentTooLargeError as exc:
+            self._show_message(_("The Entry Was Not Duplicated"), self._no_room_text(exc))
+            return
         saved = self._save()
         self._refresh_list(select_id=new_id)
         if saved:
@@ -6511,6 +6726,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._with_password(lambda: self._confirm_destructive(
             _("Export decrypted backup"),
             _("This will export all entries in plaintext. Continue?")
+            + "\n\n" + _PLAIN_EXPORT_LEAVES_OUT
             + "\n\n" + _("Delete the file once you no longer need it."),
             "export", _("Export"), self._on_export_confirmed, "txt", self._on_export_file_chosen))
 
@@ -6579,7 +6795,7 @@ class MainWindow(Adw.ApplicationWindow):
         else:
             body = _("This will export all entries to an unencrypted CSV file. Anyone who can "
                      "read the file can read every password. Continue?")
-        body += "\n\n" + _("Pins, tags, expiry dates and earlier versions are not in the file.")
+        body += "\n\n" + _PLAIN_EXPORT_LEAVES_OUT
         body += "\n\n" + _("Delete the file once you no longer need it.")
         self._with_password(lambda: self._confirm_destructive(
             _("Export as CSV"), body, "export", _("Export"),

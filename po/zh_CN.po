@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 04:00+0200\n"
+"POT-Creation-Date: 2026-12-30 23:23+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -21,6 +21,12 @@ msgstr ""
 #: rolodex.py
 msgid "That file is too large to import (the limit is 10 MB)."
 msgstr "该文件太大，无法导入（上限为 10 MB）。"
+
+#: rolodex.py
+msgid ""
+"Pins, tags, expiry dates, earlier versions and attached files are not in the "
+"file."
+msgstr "置顶、标签、到期日期、早期版本和附件不在该文件中。"
 
 #: rolodex.py
 msgid ""
@@ -106,6 +112,10 @@ msgstr "良好"
 #: rolodex.py
 msgid "Strong"
 msgstr "强"
+
+#: rolodex.py
+msgid "This attached file is damaged."
+msgstr "此附件已损坏。"
 
 #. Translators: the name given to a copy of an entry.
 #: rolodex.py
@@ -735,6 +745,10 @@ msgid "Edit"
 msgstr "编辑"
 
 #: rolodex.py
+msgid "Attach file"
+msgstr "添加附件"
+
+#: rolodex.py
 #, python-brace-format
 msgid "Created: {date}"
 msgstr "创建时间：{date}"
@@ -749,6 +763,85 @@ msgstr "修改时间：{date}"
 msgid "{n} earlier version"
 msgid_plural "{n} earlier versions"
 msgstr[0] "{n} 个早期版本"
+
+#: rolodex.py
+msgid "Attached files"
+msgstr "附件"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Save a copy of {name}"
+msgstr "保存 {name} 的副本"
+
+#: rolodex.py
+#, python-brace-format
+msgid "Remove {name}"
+msgstr "移除 {name}"
+
+#: rolodex.py
+#, python-brace-format
+msgid "An attached file can be at most {limit}."
+msgstr "单个附件最大为 {limit}。"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"A vault holds at most {limit} of attached files, the recycle bin included. "
+"There is {free} left."
+msgstr ""
+"一个保险库最多可存放 {limit} 的附件，回收站中的也计算在内。还剩 {free}。"
+
+#: rolodex.py
+msgid "The File Was Not Attached"
+msgstr "文件未添加为附件"
+
+#: rolodex.py
+msgid "File attached. The original is still where it was."
+msgstr "已添加附件。原文件仍在原处。"
+
+#: rolodex.py
+msgid "Save a copy?"
+msgstr "保存副本？"
+
+#: rolodex.py
+#, python-brace-format
+msgid ""
+"The copy of \"{name}\" will not be encrypted. Anyone who can open it can "
+"read it."
+msgstr "“{name}”的副本不会加密。任何能打开它的人都能看到其内容。"
+
+#: rolodex.py
+msgid "Delete the file once you no longer need it."
+msgstr "不再需要该文件时，请将其删除。"
+
+#: rolodex.py
+msgid "Save"
+msgstr "保存"
+
+#: rolodex.py
+msgid "Save a copy"
+msgstr "保存副本"
+
+#: rolodex.py
+msgid "The File Was Not Saved"
+msgstr "文件未保存"
+
+#: rolodex.py
+msgid "Copy saved. It is not encrypted."
+msgstr "副本已保存。它未加密。"
+
+#: rolodex.py
+msgid "Remove the attached file?"
+msgstr "移除此附件？"
+
+#: rolodex.py
+#, python-brace-format
+msgid "\"{name}\" will be removed from this entry. This cannot be undone."
+msgstr "“{name}”将从此条目中移除。此操作无法撤销。"
+
+#: rolodex.py
+msgid "Remove"
+msgstr "移除"
 
 #: rolodex.py
 #, python-brace-format
@@ -887,6 +980,10 @@ msgstr "已置顶“{name}”"
 #, python-brace-format
 msgid "Unpinned \"{name}\""
 msgstr "已取消置顶“{name}”"
+
+#: rolodex.py
+msgid "The Entry Was Not Duplicated"
+msgstr "未创建条目副本"
 
 #: rolodex.py
 #, python-brace-format
@@ -1132,10 +1229,6 @@ msgid "This will export all entries in plaintext. Continue?"
 msgstr "这将以明文导出所有条目。是否继续？"
 
 #: rolodex.py
-msgid "Delete the file once you no longer need it."
-msgstr "不再需要该文件时，请将其删除。"
-
-#: rolodex.py
 msgid "Export"
 msgstr "导出"
 
@@ -1185,10 +1278,6 @@ msgid ""
 msgstr ""
 "这将把所有条目导出到未加密的 CSV 文件。任何能读取该文件的人都能看到每个密码。"
 "是否继续？"
-
-#: rolodex.py
-msgid "Pins, tags, expiry dates and earlier versions are not in the file."
-msgstr "置顶、标签、到期日期和早期版本不在该文件中。"
 
 #: rolodex.py
 msgid "Export as CSV"
@@ -1401,10 +1490,6 @@ msgstr "银行账户"
 #: rolodex.py
 msgid "ID document"
 msgstr "身份证件"
-
-#: rolodex.py
-msgid "Save"
-msgstr "保存"
 
 #: rolodex.py
 msgid "Name"
@@ -2105,6 +2190,10 @@ msgstr "无法保存此设置。它将在 Tinbox 锁定前保持生效。"
 #: rolodex.py
 msgid "Could not save this setting. It applies until Tinbox closes."
 msgstr "无法保存此设置。它将在 Tinbox 关闭前保持生效。"
+
+#, python-brace-format
+#~ msgid "\"{name}\" will be gone from this vault for good."
+#~ msgstr "“{name}”将从此保险库中永久移除。"
 
 #~ msgid "Show"
 #~ msgstr "显示"
