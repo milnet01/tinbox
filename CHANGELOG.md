@@ -9,6 +9,10 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-31
+
+**Theme:** Check for leaked passwords, offline, and four fixes
+
 ### Added
 
 - **Check for leaked passwords, offline.** (ROLO-0125)
@@ -890,7 +894,8 @@ app reached this state, not a tagged release.)
 - Encrypted backup & restore, plaintext export, and master-password change.
 - Vault schema migration (v1 → v2) applied on load.
 
-[Unreleased]: https://github.com/milnet01/tinbox/compare/v2.6.0...HEAD
+[Unreleased]: https://github.com/milnet01/tinbox/compare/v2.7.0...HEAD
+[2.7.0]: https://github.com/milnet01/tinbox/releases/tag/v2.7.0
 [2.6.0]: https://github.com/milnet01/tinbox/releases/tag/v2.6.0
 [2.5.1]: https://github.com/milnet01/tinbox/releases/tag/v2.5.1
 [2.5.0]: https://github.com/milnet01/tinbox/releases/tag/v2.5.0

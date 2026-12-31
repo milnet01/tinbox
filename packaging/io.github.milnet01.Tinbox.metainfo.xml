@@ -72,6 +72,18 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="2.7.0" date="2026-12-31">
+      <description>
+        <p>Check for leaked passwords, offline, and four fixes.</p>
+        <ul>
+          <li>Password Health can compare your passwords with Have I Been Pwned's list of passwords found in data leaks. You download the list yourself; it takes tens of gigabytes. The comparison happens on your computer, and nothing is sent.</li>
+          <li>A failed export is reported even if you close Tinbox first.</li>
+          <li>A picture copied after a password is no longer cleared on Wayland desktops that have xclip but not wl-clipboard.</li>
+          <li>A long 2FA address shows as a QR code instead of hundreds of large characters.</li>
+          <li>The Flatpak no longer suggests that it locks when the screen locks.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.6.0" date="2026-12-30">
       <description>
         <p>Attach files to entries.</p>
