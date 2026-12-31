@@ -950,6 +950,21 @@ def test_ROLO0015_preferences_controls_have_a_spoken_name(make_themes):
     assert _unnamed(rolodex.PreferencesDialog(make_themes(), PreferencesWin())) == []
 
 
+@pytest.mark.parametrize("flatpak,subtitle", [
+    (False, '"Never" also stops Tinbox locking when the computer sleeps or its screen locks'),
+    (True, '"Never" also stops Tinbox locking when the computer sleeps. '
+           'This Flatpak version does not notice when the screen locks.'),
+])
+def test_ROLO0161_preferences_describe_screen_lock_support(monkeypatch, make_themes,
+                                                         flatpak, subtitle):
+    if flatpak:
+        monkeypatch.setenv("FLATPAK_ID", "io.github.milnet01.Tinbox")
+    else:
+        monkeypatch.delenv("FLATPAK_ID", raising=False)
+    dialog = rolodex.PreferencesDialog(make_themes(), PreferencesWin())
+    assert dialog.idle_row.get_subtitle() == subtitle
+
+
 def test_ROLO0015_automatic_is_the_default_and_follows_the_desktop(make_themes):
     tm = make_themes()
     assert tm.theme == "auto" and tm.accent == "system"
@@ -2063,6 +2078,39 @@ def test_ROLO0128_the_button_is_on_each_value_that_can_be_read_off(app, tmp_path
             child = child.get_next_sibling()
     collect(win.detail_box)
     assert tips == [f"Show {label} in large type" for label in ("Username", "TOTP", "2FA code")]
+
+
+def test_ROLO0161_a_long_2fa_address_shows_only_a_qr_code_and_drops_it_on_close(
+        app, tmp_path, monkeypatch):
+    from gi.repository import Gtk
+    address = f"otpauth://totp/{'x' * rolodex.LARGE_TYPE_MAX}?secret=JBSWY3DPEHPK3PXP"
+    win, _did = _entry_window(app, tmp_path, monkeypatch, [("TOTP", address, True)])
+    opened = []
+    monkeypatch.setattr(rolodex.LargeTypeDialog, "present", lambda dlg, _parent: opened.append(dlg))
+    button = next(w for w in _walk(win.detail_box) if isinstance(w, Gtk.Button)
+                  and w.get_icon_name() == "zoom-in-symbolic")
+    button.emit("clicked")
+    (dlg,) = opened
+    assert dlg.qr_picture.get_visible() and dlg.qr_picture.get_paintable() is not None, (
+        "the QR picture must show as soon as the dialog opens")
+    assert _cells(dlg) == [] and dlg._shown is None
+    assert {"Digit", "Symbol"}.isdisjoint(lb.get_text() for lb in _labels(dlg.get_child()))
+    assert not dlg.qr_button.get_visible(), "a QR-only dialog needs no QR button"
+    assert button.get_tooltip_text() == "Show a QR code: TOTP"
+    assert Gtk.test_accessible_has_property(button, Gtk.AccessibleProperty.LABEL)
+    dlg.emit("closed")
+    assert dlg.qr_picture.get_paintable() is None and dlg._qr == ("", "")
+    assert dlg.qr_hint.get_text() == ""
+
+
+def test_ROLO0161_a_2fa_address_too_large_for_qr_has_only_the_live_code_button(
+        app, tmp_path, monkeypatch):
+    from gi.repository import Gtk
+    address = f"otpauth://totp/{'é' * (rolodex.QR_MAX_BYTES // 2)}?secret=JBSWY3DPEHPK3PXP"
+    win, _did = _entry_window(app, tmp_path, monkeypatch, [("TOTP", address, True)])
+    tips = [w.get_tooltip_text() for w in _walk(win.detail_box) if isinstance(w, Gtk.Button)
+            and w.get_icon_name() == "zoom-in-symbolic"]
+    assert tips == ["Show 2FA code in large type"]
 
 
 # --- Tags (ROLO-0119) ----------------------------------------------------------------------
@@ -3401,8 +3449,61 @@ def test_ROLO0122_a_failed_export_after_a_lock_is_reported_elsewhere(app, tmp_pa
     other = types.SimpleNamespace(get_active_window=lambda: "the unlock screen")
     monkeypatch.setattr(rolodex.Gio.Application, "get_default", staticmethod(lambda: other))
     win.vault = None
+    app.hold()
     win._export_vault_done("disk full")
     assert said == [("Export Error", "disk full", "the unlock screen")]
+
+
+@pytest.mark.parametrize("problem,closed", [("", False), ("disk full", False),
+                                           ("disk full", True), ("", True)])
+def test_ROLO0161_export_holds_until_the_result_is_reported(app, tmp_path, monkeypatch,
+                                                          problem, closed):
+    win = _window_with(app, tmp_path, monkeypatch, [])
+    events, pending, shown = [], [], []
+    monkeypatch.setattr(app, "hold", lambda: events.append("hold"))
+    monkeypatch.setattr(app, "release", lambda: events.append("release"))
+    monkeypatch.setattr(win, "_export_path", lambda *_args: str(tmp_path / "out.vault"))
+    monkeypatch.setattr(win, "_toast", lambda _text: events.append("toast"))
+    monkeypatch.setattr(rolodex.Gio.Application, "get_default", staticmethod(lambda: None))
+    monkeypatch.setattr(Adw.AlertDialog, "present",
+                        lambda dialog, parent: shown.append((dialog, parent)))
+    monkeypatch.setattr(rolodex.MainWindow, "_exports", [])
+    if closed:
+        win.present()
+
+    def save(*_args):
+        events.append("save")
+        if problem:
+            raise OSError(problem)
+    monkeypatch.setattr(rolodex, "save_vault", save)
+
+    with monkeypatch.context() as worker:
+        worker.setattr(rolodex.GLib, "idle_add", lambda fn, *args: pending.append((fn, args)))
+        win._on_export_vault_file_chosen(None, None, "pw")
+        (export,) = win._exports
+        export.join()
+    if closed:
+        win.close()
+        assert (win.vault, win.password, win._key, win._idle_source_id) == (None,) * 4, (
+            "the app lives on for the export, so closing must drop the secrets and the idle clock")
+    expected = ["hold", "save"]
+    assert events == expected, "the worker must finish with the hold still in place"
+    ((done, args),) = pending
+    done(*args)
+
+    if problem:
+        assert len(shown) == 1, f"expected one export error dialog, got {shown}"
+        dialog, parent = shown[0]
+        assert dialog.get_body() == problem
+        assert parent is (None if closed else win), f"unexpected error dialog parent {parent}"
+        if closed:
+            assert events == expected, "the standalone dialog still needs the hold"
+            dialog.emit("closed")
+    else:
+        assert shown == [], f"a successful export opened {shown}"
+        if not closed:
+            expected.append("toast")
+    assert events == expected + ["release"]
 
 
 def test_ROLO0123_password_health_asks_first(app, tmp_path, monkeypatch):

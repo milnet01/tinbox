@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 00:47+0200\n"
+"POT-Creation-Date: 2026-12-31 02:45+0200\n"
 "PO-Revision-Date: 2026-11-11 20:40+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -886,6 +886,10 @@ msgstr "「{name}」をこのエントリーから削除します。この操作
 #: rolodex.py
 msgid "Remove"
 msgstr "削除"
+
+#: rolodex.py
+msgid "Show a QR code"
+msgstr "QR コードを表示"
 
 #: rolodex.py
 #, python-brace-format
@@ -1985,10 +1989,6 @@ msgid "Symbol"
 msgstr "記号"
 
 #: rolodex.py
-msgid "Show a QR code"
-msgstr "QR コードを表示"
-
-#: rolodex.py
 msgid "QR code"
 msgstr "QR コード"
 
@@ -2327,6 +2327,12 @@ msgstr "セキュリティ"
 #: rolodex.py
 msgid "Lock automatically after"
 msgstr "自動的にロックするまでの時間"
+
+#: rolodex.py
+msgid ""
+"\"Never\" also stops Tinbox locking when the computer sleeps. This Flatpak "
+"version does not notice when the screen locks."
+msgstr "「しない」にすると、コンピューターのスリープ時にも Tinbox はロックされません。この Flatpak 版は画面のロックを検知しません。"
 
 #: rolodex.py
 msgid ""

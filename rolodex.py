@@ -2511,9 +2511,10 @@ def read_clipboard() -> str | None:
                     # PowerShell ends its output with a line break of its own. Left on, the text
                     # never equals what was copied, so it was never wiped (ROLO-0143).
                     return text.removesuffix("\r\n") if cmd[0] == "powershell.exe" else text
-                # Without a display the copy would have failed too, so here xclip found no text.
-                # Not on Wayland, where wl-copy made the copy: xclip's failure says nothing there.
-                no_text = no_text or (cmd[0] == "xclip" and not os.environ.get("WAYLAND_DISPLAY"))
+                # xclip's failure means no text when it made the copy. On Wayland, wl-copy
+                # takes precedence if installed, and xclip may not see that clipboard.
+                no_text = no_text or (cmd[0] == "xclip" and (
+                    not os.environ.get("WAYLAND_DISPLAY") or not shutil.which("wl-copy")))
             except (subprocess.TimeoutExpired, OSError):
                 continue
     return "" if no_text else None
@@ -3806,6 +3807,10 @@ def qr_code(text: str) -> QrGrid | None:
 
 
 QR_MAX_BYTES = 666  # what qr_code can hold
+
+
+def _qr_fits(text: str) -> bool:
+    return 0 < len(text.encode("utf-8")) <= QR_MAX_BYTES
 
 
 def qr_payload(entry: dict, field: dict) -> tuple[str, str]:
@@ -5148,8 +5153,13 @@ class MainWindow(Adw.ApplicationWindow):
         # A no-op after _lock, which already queued the wipe.
         self._clear_clipboard_on_lock()
         self._clip_pool.shutdown(wait=False)  # queued wipes still run; see _clear_clipboard_on_lock
+        if self._idle_source_id is not None:
+            GLib.source_remove(self._idle_source_id)
+            self._idle_source_id = None
         if self.vault is not None:  # _lock has already recorded it and cleared the vault
             save_config({LAST_ENTRY_KEY: self._current_entry_id})
+        # An export can keep the app running after its last window (ROLO-0161).
+        self.vault = self.salt = self.password = self._key = None
         save_config({
             "window_width": self.get_width(),
             "window_height": self.get_height(),
@@ -5472,9 +5482,10 @@ class MainWindow(Adw.ApplicationWindow):
                 row.add_suffix(open_btn)
 
             if 0 < len(field["value"]) <= LARGE_TYPE_MAX or totp_cfg:
-                row.add_suffix(self._large_type_button(field["label"], field["value"],
-                                                       hidden=is_sensitive,
-                                                       qr=qr_payload(entry, field)))
+                qr = qr_payload(entry, field)
+                if len(field["value"]) <= LARGE_TYPE_MAX or _qr_fits(qr[0]):
+                    row.add_suffix(self._large_type_button(field["label"], field["value"],
+                                                           hidden=is_sensitive, qr=qr))
 
             # Copy button
             copy_btn = Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER,
@@ -5713,7 +5724,8 @@ class MainWindow(Adw.ApplicationWindow):
         self._show_detail(entry_id)
 
     def _large_type_button(self, label, value="", totp_cfg=None, hidden=False, qr=("", "")):
-        name = _("Show {label} in large type").format(label=label)
+        name = (f"{_('Show a QR code')}: {label}" if totp_cfg is None and len(value) > LARGE_TYPE_MAX
+                else _("Show {label} in large type").format(label=label))
         btn = a11y_label(Gtk.Button(icon_name="zoom-in-symbolic", tooltip_text=name,
                                     valign=Gtk.Align.CENTER), name)
         btn.add_css_class("flat")
@@ -6849,8 +6861,13 @@ class MainWindow(Adw.ApplicationWindow):
             # Not a daemon: quitting now waits for the file instead of dropping it.
             export = threading.Thread(target=self._write_export_vault,
                                       args=(export_vault(self.vault), password, filepath))
+            self.app_ref.hold()
+            try:
+                export.start()
+            except RuntimeError:
+                self.app_ref.release()
+                raise
             MainWindow._exports = [e for e in self._exports if e.is_alive()] + [export]
-            export.start()
 
     def _write_export_vault(self, content, password, filepath):
         try:
@@ -6861,13 +6878,24 @@ class MainWindow(Adw.ApplicationWindow):
         GLib.idle_add(self._export_vault_done, "")
 
     def _export_vault_done(self, problem):
-        if problem:
-            # After a lock this window is gone, and the unlock screen says it instead.
-            app = Gio.Application.get_default()
-            parent = app.get_active_window() if app is not None and self.vault is None else None
-            self._show_message(_("Export Error"), problem, parent)
-        else:
-            self._toast(_("Exported. Open the file with “Restore vault from backup”."))
+        deferred = False
+        try:
+            open_here = self.vault is not None  # locking and closing both clear it
+            if problem:
+                parent = self if open_here else None
+                if parent is None and (app := Gio.Application.get_default()) is not None:
+                    parent = app.get_active_window()
+                if parent is None:
+                    self._show_message(_("Export Error"), problem,
+                                       on_closed=lambda _dialog: self.app_ref.release())
+                    deferred = True
+                else:
+                    self._show_message(_("Export Error"), problem, parent)
+            elif open_here:
+                self._toast(_("Exported. Open the file with “Restore vault from backup”."))
+        finally:
+            if not deferred:
+                self.app_ref.release()
 
     def _on_emergency_sheet(self, *_args):
         save_dialog = Gtk.FileDialog(title=_("Save the emergency sheet, then print it"),
@@ -7152,10 +7180,12 @@ class MainWindow(Adw.ApplicationWindow):
     # Utility
     # ------------------------------------------------------------------
 
-    def _show_message(self, title, body, parent=None):
+    def _show_message(self, title, body, parent=None, *, on_closed=None):
         d = Adw.AlertDialog(heading=title, body=body)
         d.add_response("ok", _("OK"))
-        d.present(parent or self)
+        d.present(parent if on_closed is not None else parent or self)
+        if on_closed is not None:
+            d.connect("closed", on_closed)
 
 
 # --------------------------------------------------------------------------
@@ -9194,7 +9224,7 @@ class LargeTypeDialog(Adw.Dialog):
     """One value in large, numbered characters, to read or type elsewhere (ROLO-0128). With
     *totp_cfg* it shows that 2FA seed's live code instead of *value*. A digit has a solid line
     under it and a symbol a dashed one, so neither is told apart by colour alone. *qr* is what
-    qr_payload gave, shown as a QR code when asked for (ROLO-0138)."""
+    qr_payload gave, shown as a QR code when asked for or when the value is too long to spell out."""
 
     def __init__(self, label, value="", totp_cfg=None, qr=("", "")):
         super().__init__()
@@ -9205,18 +9235,20 @@ class LargeTypeDialog(Adw.Dialog):
         _header, clamp = make_dialog_scaffold(
             self, label, width=560, height=-1, clamp_max=540, margin=16)
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        qr_only = totp_cfg is None and len(value) > LARGE_TYPE_MAX
         # A FlowBox for its arrow keys; it must fill the width (see WrapLayout).
         self.cells = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=8,
                                  row_spacing=8, accessible_role=Gtk.AccessibleRole.GROUP,
-                                 max_children_per_line=16)
+                                 max_children_per_line=16, visible=not qr_only)
         self.cells.set_direction(Gtk.TextDirection.LTR)  # position 1 is on the left, always
         body.append(self.cells)
-        legend = wrapping_line(self._cell("0", _("Digit")), self._cell("#", _("Symbol")), spacing=16)
-        body.append(legend)
+        if not qr_only:
+            legend = wrapping_line(self._cell("0", _("Digit")), self._cell("#", _("Symbol")), spacing=16)
+            body.append(legend)
         self.remaining = Gtk.Label(xalign=0, visible=totp_cfg is not None)
         body.append(self.remaining)
         self.qr_button = Gtk.Button(label=_("Show a QR code"), halign=Gtk.Align.CENTER,
-                                    visible=0 < len(qr[0].encode("utf-8")) <= QR_MAX_BYTES)
+                                    visible=_qr_fits(qr[0]))
         self.qr_button.connect("clicked", self._show_qr)
         body.append(self.qr_button)
         self.qr_picture = Gtk.Picture(visible=False, height_request=280, halign=Gtk.Align.CENTER,
@@ -9226,7 +9258,9 @@ class LargeTypeDialog(Adw.Dialog):
         body.append(self.qr_hint)
         clamp.set_child(body)
         self.connect("closed", self._on_closed)
-        if totp_cfg is None:
+        if qr_only:
+            self._show_qr(self.qr_button)
+        elif totp_cfg is None:
             self._show(value)
         else:
             self._tick()
@@ -9911,6 +9945,9 @@ class PreferencesDialog(Adw.PreferencesDialog):
         security = Adw.PreferencesGroup(title=_("Security"))
         self.idle_row = self._duration_row(
             _("Lock automatically after"),
+            _('"Never" also stops Tinbox locking when the computer sleeps. '
+              'This Flatpak version does not notice when the screen locks.')
+            if os.environ.get("FLATPAK_ID") else
             _('"Never" also stops Tinbox locking when the computer sleeps or its screen locks'),
             IDLE_LOCK_CHOICES, win.idle_lock_seconds, win.set_idle_lock_seconds)
         security.add(self.idle_row)

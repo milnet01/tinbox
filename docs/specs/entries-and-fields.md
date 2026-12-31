@@ -163,7 +163,10 @@ handlers). Constants quoted below (`SENSITIVE_KEYWORDS` members, the `MASK` bull
 - **INV-25** `LargeTypeDialog` shows one value a character at a time, each numbered, with a solid
   line under a digit and a dashed one under a symbol, so colour is never the only cue
   (ROLO-0128). It is offered for a value of 1 to `LARGE_TYPE_MAX` characters and for a live 2FA
-  code, which it keeps current. Closing it, a lock included, drops the value. Tests:
+  code, which it keeps current. For a longer 2FA address it shows only the QR code, and is not
+  offered when the address does not fit in one (ROLO-0161). Closing it, a lock included, drops the
+  value. Tests: `test_ROLO0161_a_long_2fa_address_shows_only_a_qr_code_and_drops_it_on_close`,
+  `test_ROLO0161_a_2fa_address_too_large_for_qr_has_only_the_live_code_button`,
   `test_ROLO0128_each_character_is_numbered_and_its_kind_is_marked`,
   `test_ROLO0128_a_2fa_code_follows_the_clock_until_the_dialog_closes`,
   `test_ROLO0128_a_lock_closes_it`.

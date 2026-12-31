@@ -1091,6 +1091,20 @@ def test_ROLO0157_a_picture_on_x11_is_not_wiped(monkeypatch):
     assert ran == [["xclip", "-selection", "clipboard", "-o"]], "read, and nothing written"
 
 
+def test_ROLO0161_a_picture_on_wayland_with_only_xclip_is_not_wiped(monkeypatch):
+    monkeypatch.setattr(rolodex.sys, "platform", "linux")
+    monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-test")
+    monkeypatch.setattr(rolodex.shutil, "which", lambda c: c if c == "xclip" else None)
+    ran = []
+
+    def run(cmd, **_kwargs):
+        ran.append(cmd)
+        return subprocess.CompletedProcess(cmd, 1, stdout=b"", stderr=b"")
+    monkeypatch.setattr(rolodex.subprocess, "run", run)
+    rolodex.clear_clipboard_if_unchanged("pw")
+    assert ran == [["xclip", "-selection", "clipboard", "-o"]], f"read only, ran {ran}"
+
+
 def test_ROLO0157_a_packaged_build_keeps_its_libraries_from_clipboard_tools(monkeypatch):
     monkeypatch.setattr(rolodex.sys, "frozen", True, raising=False)
     monkeypatch.setattr(rolodex, "BUNDLE_DIR", "/tmp/_MEIx")

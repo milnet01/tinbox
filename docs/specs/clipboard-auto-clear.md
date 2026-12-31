@@ -77,7 +77,10 @@ Pure layer: `copy_to_clipboard`, `read_clipboard`, `_windows_clipboard`,
   reason (ROLO-0143). Test: `test_ROLO0143_powershell_line_ending_does_not_stop_the_wipe`.
 - **INV-9** If the clipboard has moved on, it is left alone and the pending value is dropped.
   The user's newer copy is not destroyed. An empty copied value is never wiped, because a
-  clipboard holding an image also reads as empty. Test: `test_ROLO0143_empty_copy_never_arms_a_wipe`.
+  clipboard holding an image also reads as empty. On X11, and on Wayland without `wl-copy`, `xclip`
+  made the copy, so its failed read means the clipboard holds no text. Tests:
+  `test_ROLO0143_empty_copy_never_arms_a_wipe`, `test_ROLO0157_a_picture_on_x11_is_not_wiped`,
+  `test_ROLO0161_a_picture_on_wayland_with_only_xclip_is_not_wiped`.
 - **INV-10** If **no reader is available at all**, the wipe proceeds anyway. For a credential
   manager, clearing a clipboard that cannot be inspected is the safe direction. On Windows a
   reader always exists, so a refused read means another program holds the clipboard: the check and

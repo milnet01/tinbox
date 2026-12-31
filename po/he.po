@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 00:47+0200\n"
+"POT-Creation-Date: 2026-12-31 02:45+0200\n"
 "PO-Revision-Date: 2026-11-18 14:19+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -874,6 +874,10 @@ msgstr "\"{name}\" יוסר מהרשומה הזו. אי אפשר לבטל פעו
 #: rolodex.py
 msgid "Remove"
 msgstr "הסרה"
+
+#: rolodex.py
+msgid "Show a QR code"
+msgstr "הצגת קוד QR"
 
 #: rolodex.py
 #, python-brace-format
@@ -1980,10 +1984,6 @@ msgid "Symbol"
 msgstr "סימן"
 
 #: rolodex.py
-msgid "Show a QR code"
-msgstr "הצגת קוד QR"
-
-#: rolodex.py
 msgid "QR code"
 msgstr "קוד QR"
 
@@ -2323,6 +2323,12 @@ msgstr "אבטחה"
 #: rolodex.py
 msgid "Lock automatically after"
 msgstr "נעילה אוטומטית לאחר"
+
+#: rolodex.py
+msgid ""
+"\"Never\" also stops Tinbox locking when the computer sleeps. This Flatpak "
+"version does not notice when the screen locks."
+msgstr "בבחירה ב„אף פעם”, Tinbox גם לא יינעל כשהמחשב עובר למצב שינה. גרסת Flatpak זו אינה מזהה את נעילת המסך."
 
 #: rolodex.py
 msgid ""

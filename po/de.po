@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 00:47+0200\n"
+"POT-Creation-Date: 2026-12-31 02:45+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -903,6 +903,10 @@ msgstr ""
 #: rolodex.py
 msgid "Remove"
 msgstr "Entfernen"
+
+#: rolodex.py
+msgid "Show a QR code"
+msgstr "QR-Code anzeigen"
 
 #: rolodex.py
 #, python-brace-format
@@ -2031,10 +2035,6 @@ msgid "Symbol"
 msgstr "Sonderzeichen"
 
 #: rolodex.py
-msgid "Show a QR code"
-msgstr "QR-Code anzeigen"
-
-#: rolodex.py
 msgid "QR code"
 msgstr "QR-Code"
 
@@ -2387,6 +2387,12 @@ msgstr "Sicherheit"
 #: rolodex.py
 msgid "Lock automatically after"
 msgstr "Automatisch sperren nach"
+
+#: rolodex.py
+msgid ""
+"\"Never\" also stops Tinbox locking when the computer sleeps. This Flatpak "
+"version does not notice when the screen locks."
+msgstr "Bei „Nie“ sperrt Tinbox auch nicht, wenn der Computer in den Ruhezustand geht. Diese Flatpak-Version bemerkt nicht, wenn der Bildschirm gesperrt wird."
 
 #: rolodex.py
 msgid ""

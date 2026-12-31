@@ -16,6 +16,20 @@ All notable changes to Tinbox (named Rolodex before 2.3.0) are documented here. 
   in data leaks, and marks the ones on it. You download the list yourself; it takes tens of
   gigabytes. The comparison happens on your computer, and nothing is sent. The README says how.
 
+### Fixed
+
+- **A failed export is reported even if you close Tinbox first.** (ROLO-0161)
+  An export with its own password now keeps Tinbox running until the file is written. If that
+  fails, the reason appears in a window of its own.
+
+- **A picture copied after a password is no longer cleared.** (ROLO-0161)
+  This happened on Wayland desktops that have xclip but not wl-clipboard.
+
+- **A long 2FA address shows as a QR code instead of hundreds of large characters.** (ROLO-0161)
+
+- **The Flatpak no longer suggests that it locks when the screen locks.** (ROLO-0161)
+  Preferences now says that this version does not notice the screen lock.
+
 ## [2.6.0] - 2026-12-30
 
 **Theme:** Attach files to entries

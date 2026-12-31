@@ -146,8 +146,10 @@ ROLO-0115. `auto_backup` copies the vault file; `MainWindow._write_vault` decide
 - **INV-27** This export is an ordinary vault file (`vault-format-and-crypto.md`) under a password
   chosen for it, with a salt of its own, so *Restore* and a first start open it (ROLO-0122). It
   holds the entries and categories, not earlier versions or the bin, since it may be meant for
-  someone else. The open vault is not changed. Quitting waits for the file, however slow the drive.
-  Tests: `test_ROLO0122_the_export_opens_with_its_own_password_only`,
+  someone else. The open vault is not changed. Quitting waits for the file, however slow the drive,
+  and a failure is then shown in a window of its own (ROLO-0161).
+  Tests: `test_ROLO0161_export_holds_until_the_result_is_reported`,
+  `test_ROLO0122_the_export_opens_with_its_own_password_only`,
   `test_ROLO0122_the_password_is_checked_before_a_file_is_chosen`.
 
 ## Plaintext export

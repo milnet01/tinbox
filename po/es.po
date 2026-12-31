@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tinbox 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 00:47+0200\n"
+"POT-Creation-Date: 2026-12-31 02:45+0200\n"
 "PO-Revision-Date: 2026-11-11 18:12+0200\n"
 "Last-Translator: Tinbox contributors\n"
 "Language-Team: none\n"
@@ -890,6 +890,10 @@ msgstr "«{name}» se quitará de esta entrada. Esto no se puede deshacer."
 #: rolodex.py
 msgid "Remove"
 msgstr "Quitar"
+
+#: rolodex.py
+msgid "Show a QR code"
+msgstr "Mostrar un código QR"
 
 #: rolodex.py
 #, python-brace-format
@@ -2012,10 +2016,6 @@ msgid "Symbol"
 msgstr "Símbolo"
 
 #: rolodex.py
-msgid "Show a QR code"
-msgstr "Mostrar un código QR"
-
-#: rolodex.py
 msgid "QR code"
 msgstr "Código QR"
 
@@ -2365,6 +2365,12 @@ msgstr "Seguridad"
 #: rolodex.py
 msgid "Lock automatically after"
 msgstr "Bloquear automáticamente tras"
+
+#: rolodex.py
+msgid ""
+"\"Never\" also stops Tinbox locking when the computer sleeps. This Flatpak "
+"version does not notice when the screen locks."
+msgstr "Con «Nunca», Tinbox tampoco se bloquea cuando el equipo se suspende. Esta versión Flatpak no detecta el bloqueo de la pantalla."
 
 #: rolodex.py
 msgid ""

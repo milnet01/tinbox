@@ -1439,7 +1439,7 @@ Wanted work not yet promised to any release.
   Source: review-2026-12-24.
   Priority: 2 — secrets on screen, for people already using Tinbox in another language.
 
-- 📋 [ROLO-0161] **Small faults the review of 2026-12-24 left open.**
+- ✅ [ROLO-0161] **Small faults the review of 2026-12-24 left open.**
   - On Wayland with xclip but no wl-clipboard, the timed wipe also clears a
     picture copied after the password (clipboard-auto-clear.md INV-9).
   - Large type has no length limit for a long otpauth address
@@ -1448,6 +1448,8 @@ Wanted work not yet promised to any release.
     never reported.
   - In the Flatpak, Preferences implies a lock on screen lock, which it has
     not (auto-lock.md INV-18).
+  Shipped 2026-12-31: all four fixed; closing the window also stops its
+  idle clock and drops the open vault.
   **Layman:** Four small rough edges in unusual setups, found by a review.
   Kind: review-fix.
   Source: review-code-2026-12-24.

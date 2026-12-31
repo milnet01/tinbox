@@ -76,6 +76,7 @@ and what locking tears down. ROLO-0127 and ROLO-0144 added the lock on sleep and
   that sends a signal of the same name.
 - **INV-18** A missing bus or service is not an error and shows nothing. The Flatpak build has no
   permission for these services, so there INV-21 covers sleep and nothing covers the screen lock.
+  Preferences says so there. Test: `test_ROLO0161_preferences_describe_screen_lock_support`.
   Windows and macOS do not listen at all.
 - **INV-19** Closing the window, which a lock also does, ends the listening. A bus that
   disconnects does not end the app.
